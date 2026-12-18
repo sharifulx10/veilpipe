@@ -3,7 +3,15 @@ set -eu
 
 REPO="sharifulx10/veilpipe"
 BIN="veilpipe"
+VERSION="${VEILPIPE_VERSION:-v0.1.0}"
 INSTALL_DIR="${VEILPIPE_INSTALL_DIR:-$HOME/.local/bin}"
+
+for cmd in curl tar uname mktemp; do
+  if ! command -v "$cmd" >/dev/null 2>&1; then
+    echo "Error: required tool '$cmd' not found in PATH." >&2
+    exit 1
+  fi
+done
 
 OS="$(uname -s)"
 ARCH="$(uname -m)"
@@ -15,32 +23,40 @@ case "$OS" in
       aarch64|arm64)  ASSET="aarch64-unknown-linux-musl.tar.gz" ;;
       *)
         echo "Unsupported Linux architecture: $ARCH" >&2
+        echo "Build from source instead: cargo install --git https://github.com/$REPO" >&2
         exit 1
         ;;
     esac
     ;;
   Darwin)
-    case "$ARCH" in
-      arm64|aarch64)  ASSET="aarch64-apple-darwin.tar.gz" ;;
-      *)
-        echo "No prebuilt macOS binary for $ARCH. Build with: cargo install --git https://github.com/$REPO" >&2
-        exit 1
-        ;;
-    esac
+    echo "Prebuilt macOS archives are not yet attached to $VERSION." >&2
+    echo "Install from source with Cargo:" >&2
+    echo "  cargo install --git https://github.com/$REPO" >&2
+    exit 1
+    ;;
+  MINGW*|MSYS*|CYGWIN*)
+    echo "Windows detected. Download the Windows x64 zip from:" >&2
+    echo "  https://github.com/$REPO/releases/download/$VERSION/x86_64-pc-windows-msvc.zip" >&2
+    exit 1
     ;;
   *)
-    echo "Unsupported OS: $OS. Download Windows binary from https://github.com/$REPO/releases" >&2
+    echo "Unsupported OS: $OS. See https://github.com/$REPO/releases/tag/$VERSION" >&2
     exit 1
     ;;
 esac
 
-URL="https://github.com/$REPO/releases/latest/download/$ASSET"
+URL="https://github.com/$REPO/releases/download/$VERSION/$ASSET"
 TMP_DIR="$(mktemp -d)"
-trap 'rm -rf "$TMP_DIR"' EXIT
+trap 'rm -rf "$TMP_DIR"' EXIT HUP INT TERM
 
-echo "Downloading $BIN ($ASSET)..."
+echo "Downloading $BIN $VERSION ($ASSET)..."
 curl -fsSL "$URL" -o "$TMP_DIR/$ASSET"
+
 tar -xzf "$TMP_DIR/$ASSET" -C "$TMP_DIR"
+if [ ! -f "$TMP_DIR/$BIN" ]; then
+  echo "Error: archive did not contain expected '$BIN' binary." >&2
+  exit 1
+fi
 
 mkdir -p "$INSTALL_DIR"
 mv "$TMP_DIR/$BIN" "$INSTALL_DIR/$BIN"

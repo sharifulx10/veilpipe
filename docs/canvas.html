@@ -284,7 +284,7 @@
     /* Single-Page A4 Landscape Print / PDF Export */
     @media print {
       @page { size: A4 landscape; margin: 12mm; }
-      body { font-size: 10.5px; line-height: 1.4; background: #ffffff; }
+      body { font-size: 10.5px; line-height: 1.4; background: #ffffff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .nav, footer, .no-print { display: none !important; }
       .container { max-width: 100%; padding: 0; }
       main { padding: 0; }

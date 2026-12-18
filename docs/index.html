@@ -238,6 +238,19 @@
       max-width: 760px;
       margin-bottom: 34px;
     }
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 3px 9px;
+      margin-bottom: 16px;
+    }
     h1 {
       font-size: clamp(2.4rem, 4.8vw, 3.5rem);
       font-weight: 700;
@@ -1037,6 +1050,7 @@
     <section class="hero">
       <div class="container">
         <div class="hero-copy">
+          <div class="hero-pill">v0.1.0 · MIT · Offline Rust</div>
           <h1>Stunt doubles for your secrets.</h1>
           <p class="hero-sub">
             Offline Rust CLI that replaces API keys, DB URLs, IBANs, and custom <code>.env</code> passwords with syntax-safe decoys before logs reach Claude, ChatGPT, or GitHub Issues — then restores the real values locally in one command.
@@ -1198,7 +1212,7 @@
             <div class="ide-pane ide-pane-out" id="sandboxOutPane">
               <div class="pane-bar dark">
                 <span id="pgOutLabel">stdout / masked</span>
-                <span>local session</span>
+                <span id="pgOutMeta">0 secrets masked · 100% client-side · 0 bytes sent</span>
               </div>
               <div id="pgOutput" class="ide-output"></div>
             </div>
@@ -1852,6 +1866,7 @@ Support PIN leaked in trace: dragon_vault_42`
     const pgSummary = document.getElementById('pgSummary');
     const pgFindings = document.getElementById('pgFindings');
     const pgOutLabel = document.getElementById('pgOutLabel');
+    const pgOutMeta = document.getElementById('pgOutMeta');
     const toggleJsonBtn = document.getElementById('toggleJson');
 
     let pgStyle = 'decoy';
@@ -2029,6 +2044,7 @@ Support PIN leaked in trace: dragon_vault_42`
         pgOutput.textContent = out;
       }
       pgSummary.textContent = `masked ${chosen.length} sensitive item(s)`;
+      pgOutMeta.textContent = `${chosen.length} ${chosen.length === 1 ? 'secret' : 'secrets'} masked · 100% client-side · 0 bytes sent`;
       pgFindings.innerHTML = findings.map(f => `<span class="f-badge"><b>${f.kind}</b>L${f.line} ${f.placeholder}</span>`).join('');
       if (notify) {
         flashSandboxBorder();
@@ -2054,6 +2070,9 @@ Support PIN leaked in trace: dragon_vault_42`
       pgSummary.textContent = exact
         ? `restored ${count} item(s) — exact byte-for-byte match`
         : `restored ${count} item(s)`;
+      pgOutMeta.textContent = exact
+        ? `${count} restored · exact match · 0 bytes sent`
+        : `${count} restored · 100% client-side · 0 bytes sent`;
       showToast(exact ? `Restored ${count} item(s) — exact match` : `Restored ${count} item(s)`);
     }
 

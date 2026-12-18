@@ -2,98 +2,113 @@
 
 **Stunt doubles for your secrets.**
 
-`veilpipe` is a fast, 100% offline, single-binary Rust CLI that replaces sensitive credentials and PII with **syntax-safe decoys** before text hits AI coding agents (Claude Code, ChatGPT, Gemini, Cursor), GitHub Issues, or Slack — and restores the real values locally in one command.
+Offline, single-binary Rust CLI that replaces API keys, database URLs, IBANs, and custom `.env` passwords with **syntax-safe decoys** before logs reach Claude Code, ChatGPT, GitHub Issues, or Slack — then restores the original values byte-for-byte locally.
 
-> Built in Rust for the **Digital Business Skills** course (*The Agentic OS* challenge) at TH Deggendorf.
-
----
-
-## Why `veilpipe`?
-
-Existing secret scanners (`gitleaks`, `trufflehog`) only alert — they don't help you restore AI replies. Generic redactors replace secrets with `[EMAIL_1]` or `[IP_1]`, breaking URLs, code syntax, and validators, or leave plaintext `mapping.json` files sitting inside your Git repository. Enterprise platforms (like RTK Pro) require cloud accounts and send telemetry off your machine.
-
-**`veilpipe` fixes all four problems in one ~2 MB offline binary:**
-
-1. **Syntax-Safe "Stunt Double" Decoys**
-   - `postgres://admin:S3cr3tPass@10.0.4.12:5432/prod_db` → `postgres://user01:DECOY_PW_01@db01.decoy.invalid:5432/prod_db` (still a valid URL!)
-   - `rahim@acme-corp.de` → `user01@decoy.invalid` (RFC 2606 reserved domain)
-   - `sk-live-98a7f...` → `sk-live-DECOY000001` (keeps `sk-live-` vs `sk-test-` prefix so AI still spots misconfigurations!)
-   - `10.0.4.99` → `192.0.2.1` (RFC 5737 documentation IP, while preserving `127.0.0.1` localhost!)
-   - Validated **IBAN** (ISO 7064 Mod-97) and **Credit Card** (Luhn checksum) detection to prevent false positives.
-2. **`.env`-Aware Secret Hunting (Raw + URL-Encoded + Base64)**
-   - Regex tools cannot catch custom passwords like `JWT_SECRET=banana_tiger!2026`.
-   - Passing `--env .env` finds the raw value **plus** its URL-encoded (`banana_tiger%212026`) and Base64-encoded (`YmFuYW5hX3RpZ2VyITIwMjY=`) forms automatically — while ignoring noise like `PORT=3000` or `DEBUG=true`.
-   - Use `--words "AcmeCorp,Hans"` to mask client/company names with zero heavy ML models.
-3. **External Auto-Expiring Vault (`0600`)**
-   - Session mappings are stored **outside your repository** (`~/.cache/veilpipe/sessions/` on Linux/macOS with `0600` permissions; `%LOCALAPPDATA%\veilpipe\sessions\` on Windows), never in `mapping.json` inside your project.
-   - Auto-expires after `--ttl 60` minutes, or wipe immediately with `veilpipe clear`.
-4. **Built for Unix Pipes & AI Agents**
-   - Works with any tool via `STDIN`/`STDOUT`, `--json` (never prints raw secrets), `--dry-run`, `check` (exit code `1` on leaks), and `run -- <cmd>` (live command wrapper preserving exit codes).
+- **Website & Live Browser Sandbox:** https://sharifulx10.github.io/veilpipe/
+- **Business Model (Lean Canvas):** https://sharifulx10.github.io/veilpipe/canvas.html
+- **Releases (`v0.1.0`):** https://github.com/sharifulx10/veilpipe/releases/tag/v0.1.0
 
 ---
 
-## Quick Start
+## Install
 
-```bash
-# 1. Mask a log file using your .env secrets and custom client names
-veilpipe mask tests/inputs/sample_error.log --env tests/inputs/sample.env --words "AcmeCorp"
+### Quick install (Linux x86_64 & ARM64)
 
-# 2. Preview replacements safely without saving a vault
-veilpipe mask tests/inputs/sample_error.log --env tests/inputs/sample.env --dry-run
+```sh
+curl -fsSL https://sharifulx10.github.io/veilpipe/install.sh | sh
+```
 
-# 3. Restore placeholders in an AI response back to original values
+### Build from source (macOS / Linux / Windows)
+
+```sh
+cargo install --git https://github.com/sharifulx10/veilpipe
+```
+
+### Prebuilt `v0.1.0` archives
+
+| Platform | Target | Archive | Size |
+| --- | --- | --- | --- |
+| Linux x86_64 | `x86_64-unknown-linux-musl` | [x86_64-unknown-linux-musl.tar.gz](https://github.com/sharifulx10/veilpipe/releases/download/v0.1.0/x86_64-unknown-linux-musl.tar.gz) | 1.03 MB (static musl) |
+| Linux ARM64 | `aarch64-unknown-linux-musl` | [aarch64-unknown-linux-musl.tar.gz](https://github.com/sharifulx10/veilpipe/releases/download/v0.1.0/aarch64-unknown-linux-musl.tar.gz) | 939 KB (static musl) |
+| Windows x64 | `x86_64-pc-windows-msvc` | [x86_64-pc-windows-msvc.zip](https://github.com/sharifulx10/veilpipe/releases/download/v0.1.0/x86_64-pc-windows-msvc.zip) | 1.01 MB (MSVC) |
+
+---
+
+## Before & After
+
+```sh
+veilpipe mask tests/inputs/sample_error.log --env tests/inputs/sample.env --words AcmeCorp
+```
+
+```diff
+- ERROR Failed to connect to postgres://admin:S3cr3tPass@10.0.4.12:5432/prod_db
++ ERROR Failed to connect to postgres://user01:DECOY_PW_01@db01.decoy.invalid:5432/prod_db
+
+- ERROR Auth check failed for user rahim@acme-corp.de from 10.0.4.99
++ ERROR Auth check failed for user user01@decoy.invalid from 192.0.2.1
+
+- ERROR Stripe request rejected using sk-live-98a7f6e5d4c3b2a10099 (expected test key!)
++ ERROR Stripe request rejected using sk-live-DECOY000001 (expected test key!)
+
+- DEBUG Custom JWT secret leaked raw=banana_tiger!2026 url=banana_tiger%212026 b64=YmFuYW5hX3RpZ2VyITIwMjY=
++ DEBUG Custom JWT secret leaked raw=DECOY_ENV_01 url=DECOY_ENV_URL_01 b64=DECOY_ENV_B64_01
+
+- INFO Refund requested for client AcmeCorp IBAN DE89 3704 0044 0532 0130 00 on localhost 127.0.0.1:3000
++ INFO Refund requested for client DECOY_WORD_01 IBAN DE00DECOY0000000000001 on localhost 127.0.0.1:3000
+```
+
+Pipe the AI response into `veilpipe restore` to recover every original value intact:
+
+```sh
 cat ai_reply.txt | veilpipe restore
-
-# 4. Wrap any command directly (masks stdout & stderr, preserves exit code)
-veilpipe run --env .env -- cargo test
-
-# 5. Pre-commit / CI / paste leak check (exits 0 if clean, 1 if secrets found)
-cat issue_draft.md | veilpipe check --env .env
-
-# 6. Structured JSON output for Claude Code / AI agents (never leaks raw secrets)
-cat error.log | veilpipe mask --env .env --json
-
-# 7. Manage and clear local sessions
-veilpipe sessions
-veilpipe clear --all
 ```
+
+- **Syntax-safe decoys:** Uses reserved RFC 2606 domains (`decoy.invalid`), RFC 5737 IPs (`192.0.2.x`), valid database URLs, and preserved key prefixes (`sk-live-` vs `sk-test-`), while keeping `127.0.0.1` intact.
+- **`.env` + encoding hunting:** `--env .env` skips non-secret noise (`PORT=3000`, `DEBUG=true`) and detects raw, URL-encoded, and Base64-encoded variants in one pass.
+- **Checksum validation:** IBANs (ISO 7064 Mod-97) and payment cards (Luhn) are mathematically validated to avoid false positives.
 
 ---
 
-## Before & After Example
+## Core Commands
 
-**Input (`sample_error.log`):**
-```text
-ERROR Failed to connect to postgres://admin:S3cr3tPass@10.0.4.12:5432/prod_db
-ERROR Auth check failed for user rahim@acme-corp.de from 10.0.4.99
-ERROR Stripe request rejected using sk-live-98a7f6e5d4c3b2a10099 (expected test key!)
-DEBUG Custom JWT secret leaked raw=banana_tiger!2026 url=banana_tiger%212026 b64=YmFuYW5hX3RpZ2VyITIwMjY=
-INFO Refund requested for client AcmeCorp IBAN DE89 3704 0044 0532 0130 00 on localhost 127.0.0.1:3000
-```
+| Command | Purpose | Example |
+| --- | --- | --- |
+| `mask` | Mask file or `STDIN`; save mapping to external TTL vault | `cat err.log \| veilpipe mask --env .env --words "AcmeCorp"` |
+| `restore` | Restore decoys back to original values from local session | `cat reply.txt \| veilpipe restore` |
+| `run` | Wrap any command, mask `stdout` + `stderr`, keep exit code | `veilpipe run --env .env -- cargo test` |
+| `check` | Scan file or `STDIN` for leaks (CI / pre-commit gate) | `veilpipe check draft.md --env .env` |
+| `sessions` | List active non-expired sessions (never prints secrets) | `veilpipe sessions` |
+| `clear` | Delete one session or all local session vaults | `veilpipe clear --all` |
 
-**Output (`veilpipe mask ... --env sample.env --words AcmeCorp`):**
-```text
-ERROR Failed to connect to postgres://user01:DECOY_PW_01@db01.decoy.invalid:5432/prod_db
-ERROR Auth check failed for user user01@decoy.invalid from 192.0.2.1
-ERROR Stripe request rejected using sk-live-DECOY000001 (expected test key!)
-DEBUG Custom JWT secret leaked raw=DECOY_ENV_01 url=DECOY_ENV_URL_01 b64=DECOY_ENV_B64_01
-INFO Refund requested for client DECOY_WORD_01 IBAN DE00DECOY0000000000001 on localhost 127.0.0.1:3000
-```
-
-Pipe the AI's reply into `veilpipe restore`, and every single original value returns intact.
+Useful flags on `mask`: `--dry-run` (preview to `stderr` without writing a vault), `--no-vault` (one-way masking), `--style bracket` (`<EMAIL_01>`), `--ttl <minutes>` (default `60`), `--session <name>`, and `--json` (agent-safe JSON output with zero raw secrets).
 
 ---
 
-## Build from Source
+## Exit Codes
 
-```bash
-cargo build --release
+| Code | Meaning |
+| --- | --- |
+| `0` | Success (`mask`, `restore`, `sessions`, `clear`, or `check` with zero leaks) |
+| `1` | `check` detected one or more unmasked secrets or PII items |
+| `2` | Invalid CLI usage/arguments, missing input file, or missing/expired session vault |
+| `N` | `run -- <cmd>` returns the exact exit code of the wrapped child process |
+
+---
+
+## Security Boundaries
+
+- **Zero network dependencies:** `Cargo.toml` links no HTTP client or telemetry crate. Audit the entire engine across [`Cargo.toml`](Cargo.toml), [`src/main.rs`](src/main.rs), and [`src/lib.rs`](src/lib.rs).
+- **External `0600` TTL vaults:** Session maps never enter your repository. They are stored in `~/.cache/veilpipe/sessions/` on Linux/macOS (`0700` dir, `0600` file) or `%LOCALAPPDATA%\veilpipe\sessions\` on Windows, auto-expire after `--ttl` minutes, and can be wiped anytime via `veilpipe clear --all`.
+- **Deterministic scope:** `veilpipe` uses deterministic regexes, `.env` value matching, and checksum validators (Mod-97 IBAN, Luhn cards) rather than heavy ML models. Pass arbitrary person/company names explicitly via `--words`. It is a technical safeguard, not a legal GDPR certification.
+
+---
+
+## Development & Tests
+
+```sh
 cargo test
+cargo clippy --all-targets -- -D warnings
 ```
-
-## Security Note
-
-`veilpipe` is a deterministic, offline safety layer — not a formal compliance certification. Pattern-based detection can miss unstructured free-text personal data (such as arbitrary human names unless passed via `--words`). Always treat your local vault directory as private and clear sessions when done.
 
 ## License
 

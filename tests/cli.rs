@@ -182,3 +182,131 @@ fn clear_and_sessions_work() {
 
     assert!(!vault_dir.path().join("s1.json").exists());
 }
+
+#[test]
+fn checksum_validators_mask_valid_iban_and_card_but_ignore_invalid() {
+    let vault_dir = TempDir::new().unwrap();
+    let input = concat!(
+        "valid_iban=DE89 3704 0044 0532 0130 00\n",
+        "bad_iban=DE89 3704 0044 0532 0130 99\n",
+        "valid_card=4532-0151-1283-0366\n",
+        "bad_card=4532-0151-1283-0367\n",
+    );
+
+    let out = veilpipe_cmd(&vault_dir)
+        .args(["mask", "--session", "checksum"])
+        .write_stdin(input)
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    let masked = String::from_utf8(out).unwrap();
+
+    // Valid checksums are masked
+    assert!(masked.contains("valid_iban=DE00DECOY0000000000001"));
+    assert!(masked.contains("valid_card=4000-0000-0000-0001"));
+    assert!(!masked.contains("0532 0130 00"));
+    assert!(!masked.contains("1283-0366"));
+
+    // Invalid checksums remain untouched (zero false positives)
+    assert!(masked.contains("bad_iban=DE89 3704 0044 0532 0130 99"));
+    assert!(masked.contains("bad_card=4532-0151-1283-0367"));
+
+    // Lossless restore
+    let restored_out = veilpipe_cmd(&vault_dir)
+        .args(["restore", "--session", "checksum"])
+        .write_stdin(masked)
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    assert_eq!(String::from_utf8(restored_out).unwrap(), input);
+}
+
+#[test]
+fn env_hunting_skips_noise_and_masks_raw_url_base64() {
+    let vault_dir = TempDir::new().unwrap();
+    let input = "port=3000 debug=true raw=banana_tiger!2026 url=banana_tiger%212026 b64=YmFuYW5hX3RpZ2VyITIwMjY=";
+
+    let out = veilpipe_cmd(&vault_dir)
+        .args(["mask", "--env", "tests/inputs/sample.env", "--session", "envnoise"])
+        .write_stdin(input)
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    let masked = String::from_utf8(out).unwrap();
+
+    assert!(masked.contains("port=3000 debug=true"));
+    assert!(masked.contains("raw=DECOY_ENV_01"));
+    assert!(masked.contains("url=DECOY_ENV_URL_01"));
+    assert!(masked.contains("b64=DECOY_ENV_B64_01"));
+}
+
+#[test]
+fn bracket_style_and_unix_vault_permissions() {
+    let vault_dir = TempDir::new().unwrap();
+    let input = "email=dev@corp.de ip=10.0.4.55 localhost=127.0.0.1";
+
+    let out = veilpipe_cmd(&vault_dir)
+        .args(["mask", "--style", "bracket", "--session", "br"])
+        .write_stdin(input)
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    let masked = String::from_utf8(out).unwrap();
+
+    assert!(masked.contains("email=<EMAIL_01>"));
+    assert!(masked.contains("ip=<IP_ADDRESS_01>"));
+    assert!(masked.contains("localhost=127.0.0.1"));
+
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = fs::metadata(vault_dir.path().join("br.json"))
+            .unwrap()
+            .permissions()
+            .mode()
+            & 0o777;
+        assert_eq!(mode, 0o600);
+    }
+
+    let restored_out = veilpipe_cmd(&vault_dir)
+        .args(["restore", "--session", "br"])
+        .write_stdin(masked)
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    assert_eq!(String::from_utf8(restored_out).unwrap(), input);
+}
+
+#[test]
+fn invalid_cli_usage_and_missing_session_return_exit_code_2() {
+    let vault_dir = TempDir::new().unwrap();
+
+    // Invalid flag -> clap exits with code 2
+    veilpipe_cmd(&vault_dir)
+        .args(["--not-a-real-flag"])
+        .assert()
+        .code(2);
+
+    // Unknown subcommand -> clap exits with code 2
+    veilpipe_cmd(&vault_dir)
+        .args(["bogus-subcommand"])
+        .assert()
+        .code(2);
+
+    // Restoring from a nonexistent session -> runtime error exits with code 2
+    veilpipe_cmd(&vault_dir)
+        .args(["restore", "--session", "does-not-exist"])
+        .write_stdin("user01@decoy.invalid")
+        .assert()
+        .code(2);
+}
