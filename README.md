@@ -2,7 +2,7 @@
 
 **Stunt doubles for your secrets.**
 
-Offline, single-binary Rust CLI that replaces API keys, database URLs, IBANs, and custom `.env` passwords with **syntax-safe decoys** before logs reach Claude Code, ChatGPT, GitHub Issues, or Slack — then restores the original values byte-for-byte locally.
+Offline, single-binary Rust CLI that replaces API keys, database URLs, IBANs, and custom `.env` passwords with **syntax-safe decoys** before logs reach Claude Code, ChatGPT, GitHub Issues, or Slack, then restores the original values byte-for-byte locally.
 
 - **Website & Live Browser Sandbox:** https://sharifulx10.github.io/veilpipe/
 - **Business Model (Lean Canvas):** https://sharifulx10.github.io/veilpipe/canvas.html
@@ -114,4 +114,4 @@ cargo test
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).

@@ -16,7 +16,6 @@ fn mask_and_restore_full_demo_log_roundtrip() {
     let vault_dir = TempDir::new().unwrap();
     let sample_log = fs::read_to_string("tests/inputs/sample_error.log").unwrap();
 
-    // 1. Mask with --env and --words
     let mask_out = veilpipe_cmd(&vault_dir)
         .args([
             "mask",
@@ -36,14 +35,12 @@ fn mask_and_restore_full_demo_log_roundtrip() {
 
     let masked = String::from_utf8(mask_out).unwrap();
 
-    // Verify syntax-safe stunt doubles
     assert!(masked.contains("postgres://user01:DECOY_PW_01@db01.decoy.invalid:5432/prod_db"));
     assert!(masked.contains("user01@decoy.invalid"));
     assert!(masked.contains("sk-live-DECOY000001"));
     assert!(masked.contains("DE00DECOY0000000000001"));
-    assert!(masked.contains("127.0.0.1:3000")); // localhost preserved!
+    assert!(masked.contains("127.0.0.1:3000"));
 
-    // Verify NO raw/encoded secrets leaked
     assert!(!masked.contains("S3cr3tPass"));
     assert!(!masked.contains("rahim@acme-corp.de"));
     assert!(!masked.contains("98a7f6e5d4c3b2a10099"));
@@ -53,11 +50,9 @@ fn mask_and_restore_full_demo_log_roundtrip() {
     assert!(!masked.contains("AcmeCorp"));
     assert!(!masked.contains("3704 0044"));
 
-    // Verify vault stays OUTSIDE the project directory
     assert!(vault_dir.path().join("demo.json").exists());
     assert!(!std::path::Path::new("mapping.json").exists());
 
-    // 2. Restore from STDIN
     let restore_out = veilpipe_cmd(&vault_dir)
         .args(["restore", "--session", "demo"])
         .write_stdin(masked)
@@ -129,7 +124,6 @@ fn check_command_returns_exit_code_1_on_leak_and_0_when_clean() {
 fn run_subcommand_masks_stdout_and_preserves_exit_code() {
     let vault_dir = TempDir::new().unwrap();
 
-    // Run a cross-platform command: `sh -c` on Unix or `cmd /C` on Windows
     #[cfg(unix)]
     let args = [
         "run",
@@ -203,17 +197,14 @@ fn checksum_validators_mask_valid_iban_and_card_but_ignore_invalid() {
         .clone();
     let masked = String::from_utf8(out).unwrap();
 
-    // Valid checksums are masked
     assert!(masked.contains("valid_iban=DE00DECOY0000000000001"));
     assert!(masked.contains("valid_card=4000-0000-0000-0001"));
     assert!(!masked.contains("0532 0130 00"));
     assert!(!masked.contains("1283-0366"));
 
-    // Invalid checksums remain untouched (zero false positives)
     assert!(masked.contains("bad_iban=DE89 3704 0044 0532 0130 99"));
     assert!(masked.contains("bad_card=4532-0151-1283-0367"));
 
-    // Lossless restore
     let restored_out = veilpipe_cmd(&vault_dir)
         .args(["restore", "--session", "checksum"])
         .write_stdin(masked)
@@ -297,19 +288,16 @@ fn bracket_style_and_unix_vault_permissions() {
 fn invalid_cli_usage_and_missing_session_return_exit_code_2() {
     let vault_dir = TempDir::new().unwrap();
 
-    // Invalid flag -> clap exits with code 2
     veilpipe_cmd(&vault_dir)
         .args(["--not-a-real-flag"])
         .assert()
         .code(2);
 
-    // Unknown subcommand -> clap exits with code 2
     veilpipe_cmd(&vault_dir)
         .args(["bogus-subcommand"])
         .assert()
         .code(2);
 
-    // Restoring from a nonexistent session -> runtime error exits with code 2
     veilpipe_cmd(&vault_dir)
         .args(["restore", "--session", "does-not-exist"])
         .write_stdin("user01@decoy.invalid")

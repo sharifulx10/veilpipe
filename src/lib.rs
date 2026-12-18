@@ -9,17 +9,15 @@ use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-/// Output placeholder style.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum MaskStyle {
-    /// Syntax-valid "stunt double" decoys (RFC 2606 emails, RFC 5737 IPs, valid URLs & prefixes).
+    /// Syntax-valid decoys (RFC 2606 emails, RFC 5737 IPs, valid URLs, preserved key prefixes).
     Decoy,
-    /// Classic bracket placeholders like `<EMAIL_01>` and `<API_KEY_01>`.
+    /// Bracket placeholders like `<EMAIL_01>` and `<API_KEY_01>`.
     Bracket,
 }
 
-/// Categories of secrets and PII detected by veilpipe.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum SecretKind {
@@ -76,7 +74,7 @@ impl SecretKind {
     }
 }
 
-/// A safe summary of a detected secret (never stores or prints the raw secret value).
+/// Redacted summary of a detected secret (never stores the raw value).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Finding {
     pub kind: SecretKind,
@@ -86,7 +84,6 @@ pub struct Finding {
     pub count: usize,
 }
 
-/// Result returned from masking text.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MaskOutput {
     pub session: String,
@@ -96,7 +93,6 @@ pub struct MaskOutput {
     pub total_replacements: usize,
 }
 
-/// Configuration for a masking or checking pass.
 #[derive(Debug, Clone)]
 pub struct MaskConfig {
     pub style: MaskStyle,
@@ -114,7 +110,7 @@ impl Default for MaskConfig {
     }
 }
 
-/// Persistent session vault stored OUTSIDE the project repository.
+/// Session vault stored outside the project repository.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SessionVault {
     pub session: String,
@@ -293,7 +289,6 @@ pub fn load_env_secrets(path: &Path) -> Result<Vec<String>> {
     Ok(parse_env_secrets(&raw))
 }
 
-/// Parse `.env` contents into candidate secret values.
 pub fn parse_env_secrets(contents: &str) -> Vec<String> {
     let mut secrets = Vec::new();
     for line in contents.lines() {
@@ -334,7 +329,7 @@ fn unquote_env_value(raw: &str) -> String {
     {
         return raw[1..raw.len() - 1].to_string();
     }
-    // Strip unquoted trailing inline comment like `value # comment`
+    // Strip unquoted trailing comments like `value # comment`.
     if let Some((before, _)) = raw.split_once(" #") {
         return before.trim().to_string();
     }
@@ -373,13 +368,9 @@ fn is_benign_env_value(val: &str) -> bool {
     ) {
         return true;
     }
-    // Skip short pure numbers (like PORT=3000 or TIMEOUT=60)
+    // Skip short numeric config values such as PORT=3000 or TIMEOUT=60.
     val.len() <= 6 && val.chars().all(|c| c.is_ascii_digit())
 }
-
-// ---------------------------------------------------------------------------
-// Pattern Detectors
-// ---------------------------------------------------------------------------
 
 struct CompiledPatterns {
     pem_key: Regex,
@@ -521,16 +512,14 @@ fn collect_env_spans(input: &str, env_secrets: &[String], spans: &mut Vec<Span>)
         if secret.is_empty() {
             continue;
         }
-        // 1. Raw literal match
         push_literal_spans(input, secret, SecretKind::EnvSecret, spans);
 
-        // 2. URL-encoded form (e.g. `S3cr3t!@` -> `S3cr3t%21%40`)
         let url_enc = urlencoding::encode(secret);
         if url_enc.as_ref() != secret.as_str() {
             push_literal_spans(input, url_enc.as_ref(), SecretKind::EnvSecretUrl, spans);
         }
 
-        // 3. Base64-encoded form (only for secrets >= 6 chars to avoid noisy short base64)
+        // Skip Base64 matching for short secrets to avoid false positives in logs.
         if secret.len() >= 6 {
             let b64 = BASE64_STANDARD.encode(secret.as_bytes());
             if b64 != *secret {
@@ -572,8 +561,6 @@ fn resolve_overlaps(mut spans: Vec<Span>) -> Vec<Span> {
     for span in spans {
         if let Some(last) = chosen.last() {
             if span.start < last.end {
-                // If an inner span has strictly higher priority AND covers same/larger? No, outer started earlier.
-                // Skip overlapped span.
                 continue;
             }
         }
@@ -581,10 +568,6 @@ fn resolve_overlaps(mut spans: Vec<Span>) -> Vec<Span> {
     }
     chosen
 }
-
-// ---------------------------------------------------------------------------
-// Syntax-Safe "Stunt Double" Generators
-// ---------------------------------------------------------------------------
 
 fn generate_decoy(kind: SecretKind, original: &str, idx: usize) -> String {
     match kind {
@@ -624,7 +607,6 @@ fn decoy_url(original: &str, idx: usize) -> String {
         return format!("{scheme}://user{idx:02}:DECOY_PW_{idx:02}@db{idx:02}.decoy.invalid");
     };
 
-    // Split host[:port] from /path?query
     let (host_port, path_part) = match after_at.find(['/', '?']) {
         Some(pos) => (&after_at[..pos], &after_at[pos..]),
         None => (after_at, ""),
@@ -687,10 +669,6 @@ fn rfc5737_ip(idx: usize) -> String {
         _ => format!("203.0.113.{last_octet}"),
     }
 }
-
-// ---------------------------------------------------------------------------
-// Validators (minimize false positives)
-// ---------------------------------------------------------------------------
 
 fn trim_trailing_url_punct(s: &str) -> &str {
     s.trim_end_matches(['.', ',', ';', ')', ']', '}'])
@@ -769,6 +747,7 @@ fn is_valid_luhn_card(raw: &str) -> bool {
     if !(13..=19).contains(&digits.len()) {
         return false;
     }
+    // Reject all-identical digit strings (e.g. 0000... or 1111...) that pass Luhn trivially.
     if digits.iter().all(|&d| d == digits[0]) {
         return false;
     }
@@ -810,10 +789,6 @@ fn now_unix_secs() -> u64 {
         .map(|d| d.as_secs())
         .unwrap_or(0)
 }
-
-// ---------------------------------------------------------------------------
-// External Auto-Expiring Session Vault (never stored in the project folder!)
-// ---------------------------------------------------------------------------
 
 /// Resolves the vault directory outside any repository.
 pub fn vault_dir() -> Result<PathBuf> {
@@ -875,12 +850,10 @@ pub fn load_or_create_session(
             .with_context(|| format!("Failed to read session vault: {}", path.display()))?;
         if let Ok(mut vault) = serde_json::from_str::<SessionVault>(&raw) {
             if !vault.is_expired() && vault.style == style {
-                // Extend TTL on active use
                 vault.expires_at = now_unix_secs().saturating_add(ttl_minutes.saturating_mul(60));
                 return Ok(vault);
             }
         }
-        // Expired or incompatible style -> remove stale file
         let _ = fs::remove_file(&path);
     }
     Ok(SessionVault::new(session, style, ttl_minutes))

@@ -14,7 +14,7 @@ use veilpipe::{
 #[command(
     name = "veilpipe",
     version,
-    about = "Stunt doubles for your secrets — offline, syntax-safe reversible secret & PII masking for AI agents and Unix pipes."
+    about = "Offline, syntax-safe reversible secret and PII masking for AI agents and Unix pipes."
 )]
 struct Cli {
     #[command(subcommand)]

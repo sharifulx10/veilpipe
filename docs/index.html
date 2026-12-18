@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>veilpipe — Stunt doubles for your secrets</title>
-  <meta name="description" content="Offline, single-binary Rust CLI that replaces API keys, .env secrets, and GDPR PII with syntax-safe decoys before logs reach AI agents or issue trackers — then restores them locally." />
+  <title>veilpipe: Stunt doubles for your secrets</title>
+  <meta name="description" content="Offline, single-binary Rust CLI that replaces API keys, .env secrets, and GDPR PII with syntax-safe decoys before logs reach AI agents or issue trackers, then restores them locally." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23060B18'/%3E%3Cpath d='M16 6l8 3.2v6.6c0 5-3.4 9.1-8 10.6-4.6-1.5-8-5.6-8-10.6V9.2L16 6z' fill='none' stroke='%23F8FAFC' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M13 11.5v9M19 11.5v9' stroke='%2300E599' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
-  <meta property="og:title" content="veilpipe — Stunt doubles for your secrets" />
+  <meta property="og:title" content="veilpipe: Stunt doubles for your secrets" />
   <meta property="og:description" content="Offline, single-binary Rust CLI for syntax-safe reversible secret and PII masking. Zero telemetry, 939 KB static binary." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://sharifulx10.github.io/veilpipe/" />
   <meta property="og:image" content="https://sharifulx10.github.io/veilpipe/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="veilpipe — Stunt doubles for your secrets" />
+  <meta name="twitter:title" content="veilpipe: Stunt doubles for your secrets" />
   <meta name="twitter:description" content="Offline, single-binary Rust CLI for syntax-safe reversible secret and PII masking." />
   <meta name="twitter:image" content="https://sharifulx10.github.io/veilpipe/og-image.png" />
   <script>
@@ -1538,7 +1538,7 @@
           </div>
           <h1>Stunt doubles<em>for your secrets.</em></h1>
           <p class="hero-sub">
-            The offline privacy layer for every AI coding agent. Replace API keys, DB URLs, IBANs, and custom <code>.env</code> passwords with syntax-safe decoys — then restore them byte-for-byte locally.
+            The offline privacy layer for AI coding agents. Replace API keys, DB URLs, IBANs, and custom <code>.env</code> passwords with syntax-safe decoys, then restore them byte-for-byte locally.
           </p>
 
           <div class="hero-mode-pills" id="heroModeSeg" role="tablist" aria-label="Terminal view mode">
@@ -1670,7 +1670,7 @@
     <section id="how-it-works" class="sec arch-glow reveal">
       <div class="container">
         <div class="sec-head center">
-          <div class="sec-num">01 — How it works</div>
+          <div class="sec-num">01 / How it works</div>
           <h2>Mask before it leaves. <em>Restore when it returns.</em></h2>
           <p class="sec-sub">
             Zero proxy servers, zero cloud accounts. Every credential stays inside an external <code>0600</code> local TTL vault while your AI assistant only ever sees valid RFC stunt doubles.
@@ -1751,7 +1751,7 @@
     <section id="download" class="sec sec-dark reveal">
       <div class="container">
         <div class="sec-head">
-          <div class="sec-num">02 — Get started in minutes</div>
+          <div class="sec-num">02 / Get started in minutes</div>
           <h2>Install once. <em>Pipe everything safely.</em></h2>
           <p class="sec-sub">
             Prebuilt statically linked binaries for Linux, Apple Silicon macOS, and Windows compiled automatically via GitHub Actions on <code>v0.1.1</code>.
@@ -1855,7 +1855,7 @@ veilpipe run --env .env -- cargo test</pre>
     <section id="sandbox" class="sec sec-mist reveal">
       <div class="container">
         <div class="sec-head">
-          <div class="sec-num">03 — Interactive sandbox</div>
+          <div class="sec-num">03 / Interactive sandbox</div>
           <h2>Test the engine <em>right in your browser.</em></h2>
           <p class="sec-sub">
             Mirrors the Rust engine live inside this tab with zero network calls. Edit input or <code>--env</code> secrets, hover any mint decoy to inspect its detector, and verify byte-for-byte restoration.
@@ -1931,7 +1931,7 @@ veilpipe run --env .env -- cargo test</pre>
     <section id="features" class="sec sec-dark reveal">
       <div class="container">
         <div class="sec-head">
-          <div class="sec-num">04 — Engineering pillars</div>
+          <div class="sec-num">04 / Engineering pillars</div>
           <h2>Four failure modes, <em>fixed in one Rust pass.</em></h2>
           <p class="sec-sub">
             Secret scanners only warn you; generic redactors break URLs or leave plaintext maps inside Git. <code>veilpipe</code> solves all four with deterministic zero-cloud precision.
@@ -1961,7 +1961,7 @@ veilpipe run --env .env -- cargo test</pre>
               <span class="pillar-num">02 / ENCODING HUNTER</span>
               <h3>.env + URL + Base64 + checksum validation</h3>
               <p>
-                Regex scanners miss custom passwords like <code>JWT_SECRET=banana_tiger!2026</code>. Passing <code>--env .env</code> skips noise like <code>PORT=3000</code> and catches raw, URL-encoded, and Base64 variants — plus ISO 7064 Mod-97 IBAN and Luhn card validation.
+                Regex scanners miss custom passwords like <code>JWT_SECRET=banana_tiger!2026</code>. Passing <code>--env .env</code> skips noise like <code>PORT=3000</code> and catches raw, URL-encoded, and Base64 variants, along with ISO 7064 Mod-97 IBAN and Luhn card validation.
               </p>
             </div>
             <div class="code-snippet">
@@ -2012,7 +2012,7 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
     <section id="compare" class="sec sec-mist reveal">
       <div class="container">
         <div class="sec-head">
-          <div class="sec-num">05 — Compare &amp; pricing</div>
+          <div class="sec-num">05 / Compare &amp; pricing</div>
           <h2>Zero-cloud utility vs. <em>enterprise suites.</em></h2>
           <p class="sec-sub">Built for solo developers and 2–15 person teams who want instant local secret hygiene without cloud tenants or telemetry.</p>
         </div>
@@ -2150,9 +2150,9 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
     <section id="faq" class="sec sec-light reveal">
       <div class="container">
         <div class="sec-head" style="margin-bottom:28px;">
-          <div class="sec-num">06 — Security &amp; FAQ</div>
+          <div class="sec-num">06 / Security &amp; FAQ</div>
           <h2>Honest boundaries. <em>Zero black boxes.</em></h2>
-          <p class="sec-sub">Clear answers on what <code>veilpipe</code> guarantees — and what stays out of scope.</p>
+          <p class="sec-sub">Clear answers on what <code>veilpipe</code> guarantees and what stays out of scope.</p>
         </div>
 
         <div class="faq-list" id="faqList">
@@ -2202,7 +2202,7 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
               <svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
             <div class="faq-panel" id="faq-p5"><div class="faq-inner">
-              <p>No. It is a deterministic technical safeguard that prevents accidental credential and PII leaks before text leaves your terminal — not a formal legal compliance certification.</p>
+              <p>No. It is a deterministic technical safeguard that prevents accidental credential and PII leaks before text leaves your terminal, not a formal legal compliance certification.</p>
             </div></div>
           </div>
         </div>
@@ -2617,7 +2617,7 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
 
     function updateFallbackUrl() {
       const note = waitlistNote.value.trim() || 'Interested in v0.2.0';
-      githubFallbackLink.href = `https://github.com/sharifulx10/veilpipe/issues/new?title=${encodeURIComponent(`Waitlist Interest — ${chosenPlan}`)}&body=${encodeURIComponent(`Plan: ${chosenPlan}\nMost wanted feature: ${note}`)}`;
+      githubFallbackLink.href = `https://github.com/sharifulx10/veilpipe/issues/new?title=${encodeURIComponent(`Waitlist Interest: ${chosenPlan}`)}&body=${encodeURIComponent(`Plan: ${chosenPlan}\nMost wanted feature: ${note}`)}`;
     }
     function closeWaitlist() {
       modal.classList.remove('open');
@@ -2627,7 +2627,7 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
       b.addEventListener('click', () => {
         lastTrigger = b;
         chosenPlan = b.dataset.plan;
-        modalTitle.textContent = `Join waitlist — ${chosenPlan}`;
+        modalTitle.textContent = `Join waitlist: ${chosenPlan}`;
         waitlistPlanInput.value = chosenPlan;
         waitlistStatus.textContent = '';
         waitlistSubmit.disabled = false;
@@ -2656,7 +2656,7 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
         if (res.ok) {
           waitlistForm.reset();
           waitlistPlanInput.value = chosenPlan;
-          waitlistStatus.textContent = 'Confirmed — you are on the waitlist.';
+          waitlistStatus.textContent = 'Confirmed. You are on the waitlist.';
           waitlistSubmit.textContent = 'Joined';
           showToast('Joined veilpipe waitlist');
         } else {
@@ -3046,12 +3046,12 @@ Support PIN leaked in trace: dragon_vault_42`
       lastPlainOutput = restored;
       const exact = restored === pgInput.value;
       pgSummary.textContent = exact
-        ? `restored ${count} item(s) — exact byte-for-byte match`
+        ? `restored ${count} item(s) (exact byte-for-byte match)`
         : `restored ${count} item(s)`;
       pgOutMeta.textContent = exact
         ? `${count} restored · exact match · 0 bytes sent`
         : `${count} restored · 0 bytes sent`;
-      showToast(exact ? `Restored ${count} item(s) — exact match` : `Restored ${count} item(s)`);
+      showToast(exact ? `Restored ${count} item(s), exact match` : `Restored ${count} item(s)`);
     }
 
     let liveDebounce = null;
