@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>veilpipe — Stunt doubles for your secrets</title>
+  <meta name="description" content="100% offline, single-binary Rust CLI that replaces secrets, .env passwords, and GDPR PII with syntax-safe decoys for AI agents & Unix pipes — then restores them locally in one command." />
+  <meta property="og:title" content="veilpipe — Stunt doubles for your secrets" />
+  <meta property="og:description" content="Offline, syntax-safe reversible secret & PII masking in pure Rust. Built for Claude Code, ChatGPT, Gemini, Cursor, and Unix pipes." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://sharifulx10.github.io/veilpipe/" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #06090f;
+      --bg-elev: #0c111b;
+      --bg-card: rgba(15, 22, 35, 0.72);
+      --bg-card-solid: #0f1623;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.15);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #10b981;
+      --accent-bright: #34d399;
+      --cyan: #22d3ee;
+      --amber: #f59e0b;
+      --rose: #fb7185;
+      --radius: 14px;
+      --radius-sm: 9px;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(16, 185, 129, 0.15), transparent 60%),
+        radial-gradient(ellipse 50% 40% at 85% 15%, rgba(34, 211, 238, 0.09), transparent 55%),
+        linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+      background-position: top center, top right, top center, top center;
+    }
+
+    /* Custom sleek dark scrollbars */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
+    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.42); }
+
+    a { color: inherit; text-decoration: none; }
+    code, pre { font-family: var(--mono); }
+
+    .container {
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Navbar */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(6, 9, 15, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 66px;
+      gap: 20px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.08rem;
+      letter-spacing: -0.02em;
+    }
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(34, 211, 238, 0.18));
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.18);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+    .nav-links a { white-space: nowrap; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--sans);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #03150e;
+      box-shadow: 0 6px 24px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      background: linear-gradient(135deg, #34d399, #10b981);
+      box-shadow: 0 10px 30px rgba(16, 185, 129, 0.38);
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 12px;
+      font-size: 0.87rem;
+    }
+    .btn-ghost:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+    .btn-sm { padding: 7px 13px; font-size: 0.82rem; border-radius: 8px; }
+
+    /* Hero */
+    .hero {
+      padding: 76px 0 56px;
+      text-align: center;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--accent-bright);
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      margin-bottom: 24px;
+    }
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-bright);
+      box-shadow: 0 0 10px var(--accent-bright);
+    }
+    h1 {
+      font-size: clamp(2.5rem, 5.5vw, 4.25rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.07;
+      margin-bottom: 20px;
+    }
+    .gradient-text {
+      background: linear-gradient(110deg, #ffffff 10%, #34d399 58%, #22d3ee 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      max-width: 700px;
+      margin: 0 auto 30px;
+      font-size: 1.12rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+    .hero-sub strong { color: var(--text); font-weight: 600; }
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .quick-cmd {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      max-width: 100%;
+      background: rgba(12, 17, 27, 0.92);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 10px 14px 10px 16px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      margin-bottom: 42px;
+      overflow-x: auto;
+    }
+    .quick-cmd .prompt { color: var(--accent-bright); user-select: none; }
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      font-family: var(--sans);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .copy-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.12); }
+    .copy-btn.copied { color: var(--accent-bright); border-color: rgba(52, 211, 153, 0.45); }
+
+    /* Stats strip */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      max-width: 860px;
+      margin: 0 auto 48px;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 14px;
+      text-align: center;
+    }
+    .stat-val {
+      font-family: var(--mono);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+    .stat-val span { color: var(--accent-bright); }
+    .stat-lbl {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* Hero Terminal Showcase */
+    .terminal-window {
+      background: #090d16;
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      overflow: hidden;
+      text-align: left;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(16, 185, 129, 0.08);
+    }
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid var(--border);
+    }
+    .dots { display: flex; gap: 7px; }
+    .dot { width: 11px; height: 11px; border-radius: 50%; }
+    .dot.r { background: #ef4444; opacity: 0.85; }
+    .dot.y { background: #f59e0b; opacity: 0.85; }
+    .dot.g { background: #10b981; opacity: 0.85; }
+    .term-title {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--text-dim);
+    }
+    .hero-diff-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .diff-pane {
+      padding: 20px 22px;
+      overflow-x: auto;
+    }
+    .diff-pane:first-child {
+      border-right: 1px solid var(--border);
+      background: rgba(251, 113, 133, 0.02);
+    }
+    .diff-pane:last-child {
+      background: rgba(16, 185, 129, 0.025);
+    }
+    .pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 14px;
+    }
+    .badge-danger {
+      color: var(--rose);
+      background: rgba(251, 113, 133, 0.12);
+      border: 1px solid rgba(251, 113, 133, 0.28);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .badge-safe {
+      color: var(--accent-bright);
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .code-lines {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      line-height: 1.75;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .hl-bad {
+      background: rgba(251, 113, 133, 0.18);
+      color: #fda4af;
+      padding: 1px 4px;
+      border-radius: 4px;
+      border: 1px solid rgba(251, 113, 133, 0.3);
+    }
+    .hl-good {
+      background: rgba(16, 185, 129, 0.17);
+      color: #6ee7b7;
+      padding: 1px 4px;
+      border-radius: 4px;
+      border: 1px solid rgba(52, 211, 153, 0.32);
+    }
+    .hl-keep {
+      background: rgba(34, 211, 238, 0.12);
+      color: #67e8f9;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+    .term-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Sections */
+    section { padding: 78px 0; }
+    .section-eyebrow {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-bright);
+      margin-bottom: 10px;
+    }
+    .section-title {
+      font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+    .section-desc {
+      color: var(--text-muted);
+      font-size: 1.02rem;
+      max-width: 680px;
+      margin-bottom: 36px;
+    }
+    .center-head { text-align: center; }
+    .center-head .section-desc { margin-left: auto; margin-right: auto; }
+
+    /* Interactive Playground */
+    .playground-shell {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .pg-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .pg-presets, .pg-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .chip {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .chip:hover { color: var(--text); border-color: var(--border-strong); }
+    .chip.active {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: var(--accent-bright);
+    }
+    .pg-inputs-row {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .field-box label {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .pg-input, .pg-textarea {
+      width: 100%;
+      background: #070b12;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: #e2e8f0;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .pg-input:focus, .pg-textarea:focus { border-color: rgba(52, 211, 153, 0.55); }
+    .pg-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .pg-textarea {
+      min-height: 215px;
+      resize: vertical;
+      line-height: 1.65;
+    }
+    .pg-output {
+      min-height: 215px;
+      background: #070b12;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      line-height: 1.65;
+      color: #d1fae5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-y: auto;
+    }
+    .pg-status {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .findings-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 12px;
+    }
+    .finding-pill {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      color: #a7f3d0;
+    }
+    .finding-pill strong { color: var(--amber); margin-right: 4px; }
+
+    /* Problem Statement Banner */
+    .problem-banner {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(34, 211, 238, 0.05));
+      border: 1px solid rgba(52, 211, 153, 0.24);
+      border-radius: var(--radius);
+      padding: 26px 28px;
+      margin-bottom: 28px;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+    .problem-quote {
+      font-size: 1.05rem;
+      line-height: 1.7;
+      color: #e2e8f0;
+    }
+    .problem-quote strong { color: var(--accent-bright); }
+    .constraints-list {
+      list-style: none;
+      display: grid;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+    .constraints-list li::before {
+      content: "✕ ";
+      color: var(--rose);
+      font-weight: 700;
+      margin-right: 4px;
+    }
+
+    /* Bento Features */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+    .icon-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.26);
+      color: var(--accent-bright);
+      display: grid;
+      place-items: center;
+      margin-bottom: 16px;
+    }
+    .card h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: -0.01em;
+    }
+    .card p {
+      font-size: 0.93rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    .mini-code {
+      background: #070b12;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 0.77rem;
+      color: #93c5fd;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* Workflow Steps */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 28px;
+    }
+    .step-num {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--cyan);
+      margin-bottom: 8px;
+    }
+
+    /* Comparison Table */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      min-width: 720px;
+    }
+    th, td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    thead th {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.025);
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr.highlight-row {
+      background: rgba(16, 185, 129, 0.08);
+    }
+    tbody tr.highlight-row td:first-child {
+      color: var(--accent-bright);
+      font-weight: 700;
+    }
+    .ok { color: var(--accent-bright); font-weight: 600; }
+    .no { color: var(--text-dim); }
+    .warn { color: var(--amber); }
+
+    /* Downloads */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .install-panel {
+      background: #070b12;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .install-panel pre {
+      font-size: 0.84rem;
+      color: #e2e8f0;
+      overflow-x: auto;
+      line-height: 1.7;
+    }
+    .dl-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .dl-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: all 0.18s ease;
+    }
+    .dl-card:hover { border-color: rgba(52, 211, 153, 0.45); transform: translateY(-2px); }
+    .dl-card.featured {
+      border-color: rgba(52, 211, 153, 0.4);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.09), var(--bg-card));
+    }
+    .dl-tag {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent-bright);
+      margin-bottom: 6px;
+    }
+    .dl-title { font-weight: 700; font-size: 0.98rem; }
+    .dl-meta { font-family: var(--mono); font-size: 0.75rem; color: var(--text-muted); }
+
+    /* Pricing */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+    .price-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+    .price-card.popular {
+      border-color: rgba(52, 211, 153, 0.5);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.1), var(--bg-card-solid) 60%);
+      box-shadow: 0 20px 50px rgba(16, 185, 129, 0.12);
+    }
+    .pop-badge {
+      position: absolute;
+      top: -12px;
+      right: 20px;
+      background: linear-gradient(135deg, #10b981, #22d3ee);
+      color: #04130d;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .price-tier { font-size: 0.95rem; font-weight: 700; color: var(--accent-bright); }
+    .price-num {
+      font-size: 2.5rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      margin: 10px 0 4px;
+    }
+    .price-num span { font-size: 0.92rem; font-weight: 500; color: var(--text-muted); }
+    .price-for { font-size: 0.86rem; color: var(--text-muted); margin-bottom: 18px; }
+    .price-list {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+    .price-list li::before {
+      content: "✓ ";
+      color: var(--accent-bright);
+      font-weight: 700;
+      margin-right: 6px;
+    }
+
+    /* Lean Canvas */
+    .canvas-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .canvas-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .canvas-box h4 {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--cyan);
+      margin-bottom: 8px;
+    }
+    .canvas-box p { font-size: 0.86rem; color: var(--text-muted); }
+    .economics-bar {
+      margin-top: 16px;
+      background: rgba(16, 185, 129, 0.07);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 14px;
+      font-size: 0.88rem;
+    }
+    .economics-bar strong { color: var(--accent-bright); }
+
+    /* FAQ */
+    .faq-list {
+      display: grid;
+      gap: 12px;
+      max-width: 840px;
+      margin: 0 auto;
+    }
+    details {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+    }
+    details[open] { border-color: var(--border-strong); }
+    summary {
+      font-weight: 600;
+      font-size: 0.98rem;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; font-family: var(--mono); color: var(--accent-bright); font-size: 1.2rem; }
+    details[open] summary::after { content: "−"; }
+    details p { margin-top: 12px; font-size: 0.9rem; color: var(--text-muted); }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 0 54px;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 20px; }
+    .footer-links a:hover { color: var(--text); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 14, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      place-items: center;
+      z-index: 999;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      background: var(--bg-card-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      max-width: 460px;
+      width: 100%;
+      padding: 26px;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.7);
+    }
+    .modal h3 { font-size: 1.25rem; margin-bottom: 8px; }
+    .modal p { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 18px; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+
+    /* Responsive */
+    @media (max-width: 920px) {
+      .nav-links { display: none; }
+      .hero-diff-grid, .pg-grid, .pg-inputs-row, .problem-banner, .bento-grid, .steps-grid, .pricing-grid, .canvas-grid {
+        grid-template-columns: 1fr;
+      }
+      .diff-pane:first-child { border-right: none; border-bottom: 1px solid var(--border); }
+      .stats-grid, .dl-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 520px) {
+      .stats-grid, .dl-grid { grid-template-columns: 1fr; }
+      .hero { padding-top: 48px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </span>
+        <span>veilpipe</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#playground">Live Playground</a>
+        <a href="#features">Why veilpipe</a>
+        <a href="#compare">Compare</a>
+        <a href="#download">Download</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#business">Lean Canvas</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="btn btn-ghost" href="https://github.com/sharifulx10/veilpipe" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.13-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11.08 11.08 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.4-5.25 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          GitHub
+        </a>
+        <a class="btn btn-primary btn-sm" href="#download">Download v0.1.0</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="pill">
+          <span class="pill-dot"></span>
+          v0.1.0 · Pure Rust Static Binary · 100% Offline · MIT License
+        </div>
+
+        <h1>
+          <span class="gradient-text">Stunt doubles</span><br />
+          for your secrets.
+        </h1>
+
+        <p class="hero-sub">
+          Mask API keys, database URLs, IBANs, and custom <strong>.env</strong> passwords into
+          <strong>syntax-safe decoys</strong> before logs hit Claude, ChatGPT, or GitHub Issues —
+          then restore the real values locally in one command.
+        </p>
+
+        <div class="hero-cta">
+          <a href="#playground" class="btn btn-primary">Try Live Playground</a>
+          <a href="#download" class="btn btn-secondary">Download Binaries (ARM64 / x64)</a>
+        </div>
+
+        <div class="quick-cmd">
+          <span class="prompt">$</span>
+          <span id="heroCmd">cat error.log | veilpipe mask --env .env --words "AcmeCorp"</span>
+          <button class="copy-btn" data-copy="cat error.log | veilpipe mask --env .env --words &quot;AcmeCorp&quot;">Copy</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-val"><span>0</span> bytes</div>
+            <div class="stat-lbl">Sent to any cloud or server</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val"><span>939</span> KB</div>
+            <div class="stat-lbl">Static Linux ARM64 binary</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val"><span>&lt; 5</span> ms</div>
+            <div class="stat-lbl">Deterministic offline masking</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val"><span>0</span> deps</div>
+            <div class="stat-lbl">No Python, Node, or ML models</div>
+          </div>
+        </div>
+
+        <!-- Hero Split Terminal -->
+        <div class="terminal-window">
+          <div class="terminal-bar">
+            <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+            <div class="term-title">veilpipe mask sample_error.log --env sample.env --words AcmeCorp</div>
+            <div class="term-title">exit 0 · 2.1ms</div>
+          </div>
+          <div class="hero-diff-grid">
+            <div class="diff-pane">
+              <div class="pane-head">
+                <span style="color:var(--text-muted)">Raw Terminal Log</span>
+                <span class="badge-danger">8 Leaks Exposed</span>
+              </div>
+              <div class="code-lines">ERROR connect <span class="hl-bad">postgres://admin:S3cr3tPass@10.0.4.12:5432/prod_db</span>
+ERROR auth user <span class="hl-bad">rahim@acme-corp.de</span> from <span class="hl-bad">10.0.4.99</span>
+ERROR Stripe key <span class="hl-bad">sk-live-98a7f6e5d4c3b2a10099</span> (expected test!)
+DEBUG raw=<span class="hl-bad">banana_tiger!2026</span> b64=<span class="hl-bad">YmFuYW5hX3RpZ2VyITIwMjY=</span>
+INFO client <span class="hl-bad">AcmeCorp</span> IBAN <span class="hl-bad">DE89 3704 0044 0532 0130 00</span> on <span class="hl-keep">127.0.0.1:3000</span></div>
+            </div>
+            <div class="diff-pane">
+              <div class="pane-head">
+                <span style="color:var(--text-muted)">Sent to Claude / ChatGPT / GitHub</span>
+                <span class="badge-safe">Syntax-Safe Decoys</span>
+              </div>
+              <div class="code-lines">ERROR connect <span class="hl-good">postgres://user01:DECOY_PW_01@db01.decoy.invalid:5432/prod_db</span>
+ERROR auth user <span class="hl-good">user01@decoy.invalid</span> from <span class="hl-good">192.0.2.1</span>
+ERROR Stripe key <span class="hl-good">sk-live-DECOY000001</span> (expected test!)
+DEBUG raw=<span class="hl-good">DECOY_ENV_01</span> b64=<span class="hl-good">DECOY_ENV_B64_01</span>
+INFO client <span class="hl-good">DECOY_WORD_01</span> IBAN <span class="hl-good">DE00DECOY0000000000001</span> on <span class="hl-keep">127.0.0.1:3000</span></div>
+            </div>
+          </div>
+          <div class="term-footer">
+            <span>Vault saved outside repo → <code style="color:#a7f3d0">~/.cache/veilpipe/sessions/default.json (chmod 0600, TTL 60m)</code></span>
+            <span>Restore AI reply: <code style="color:#67e8f9">cat ai_fix.txt | veilpipe restore</code></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Live Playground -->
+    <section id="playground">
+      <div class="container">
+        <div class="section-eyebrow">Interactive Demo</div>
+        <h2 class="section-title">Test veilpipe right in your browser</h2>
+        <p class="section-desc">
+          Runs 100% locally inside this page (zero network calls). Edit the log or <code>.env</code> secrets, click <strong>Mask</strong>, then click <strong>Restore</strong> to verify lossless round-trip recovery.
+        </p>
+
+        <div class="playground-shell">
+          <div class="pg-toolbar">
+            <div class="pg-presets">
+              <button class="chip active" data-preset="prod">Production Crash + .env</button>
+              <button class="chip" data-preset="claude">Claude Code Debug</button>
+              <button class="chip" data-preset="gdpr">GDPR Support Log</button>
+            </div>
+            <div class="pg-controls">
+              <button class="chip active" id="styleDecoy">Style: Decoy</button>
+              <button class="chip" id="styleBracket">Style: Bracket</button>
+              <button class="chip" id="toggleJson">--json</button>
+            </div>
+          </div>
+
+          <div class="pg-inputs-row">
+            <div class="field-box">
+              <label for="pgEnv">--env (secrets to hunt in raw, URL-encoded &amp; Base64)</label>
+              <input id="pgEnv" class="pg-input" type="text" value="JWT_SECRET=banana_tiger!2026, PORT=3000" />
+            </div>
+            <div class="field-box">
+              <label for="pgWords">--words (custom client / company names, zero ML)</label>
+              <input id="pgWords" class="pg-input" type="text" value="AcmeCorp, Hans Mueller" />
+            </div>
+          </div>
+
+          <div class="pg-grid">
+            <div class="field-box">
+              <label for="pgInput">1. Input Text (your log, config, or prompt)</label>
+              <textarea id="pgInput" class="pg-textarea" spellcheck="false"></textarea>
+            </div>
+            <div class="field-box">
+              <label id="pgOutLabel">2. Masked Output (safe for AI / Slack / GitHub)</label>
+              <div id="pgOutput" class="pg-output"></div>
+            </div>
+          </div>
+
+          <div class="pg-status">
+            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+              <button class="btn btn-primary btn-sm" id="btnMask">1. Run veilpipe mask →</button>
+              <button class="btn btn-secondary btn-sm" id="btnRestore">2. Run veilpipe restore ←</button>
+              <button class="copy-btn" id="btnCopyOut">Copy Output</button>
+            </div>
+            <div id="pgSummary" style="font-family:var(--mono);font-size:0.8rem;color:var(--accent-bright);"></div>
+          </div>
+
+          <div id="pgFindings" class="findings-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Problem Statement & Features -->
+    <section id="features">
+      <div class="container">
+        <div class="section-eyebrow">Why veilpipe</div>
+        <h2 class="section-title">Built for developers who actually paste logs</h2>
+        <p class="section-desc">
+          Existing scanners only yell at you. Generic redactors break your URLs and leave plaintext maps inside Git. Enterprise gateways want your cloud login.
+        </p>
+
+        <div class="problem-banner">
+          <div class="problem-quote">
+            <strong>Problem Statement:</strong> As a developer, student, or freelancer using AI coding agents and issue trackers, I want to strip secrets, custom <code>.env</code> passwords, and GDPR PII from terminal output <strong>without breaking syntax</strong> — and restore the exact real values locally in one command.
+          </div>
+          <ul class="constraints-list">
+            <li>No cloud accounts, SaaS tenants, or outbound telemetry</li>
+            <li>No broken URLs or generic <code>[API_KEY_1]</code> hiding live-vs-test bugs</li>
+            <li>No plaintext <code>mapping.json</code> left inside your Git repository</li>
+            <li>No Python, Node.js, or 500 MB local ML models required</li>
+          </ul>
+        </div>
+
+        <div class="bento-grid">
+          <div class="card">
+            <div class="icon-box">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            </div>
+            <h3>Syntax-Safe "Stunt Double" Decoys</h3>
+            <p>
+              Replaces emails with RFC 2606 <code>@decoy.invalid</code>, IPs with RFC 5737 <code>192.0.2.x</code>, keeps <code>127.0.0.1</code> intact, preserves valid URLs, and keeps <code>sk-live-</code> vs <code>sk-test-</code> prefixes so AI still spots misconfigurations.
+            </p>
+            <div class="mini-code">sk-live-98a7f...  →  sk-live-DECOY000001
+DE89 3704 0044... →  DE00DECOY0000000000001 (Mod-97 checked)</div>
+          </div>
+
+          <div class="card">
+            <div class="icon-box">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            </div>
+            <h3>.env + URL &amp; Base64 Secret Hunting</h3>
+            <p>
+              Regex scanners completely miss custom passwords like <code>JWT_SECRET=banana_tiger!2026</code>. Pass <code>--env .env</code> to hunt raw, URL-encoded (<code>%21</code>), and Base64 forms automatically while skipping noise like <code>PORT=3000</code>.
+            </p>
+            <div class="mini-code">veilpipe mask app.log --env .env --words "AcmeCorp"
+# Catches raw, %21-encoded, AND Base64 automatically</div>
+          </div>
+
+          <div class="card">
+            <div class="icon-box">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <h3>External Auto-Expiring Vault (0600)</h3>
+            <p>
+              Restore mappings live outside your repository (<code>~/.cache/veilpipe/sessions/</code> on Linux/macOS with <code>0600</code> permissions) so <code>git add .</code> or coding agents can never read them. Auto-cleans after TTL expires.
+            </p>
+            <div class="mini-code">veilpipe sessions          # view active TTLs (never secrets)
+veilpipe clear --all       # wipe local vaults immediately</div>
+          </div>
+
+          <div class="card">
+            <div class="icon-box">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            </div>
+            <h3>Built for Unix Pipes &amp; the Agentic OS</h3>
+            <p>
+              Single-pass non-overlapping Rust engine. Wrap live commands with <code>run</code> (preserving exit codes), gate commits/pastes with <code>check</code> (exit code 1 on leaks), or pipe structured <code>--json</code> directly to AI agents.
+            </p>
+            <div class="mini-code">veilpipe run --env .env -- cargo test
+cat issue.md | veilpipe check --env .env   # exit 1 on leak</div>
+          </div>
+        </div>
+
+        <!-- 3-Step Workflow -->
+        <div class="steps-grid">
+          <div class="card">
+            <div class="step-num">STEP 01 · MASK</div>
+            <h3>Sanitize in 1ms</h3>
+            <p>Pipe any log, file, or live command through <code>veilpipe mask</code>. Real secrets stay on your machine.</p>
+            <div class="mini-code">cat crash.log | veilpipe mask --env .env</div>
+          </div>
+          <div class="card">
+            <div class="step-num">STEP 02 · ASK AI / SHARE</div>
+            <h3>Debug fearlessly</h3>
+            <p>Paste the syntax-valid decoys into Claude Code, ChatGPT, Gemini, Slack, or a public GitHub Issue.</p>
+            <div class="mini-code"># AI sees valid URLs &amp; sk-live- prefix
+# Zero real credentials leave your laptop</div>
+          </div>
+          <div class="card">
+            <div class="step-num">STEP 03 · RESTORE</div>
+            <h3>Swap back locally</h3>
+            <p>Pipe the AI's fix or snippet into <code>veilpipe restore</code>. Longest-first single-pass matching prevents collisions.</p>
+            <div class="mini-code">cat ai_fix.txt | veilpipe restore</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Competitor Matrix -->
+    <section id="compare">
+      <div class="container">
+        <div class="section-eyebrow">Competitive Landscape</div>
+        <h2 class="section-title">How veilpipe compares</h2>
+        <p class="section-desc">
+          Different tools solve different layers. <code>veilpipe</code> is the lightweight, zero-cloud Unix Swiss Army knife for individual developers and small teams.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tool</th>
+                <th>Runtime</th>
+                <th>Cloud / Telemetry</th>
+                <th>.env + Base64 Hunting</th>
+                <th>Syntax-Safe Decoys</th>
+                <th>External TTL Vault</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="highlight-row">
+                <td>veilpipe</td>
+                <td>Rust (939 KB static)</td>
+                <td class="ok">None (100% offline)</td>
+                <td class="ok">Yes (raw + URL + B64)</td>
+                <td class="ok">Yes (RFC 2606/5737)</td>
+                <td class="ok">Yes (0600 + auto-TTL)</td>
+              </tr>
+              <tr>
+                <td>cloakrs</td>
+                <td>Rust</td>
+                <td class="ok">None</td>
+                <td class="no">No</td>
+                <td class="no">No (<code>[EMAIL_1]</code>)</td>
+                <td class="warn">Manual <code>mapping.json</code></td>
+              </tr>
+              <tr>
+                <td>RTK Pro (Shield)</td>
+                <td>Rust + Cloud</td>
+                <td class="warn">Cloud tenant / telemetry</td>
+                <td class="no">Pattern-based only</td>
+                <td class="warn">Partial (<code>&lt;RTK_SEC:...&gt;</code>)</td>
+                <td class="warn">Enterprise platform</td>
+              </tr>
+              <tr>
+                <td>gitleaks / trufflehog</td>
+                <td>Go</td>
+                <td class="ok">None</td>
+                <td class="no">Scan-only (no restore)</td>
+                <td class="no">No</td>
+                <td class="no">No</td>
+              </tr>
+              <tr>
+                <td>Microsoft Presidio</td>
+                <td>Python + spaCy</td>
+                <td class="ok">Self-hosted</td>
+                <td class="no">Requires custom code</td>
+                <td class="no">Requires custom code</td>
+                <td class="no">No</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download & Install -->
+    <section id="download">
+      <div class="container">
+        <div class="section-eyebrow">Release v0.1.0</div>
+        <h2 class="section-title">Install in 10 seconds</h2>
+        <p class="section-desc">
+          Pre-compiled statically linked binaries built automatically on GitHub Actions. No dependencies, no installer bloat — just drop the binary on your <code>PATH</code>.
+        </p>
+
+        <div class="tabs" role="tablist">
+          <button class="chip active" data-tab="arm64">Linux ARM64 (aarch64)</button>
+          <button class="chip" data-tab="x64">Linux x86_64</button>
+          <button class="chip" data-tab="win">Windows x64</button>
+          <button class="chip" data-tab="src">Build from Source (Cargo)</button>
+        </div>
+
+        <div class="install-panel">
+          <pre id="installSnippet"></pre>
+          <button class="copy-btn" id="copyInstallBtn">Copy</button>
+        </div>
+
+        <div class="dl-grid">
+          <a class="dl-card featured" href="https://github.com/sharifulx10/veilpipe/releases/latest/download/aarch64-unknown-linux-musl.tar.gz">
+            <div>
+              <span class="dl-tag">Static Musl · ARM64</span>
+              <div class="dl-title">Linux aarch64</div>
+              <div class="dl-meta">aarch64-unknown-linux-musl.tar.gz · 939 KB</div>
+            </div>
+            <span class="btn btn-primary btn-sm">Download .tar.gz</span>
+          </a>
+
+          <a class="dl-card" href="https://github.com/sharifulx10/veilpipe/releases/latest/download/x86_64-unknown-linux-musl.tar.gz">
+            <div>
+              <span class="dl-tag">Static Musl · x64</span>
+              <div class="dl-title">Linux x86_64</div>
+              <div class="dl-meta">x86_64-unknown-linux-musl.tar.gz · 1.03 MB</div>
+            </div>
+            <span class="btn btn-secondary btn-sm">Download .tar.gz</span>
+          </a>
+
+          <a class="dl-card" href="https://github.com/sharifulx10/veilpipe/releases/latest/download/x86_64-pc-windows-msvc.zip">
+            <div>
+              <span class="dl-tag">Bonus · Windows</span>
+              <div class="dl-title">Windows x64</div>
+              <div class="dl-meta">x86_64-pc-windows-msvc.zip · 1.01 MB</div>
+            </div>
+            <span class="btn btn-secondary btn-sm">Download .zip</span>
+          </a>
+
+          <a class="dl-card" href="https://github.com/sharifulx10/veilpipe/releases/tag/v0.1.0" target="_blank" rel="noopener">
+            <div>
+              <span class="dl-tag">All Releases</span>
+              <div class="dl-title">macOS &amp; Source</div>
+              <div class="dl-meta">GitHub Releases · v0.1.0 + Checksums</div>
+            </div>
+            <span class="btn btn-secondary btn-sm">View Releases →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing -->
+    <section id="pricing">
+      <div class="container">
+        <div class="center-head">
+          <div class="section-eyebrow">Open-Core Business Model</div>
+          <h2 class="section-title">Free forever for core masking. Pay once for power features.</h2>
+          <p class="section-desc">
+            Zero subscription fatigue for solo developers. Transparent open-core model inspired by modern developer tools.
+          </p>
+        </div>
+
+        <div class="pricing-grid">
+          <div class="price-card">
+            <div>
+              <div class="price-tier">CORE · OPEN SOURCE</div>
+              <div class="price-num">€0 <span>/ forever (MIT)</span></div>
+              <div class="price-for">For every developer, student, and contributor.</div>
+              <ul class="price-list">
+                <li><code>mask</code>, <code>restore</code>, <code>run</code>, <code>check</code>, <code>clear</code></li>
+                <li>Syntax-safe RFC 2606 / 5737 decoys</li>
+                <li><code>.env</code> raw, URL-encoded &amp; Base64 hunting</li>
+                <li>Custom <code>--words</code> &amp; <code>--json</code> agent output</li>
+                <li>External <code>0600</code> auto-expiring session vault</li>
+                <li>100% auditable 2-file Rust source code</li>
+              </ul>
+            </div>
+            <a href="#download" class="btn btn-secondary" style="width:100%">Download Free CLI</a>
+          </div>
+
+          <div class="price-card popular">
+            <span class="pop-badge">Early Access Waitlist</span>
+            <div>
+              <div class="price-tier">PRO · SOLO DEVELOPER</div>
+              <div class="price-num">€9 <span>/ one-time license</span></div>
+              <div class="price-for">For freelancers &amp; power users on consumer AI plans.</div>
+              <ul class="price-list">
+                <li>Everything in Core, plus:</li>
+                <li>Encrypted local vault (ChaCha20-Poly1305)</li>
+                <li><code>--clip</code> 1-second clipboard mask &amp; restore</li>
+                <li><code>veilpipe hook claude</code> auto-installer</li>
+                <li>EU / German PII pack (Steuer-ID, DE phone)</li>
+                <li>Lifetime offline updates — no cloud account</li>
+              </ul>
+            </div>
+            <button class="btn btn-primary waitlist-btn" data-plan="Pro (€9 one-time)" style="width:100%">Join Pro Waitlist</button>
+          </div>
+
+          <div class="price-card">
+            <div>
+              <div class="price-tier">SMALL TEAM</div>
+              <div class="price-num">€39 <span>/ team / month</span></div>
+              <div class="price-for">For startups &amp; agencies (2–15 devs) without enterprise bloat.</div>
+              <ul class="price-list">
+                <li>Everything in Pro for up to 15 seats</li>
+                <li>Shared <code>.veilpipe.toml</code> org policy packs</li>
+                <li>Offline GDPR Art. 30 audit summary export</li>
+                <li>Pre-commit &amp; GitHub Action CI leak gate</li>
+                <li>Priority rule requests &amp; onboarding support</li>
+              </ul>
+            </div>
+            <button class="btn btn-secondary waitlist-btn" data-plan="Small Team (€39/team/mo)" style="width:100%">Join Team Waitlist</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lean Canvas -->
+    <section id="business">
+      <div class="container">
+        <div class="section-eyebrow">Digital Business Skills · Strategy</div>
+        <h2 class="section-title">Lean Canvas &amp; Unit Economics</h2>
+        <p class="section-desc">
+          How <code>veilpipe</code> acquires developers organically, differentiates from enterprise suites, and achieves near-zero marginal cost.
+        </p>
+
+        <div class="canvas-grid">
+          <div class="canvas-box">
+            <h4>1. Problem</h4>
+            <p>Devs accidentally leak API keys, custom <code>.env</code> secrets, and GDPR PII into AI tools &amp; issue trackers; existing redactors break URLs or leave plaintext maps in Git.</p>
+          </div>
+          <div class="canvas-box">
+            <h4>2. Customer Segments</h4>
+            <p><strong>Early adopters:</strong> Solo devs, freelancers, students, and small EU startups (1–15 devs) on consumer AI Pro tiers — not Fortune 500 enterprises.</p>
+          </div>
+          <div class="canvas-box">
+            <h4>3. Unique Value Prop</h4>
+            <p><em>"Stunt doubles for your secrets"</em> — 939 KB offline Rust binary with <code>.env</code> Base64 hunting, syntax-valid RFC decoys, and external TTL vaults.</p>
+          </div>
+          <div class="canvas-box">
+            <h4>4. Solution</h4>
+            <p>Deterministic single-pass Rust engine (<code>mask</code>, <code>restore</code>, <code>run</code>, <code>check</code>) + interactive browser playground + Claude Code hook roadmap.</p>
+          </div>
+          <div class="canvas-box">
+            <h4>5. Channels</h4>
+            <p>GitHub Pages &amp; Releases, LinkedIn (EU/GDPR dev angle), Reddit (<code>r/ClaudeCode</code>, <code>r/rust</code>, <code>r/de_EDV</code>), Dev.to build-in-public post, Show HN.</p>
+          </div>
+          <div class="canvas-box">
+            <h4>6. Revenue Streams</h4>
+            <p>Open-Core: Free MIT CLI funnel → €9 one-time Pro license (solo devs) → €39/team/mo policy &amp; CI pack (small startups/agencies).</p>
+          </div>
+          <div class="canvas-box">
+            <h4>7. Cost Structure</h4>
+            <p>€0 hosting (GitHub Pages &amp; Releases), €0 cloud/AI inference cost (100% local execution), optional custom domain (~€10/yr).</p>
+          </div>
+          <div class="canvas-box">
+            <h4>8. Key Metrics</h4>
+            <p>GitHub stars, binary release downloads, playground tries, waitlist signups, qualitative feedback from testers.</p>
+          </div>
+          <div class="canvas-box">
+            <h4>9. Unfair Advantage</h4>
+            <p>Zero-dependency pure-Rust static binary + auditable 2-file core (<code>main.rs</code> &amp; <code>lib.rs</code>) + syntax-valid decoy format that works across every agent and pipe.</p>
+          </div>
+        </div>
+
+        <div class="economics-bar">
+          <span><strong>Marginal Cost per User:</strong> €0.00 (100% local binary)</span>
+          <span><strong>Fixed Cost:</strong> €0 – €10/year (optional domain)</span>
+          <span><strong>Break-Even Point:</strong> Just <strong>2 Pro licenses</strong> (€18)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq">
+      <div class="container">
+        <div class="center-head">
+          <div class="section-eyebrow">Security &amp; Honesty</div>
+          <h2 class="section-title">Frequently asked questions</h2>
+          <p class="section-desc">Clear, honest answers about what <code>veilpipe</code> guarantees — and what it doesn't.</p>
+        </div>
+
+        <div class="faq-list">
+          <details open>
+            <summary>How is veilpipe different from RTK Pro?</summary>
+            <p>RTK Pro is a full company control plane built for CFOs/CISOs with cloud tenants, billing dashboards, SSO, and telemetry. <code>veilpipe</code> is a 939 KB offline Unix tool for individual developers and small teams: zero accounts, zero telemetry, works with web ChatGPT, GitHub Issues, and Slack, and hunts custom <code>.env</code> secrets (including URL &amp; Base64 forms) that pattern-only scanners miss. You can even pair free <code>rtk</code> with <code>veilpipe</code> together.</p>
+          </details>
+          <details>
+            <summary>Does any data ever leave my laptop?</summary>
+            <p>No — literally zero bytes. <code>veilpipe</code> makes no network calls and doesn't even link an HTTP client in <code>Cargo.toml</code>. You can run it with Wi-Fi turned off and audit the entire codebase in 5 minutes across <code>src/main.rs</code> and <code>src/lib.rs</code>.</p>
+          </details>
+          <details>
+            <summary>Can veilpipe detect arbitrary person names like "Hans Mueller"?</summary>
+            <p>Deterministic regex + checksum validators catch API keys, DB URLs, JWTs, emails, IPs, IBANs (Mod-97), and credit cards (Luhn) with high precision, but cannot guess arbitrary human names in free text without heavy ML models. That's why <code>veilpipe</code> includes <code>--words "AcmeCorp,Hans Mueller"</code> and <code>--env .env</code> — giving you instant, predictable masking with zero bloat.</p>
+          </details>
+          <details>
+            <summary>Where is the restore mapping stored? Could Git commit it by mistake?</summary>
+            <p>Never inside your project folder. Sessions are saved to <code>~/.cache/veilpipe/sessions/</code> on Linux/macOS (with <code>0700</code> directory and <code>0600</code> file permissions) or <code>%LOCALAPPDATA%\veilpipe\sessions\</code> on Windows, and automatically expire after <code>--ttl 60</code> minutes.</p>
+          </details>
+          <details>
+            <summary>Is veilpipe a legal GDPR certification?</summary>
+            <p>No. <code>veilpipe</code> is a deterministic technical safeguard that reduces accidental secret and PII exposure before data leaves your terminal — not a legal compliance certification.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div class="brand" style="font-size:0.95rem;">
+        <span class="brand-mark" style="width:26px;height:26px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </span>
+        <span>veilpipe · Built in Rust by Shariful Islam (TH Deggendorf)</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/sharifulx10/veilpipe" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://github.com/sharifulx10/veilpipe/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/sharifulx10/veilpipe/blob/main/docs/todo.md" target="_blank" rel="noopener">Roadmap</a>
+        <a href="https://github.com/sharifulx10/veilpipe/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Waitlist Modal -->
+  <div class="modal-backdrop" id="waitlistModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <h3 id="modalTitle">Join the Early Access Waitlist</h3>
+      <p id="modalDesc">
+        No payment is collected today. Register your interest via a quick pre-filled GitHub Issue so we can notify you when Pro &amp; Team features ship in v0.2.0.
+      </p>
+      <div class="field-box">
+        <label for="waitlistUseCase">What feature matters most to you? (optional)</label>
+        <input id="waitlistUseCase" class="pg-input" type="text" placeholder="e.g. Claude Code hook, --clip, encrypted vault, EU PII pack" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary btn-sm" id="closeModal">Cancel</button>
+        <a class="btn btn-primary btn-sm" id="confirmWaitlist" href="#" target="_blank" rel="noopener">Continue on GitHub →</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Copy helper ---
+    document.querySelectorAll('.copy-btn[data-copy]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(btn.dataset.copy);
+          const orig = btn.textContent;
+          btn.textContent = 'Copied!';
+          btn.classList.add('copied');
+          setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1600);
+        } catch {}
+      });
+    });
+
+    // --- Install Tabs ---
+    const installSnippets = {
+      arm64: `curl -fsSL https://github.com/sharifulx10/veilpipe/releases/latest/download/aarch64-unknown-linux-musl.tar.gz | tar -xz\nsudo mv veilpipe /usr/local/bin/\nveilpipe --version`,
+      x64: `curl -fsSL https://github.com/sharifulx10/veilpipe/releases/latest/download/x86_64-unknown-linux-musl.tar.gz | tar -xz\nsudo mv veilpipe /usr/local/bin/\nveilpipe --version`,
+      win: `Invoke-WebRequest "https://github.com/sharifulx10/veilpipe/releases/latest/download/x86_64-pc-windows-msvc.zip" -OutFile veilpipe.zip\nExpand-Archive veilpipe.zip -DestinationPath .\\veilpipe -Force\n.\\veilpipe\\veilpipe.exe --version`,
+      src: `git clone https://github.com/sharifulx10/veilpipe.git\ncd veilpipe\ncargo install --path .\nveilpipe --version`
+    };
+    const snippetEl = document.getElementById('installSnippet');
+    const copyInstallBtn = document.getElementById('copyInstallBtn');
+    let currentTab = 'arm64';
+    function renderTab(tab) {
+      currentTab = tab;
+      snippetEl.textContent = installSnippets[tab];
+      document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    }
+    document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => renderTab(btn.dataset.tab)));
+    copyInstallBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(installSnippets[currentTab]);
+        copyInstallBtn.textContent = 'Copied!';
+        copyInstallBtn.classList.add('copied');
+        setTimeout(() => { copyInstallBtn.textContent = 'Copy'; copyInstallBtn.classList.remove('copied'); }, 1600);
+      } catch {}
+    });
+    renderTab('arm64');
+
+    // --- Waitlist Modal ---
+    const modal = document.getElementById('waitlistModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const useCaseInput = document.getElementById('waitlistUseCase');
+    const confirmLink = document.getElementById('confirmWaitlist');
+    let selectedPlan = 'Pro (€9 one-time)';
+
+    function updateWaitlistUrl() {
+      const note = useCaseInput.value.trim() || 'Excited for v0.2.0!';
+      const title = encodeURIComponent(`[Waitlist] Interested in ${selectedPlan}`);
+      const body = encodeURIComponent(`Plan: ${selectedPlan}\nMost wanted feature: ${note}\n\n(Sent via veilpipe landing page)`);
+      confirmLink.href = `https://github.com/sharifulx10/veilpipe/issues/new?title=${title}&body=${body}`;
+    }
+    document.querySelectorAll('.waitlist-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedPlan = btn.dataset.plan;
+        modalTitle.textContent = `Join Waitlist — ${selectedPlan}`;
+        updateWaitlistUrl();
+        modal.classList.add('open');
+      });
+    });
+    useCaseInput.addEventListener('input', updateWaitlistUrl);
+    document.getElementById('closeModal').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+
+    // --- Interactive Live Playground (mirrors Rust src/lib.rs engine client-side) ---
+    const presets = {
+      prod: {
+        env: 'JWT_SECRET=banana_tiger!2026, PORT=3000',
+        words: 'AcmeCorp',
+        text: `2026-12-18 10:15:02 ERROR Failed to connect to postgres://admin:S3cr3tPass@10.0.4.12:5432/prod_db
+2026-12-18 10:15:02 ERROR Auth check failed for user rahim@acme-corp.de from 10.0.4.99
+2026-12-18 10:15:03 ERROR Stripe request rejected using sk-live-98a7f6e5d4c3b2a10099 (expected test key!)
+2026-12-18 10:15:03 DEBUG Custom JWT secret leaked raw=banana_tiger!2026 url=banana_tiger%212026 b64=YmFuYW5hX3RpZ2VyITIwMjY=
+2026-12-18 10:15:04 INFO Refund requested for client AcmeCorp IBAN DE89 3704 0044 0532 0130 00 on localhost 127.0.0.1:3000`
+      },
+      claude: {
+        env: 'INTERNAL_SALT=velvet_falcon_99',
+        words: 'FinTechGmbH',
+        text: `Hey Claude, why is my webhook failing for FinTechGmbH?
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTYifQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c
+Using GitHub token ghp_AbCdEfGhIjKlMnOpQrStUvWxYz123456 and salt velvet_falcon_99
+Backend server: 172.16.8.44 (local dev: 127.0.0.1:8080)`
+      },
+      gdpr: {
+        env: 'SUPPORT_PIN=dragon_vault_42',
+        words: 'Hans Mueller, Deggendorf GmbH',
+        text: `Ticket #4821 — Customer: Hans Mueller (Deggendorf GmbH)
+Email: hans.mueller@example-kunde.de
+Refund IBAN: DE89 3704 0044 0532 0130 00
+Test card (Luhn valid): 4532-0151-1283-0366
+Support PIN leaked in trace: dragon_vault_42`
+      }
+    };
+
+    const pgInput = document.getElementById('pgInput');
+    const pgEnv = document.getElementById('pgEnv');
+    const pgWords = document.getElementById('pgWords');
+    const pgOutput = document.getElementById('pgOutput');
+    const pgSummary = document.getElementById('pgSummary');
+    const pgFindings = document.getElementById('pgFindings');
+    const pgOutLabel = document.getElementById('pgOutLabel');
+
+    let pgStyle = 'decoy';
+    let pgJsonMode = false;
+    let lastVault = { p2o: new Map(), o2p: new Map(), counters: {} };
+    let lastMaskedText = '';
+
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function pad6(n) { return String(n).padStart(6, '0'); }
+    function isValidIban(raw) {
+      const c = raw.replace(/\s+/g, '');
+      if (c.length < 15 || c.length > 34) return false;
+      const r = c.slice(4) + c.slice(0, 4);
+      let rem = 0;
+      for (const ch of r) {
+        if (ch >= '0' && ch <= '9') rem = (rem * 10 + Number(ch)) % 97;
+        else if (ch >= 'A' && ch <= 'Z') rem = (rem * 100 + (ch.charCodeAt(0) - 55)) % 97;
+        else return false;
+      }
+      return rem === 1;
+    }
+    function isValidLuhn(raw) {
+      const d = raw.replace(/\D/g, '');
+      if (d.length < 13 || d.length > 19 || /^(\d)\1+$/.test(d)) return false;
+      let sum = 0, dbl = false;
+      for (let i = d.length - 1; i >= 0; i--) {
+        let v = Number(d[i]);
+        if (dbl) { v *= 2; if (v > 9) v -= 9; }
+        sum += v; dbl = !dbl;
+      }
+      return sum % 10 === 0;
+    }
+    function safePreview(s) { return s.length <= 4 ? '***' : `${s.slice(0, 4)}*** (${s.length} chars)`; }
+
+    function runPlaygroundMask() {
+      const text = pgInput.value;
+      const spans = [];
+      const addRegex = (re, kind, prio, filter, trimUrl) => {
+        re.lastIndex = 0;
+        let m;
+        while ((m = re.exec(text)) !== null) {
+          const raw = trimUrl ? m[0].replace(/[.,;)\]}]+$/, '') : m[0];
+          if (!filter || filter(raw, m.index)) {
+            spans.push({ start: m.index, end: m.index + raw.length, kind, prio });
+          }
+        }
+      };
+
+      addRegex(/\b(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|redis|rediss|amqp|amqps|https?):\/\/[^\s"'<>@]+:[^\s"'<>@]+@[^\s"'<>]+/g, 'DB_URL', 2, null, true);
+      addRegex(/\b(?:sk-(?:live|test|proj|ant-api\d+)-[A-Za-z0-9_-]{10,}|sk-[A-Za-z0-9_-]{20,}|(?:sk|pk|rk)_(?:live|test)_[A-Za-z0-9]{12,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|xox[baprs]-[A-Za-z0-9-]{14,})\b/g, 'API_KEY', 3);
+      addRegex(/\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g, 'JWT', 4);
+      addRegex(/\b(?:Bearer|Basic)\s+[A-Za-z0-9._~+/=-]{12,}/g, 'AUTH_TOKEN', 5);
+
+      // Parse .env secrets (skip benign short values like PORT=3000)
+      const envEntries = pgEnv.value.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+      for (const line of envEntries) {
+        const eq = line.indexOf('=');
+        if (eq < 0) continue;
+        const k = line.slice(0, eq).trim().toUpperCase();
+        const v = line.slice(eq + 1).trim().replace(/^["']|["']$/g, '');
+        if (!v || /^(true|false|dev|development|prod|localhost|\d{1,6})$/i.test(v)) continue;
+        const looksSecret = /(KEY|SECRET|TOKEN|PASS|PWD|AUTH|PIN|SALT|URL|API)/.test(k);
+        if (v.length < (looksSecret ? 4 : 8)) continue;
+
+        const variants = [[v, 'ENV_SECRET', 6]];
+        const urlEnc = encodeURIComponent(v).replace(/!/g, '%21');
+        if (urlEnc !== v) variants.push([urlEnc, 'ENV_SECRET_URL', 7]);
+        try {
+          const b64 = btoa(v);
+          if (v.length >= 6 && b64 !== v) variants.push([b64, 'ENV_SECRET_B64', 8]);
+        } catch {}
+
+        for (const [needle, kind, prio] of variants) {
+          let idx = 0;
+          while ((idx = text.indexOf(needle, idx)) !== -1) {
+            spans.push({ start: idx, end: idx + needle.length, kind, prio });
+            idx += needle.length;
+          }
+        }
+      }
+
+      // Custom --words
+      for (const w of pgWords.value.split(',').map(s => s.trim()).filter(Boolean)) {
+        let idx = 0;
+        while ((idx = text.indexOf(w, idx)) !== -1) {
+          spans.push({ start: idx, end: idx + w.length, kind: 'CUSTOM_WORD', prio: 9 });
+          idx += w.length;
+        }
+      }
+
+      addRegex(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, 'EMAIL', 10, s => !s.endsWith('@decoy.invalid'));
+      addRegex(/\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){3,7}(?: ?[A-Z0-9]{1,4})?\b/g, 'IBAN', 11, s => isValidIban(s));
+      addRegex(/\b[3-6](?:\d[ -]?){12,18}\d\b/g, 'CREDIT_CARD', 12, s => isValidLuhn(s));
+      addRegex(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g, 'IP_ADDRESS', 13, (s, pos) => {
+        if (pos > 0 && /[vV]/.test(text[pos - 1])) return false;
+        const p = s.split('.').map(Number);
+        if (p.some(n => n > 255)) return false;
+        if (s === '127.0.0.1' || s === '0.0.0.0' || s.startsWith('192.0.2.')) return false;
+        return true;
+      });
+
+      spans.sort((a, b) => a.start - b.start || a.prio - b.prio || (b.end - b.start) - (a.end - a.start));
+      const chosen = [];
+      for (const sp of spans) {
+        if (chosen.length && sp.start < chosen[chosen.length - 1].end) continue;
+        chosen.push(sp);
+      }
+
+      lastVault = { p2o: new Map(), o2p: new Map(), counters: {} };
+      const getDecoy = (kind, orig) => {
+        if (lastVault.o2p.has(orig)) return lastVault.o2p.get(orig);
+        const idx = (lastVault.counters[kind] || 0) + 1;
+        lastVault.counters[kind] = idx;
+        let ph;
+        if (pgStyle === 'bracket') {
+          ph = `<${kind}_${pad2(idx)}>`;
+        } else {
+          if (kind === 'DB_URL') {
+            const [scheme, rest] = orig.split('://');
+            const afterAt = rest.slice(rest.lastIndexOf('@') + 1);
+            const slash = afterAt.search(/[/?]/);
+            const hostPort = slash >= 0 ? afterAt.slice(0, slash) : afterAt;
+            const pathPart = slash >= 0 ? afterAt.slice(slash) : '';
+            const colon = hostPort.lastIndexOf(':');
+            const port = colon >= 0 && /^\d+$/.test(hostPort.slice(colon + 1)) ? hostPort.slice(colon) : '';
+            ph = `${scheme}://user${pad2(idx)}:DECOY_PW_${pad2(idx)}@db${pad2(idx)}.decoy.invalid${port}${pathPart}`;
+          } else if (kind === 'API_KEY') {
+            const prefixes = ['sk-ant-api03-','sk-live-','sk-test-','sk-proj-','sk_live_','sk_test_','github_pat_','ghp_','AKIA','AIza','xoxb-','sk-'];
+            const p = prefixes.find(x => orig.startsWith(x));
+            ph = p ? `${p}DECOY${pad6(idx)}` : `DECOY_API_KEY_${pad2(idx)}`;
+          } else if (kind === 'JWT') ph = `eyJhbGciOiJub25lIn0.eyJkZWNveSI6${idx}}.DECOY_SIG_${pad2(idx)}`;
+          else if (kind === 'AUTH_TOKEN') ph = orig.startsWith('Basic ') ? `Basic DECOY_BASIC_${pad2(idx)}` : `Bearer DECOY_BEARER_${pad2(idx)}`;
+          else if (kind === 'ENV_SECRET') ph = `DECOY_ENV_${pad2(idx)}`;
+          else if (kind === 'ENV_SECRET_URL') ph = `DECOY_ENV_URL_${pad2(idx)}`;
+          else if (kind === 'ENV_SECRET_B64') ph = `DECOY_ENV_B64_${pad2(idx)}`;
+          else if (kind === 'CUSTOM_WORD') ph = `DECOY_WORD_${pad2(idx)}`;
+          else if (kind === 'EMAIL') ph = `user${pad2(idx)}@decoy.invalid`;
+          else if (kind === 'IBAN') ph = `${orig.slice(0, 2)}00DECOY${String(idx).padStart(13, '0')}`;
+          else if (kind === 'CREDIT_CARD') ph = `4000-0000-0000-${String(idx).padStart(4, '0')}`;
+          else if (kind === 'IP_ADDRESS') ph = `192.0.2.${idx}`;
+          else ph = `<${kind}_${pad2(idx)}>`;
+        }
+        lastVault.o2p.set(orig, ph);
+        lastVault.p2o.set(ph, orig);
+        return ph;
+      };
+
+      let out = '', cur = 0;
+      const findings = [];
+      const seen = new Map();
+      for (const sp of chosen) {
+        out += text.slice(cur, sp.start);
+        const orig = text.slice(sp.start, sp.end);
+        const ph = getDecoy(sp.kind, orig);
+        out += ph;
+        cur = sp.end;
+        if (seen.has(ph)) {
+          findings[seen.get(ph)].count += 1;
+        } else {
+          const line = text.slice(0, sp.start).split('\n').length;
+          seen.set(ph, findings.length);
+          findings.push({ kind: sp.kind.toLowerCase(), placeholder: ph, preview: safePreview(orig), line, count: 1 });
+        }
+      }
+      out += text.slice(cur);
+      lastMaskedText = out;
+
+      if (pgJsonMode) {
+        pgOutLabel.textContent = '2. Agent JSON Output (--json · zero raw secrets)';
+        pgOutput.textContent = JSON.stringify({ session: 'playground', style: pgStyle, masked_text: out, findings, total_replacements: chosen.length }, null, 2);
+      } else {
+        pgOutLabel.textContent = '2. Masked Output (safe for AI / Slack / GitHub)';
+        pgOutput.textContent = out;
+      }
+
+      pgSummary.textContent = `✓ ${chosen.length} sensitive item(s) replaced · 0 bytes sent to cloud`;
+      pgFindings.innerHTML = findings.map(f => `<span class="finding-pill"><strong>${f.kind.toUpperCase()}</strong> L${f.line} → ${f.placeholder}</span>`).join('');
+    }
+
+    function runPlaygroundRestore() {
+      if (!lastMaskedText) runPlaygroundMask();
+      const pairs = [...lastVault.p2o.entries()].sort((a, b) => b[0].length - a[0].length);
+      let restored = '', pos = 0, count = 0;
+      while (pos < lastMaskedText.length) {
+        let hit = null;
+        for (const [ph, orig] of pairs) {
+          if (lastMaskedText.startsWith(ph, pos)) { hit = [ph.length, orig]; break; }
+        }
+        if (hit) { restored += hit[1]; pos += hit[0]; count++; }
+        else { restored += lastMaskedText[pos]; pos++; }
+      }
+      pgOutLabel.textContent = '2. Restored Output (100% lossless round-trip!)';
+      pgOutput.textContent = restored;
+      const exact = restored === pgInput.value;
+      pgSummary.textContent = exact
+        ? `✓ Restored ${count} item(s) — 100% byte-for-byte match with original!`
+        : `✓ Restored ${count} item(s)`;
+    }
+
+    function loadPreset(name) {
+      const p = presets[name];
+      pgEnv.value = p.env;
+      pgWords.value = p.words;
+      pgInput.value = p.text;
+      document.querySelectorAll('[data-preset]').forEach(b => b.classList.toggle('active', b.dataset.preset === name));
+      runPlaygroundMask();
+    }
+
+    document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => loadPreset(b.dataset.preset)));
+    document.getElementById('styleDecoy').addEventListener('click', () => {
+      pgStyle = 'decoy';
+      document.getElementById('styleDecoy').classList.add('active');
+      document.getElementById('styleBracket').classList.remove('active');
+      runPlaygroundMask();
+    });
+    document.getElementById('styleBracket').addEventListener('click', () => {
+      pgStyle = 'bracket';
+      document.getElementById('styleBracket').classList.add('active');
+      document.getElementById('styleDecoy').classList.remove('active');
+      runPlaygroundMask();
+    });
+    document.getElementById('toggleJson').addEventListener('click', (e) => {
+      pgJsonMode = !pgJsonMode;
+      e.target.classList.toggle('active', pgJsonMode);
+      runPlaygroundMask();
+    });
+    document.getElementById('btnMask').addEventListener('click', runPlaygroundMask);
+    document.getElementById('btnRestore').addEventListener('click', runPlaygroundRestore);
+    document.getElementById('btnCopyOut').addEventListener('click', async (e) => {
+      try {
+        await navigator.clipboard.writeText(pgOutput.textContent);
+        e.target.textContent = 'Copied!';
+        e.target.classList.add('copied');
+        setTimeout(() => { e.target.textContent = 'Copy Output'; e.target.classList.remove('copied'); }, 1500);
+      } catch {}
+    });
+
+    loadPreset('prod');
+  </script>
+</body>
+</html>
