@@ -61,12 +61,12 @@ veilpipe run --env .env -- cargo test
 
 Pre-compiled statically linked binaries are automatically built via GitHub Actions on every release tag:
 
-- **Linux ARM64 (`aarch64-unknown-linux-musl`)** — [Download latest release](https://github.com/YOUR_GITHUB_USERNAME/veilpipe/releases/latest/download/aarch64-unknown-linux-musl.tar.gz)
-- **Linux x86_64 (`x86_64-unknown-linux-musl`)** — [Download latest release](https://github.com/YOUR_GITHUB_USERNAME/veilpipe/releases/latest/download/x86_64-unknown-linux-musl.tar.gz)
-- **Windows x86_64 (`x86_64-pc-windows-msvc`)** *(Bonus)* — [Download latest release](https://github.com/YOUR_GITHUB_USERNAME/veilpipe/releases/latest/download/x86_64-pc-windows-msvc.zip)
-- **macOS Apple Silicon (`aarch64-apple-darwin`)** *(Bonus)* — [Download latest release](https://github.com/YOUR_GITHUB_USERNAME/veilpipe/releases/latest/download/aarch64-apple-darwin.tar.gz)
+- **Linux ARM64 (`aarch64-unknown-linux-musl`)** — [Download latest release](https://github.com/sharifulx10/veilpipe/releases/latest/download/aarch64-unknown-linux-musl.tar.gz)
+- **Linux x86_64 (`x86_64-unknown-linux-musl`)** — [Download latest release](https://github.com/sharifulx10/veilpipe/releases/latest/download/x86_64-unknown-linux-musl.tar.gz)
+- **Windows x86_64 (`x86_64-pc-windows-msvc`)** *(Bonus)* — [Download latest release](https://github.com/sharifulx10/veilpipe/releases/latest/download/x86_64-pc-windows-msvc.zip)
+- **macOS Apple Silicon (`aarch64-apple-darwin`)** *(Bonus)* — [Download latest release](https://github.com/sharifulx10/veilpipe/releases/latest/download/aarch64-apple-darwin.tar.gz)
 
-Source code & issues: [GitHub Repository](https://github.com/YOUR_GITHUB_USERNAME/veilpipe)
+Source code & issues: [GitHub Repository](https://github.com/sharifulx10/veilpipe)
 
 ---
 
@@ -80,7 +80,7 @@ Source code & issues: [GitHub Repository](https://github.com/YOUR_GITHUB_USERNAM
 | **Pro** *(Waitlist)* | Solo devs & freelancers | **€9 one-time** | Encrypted vault (`ChaCha20-Poly1305`), `--clip` clipboard mode, Claude Code hook auto-installer, EU/DE PII pack (Steuer-ID, phone) |
 | **Small Team** *(Waitlist)* | Startups & agencies (2–15 devs) | **€39 / team / month** | Shared `.veilpipe.toml` policy pack, offline GDPR audit report, CI/pre-commit leak gate |
 
-> **Interested in Pro or Team?** Join the free waitlist via [GitHub Discussions / Issues](https://github.com/YOUR_GITHUB_USERNAME/veilpipe/issues) (no payment collected yet).
+> **Interested in Pro or Team?** Join the free waitlist via [GitHub Discussions / Issues](https://github.com/sharifulx10/veilpipe/issues) (no payment collected yet).
 
 ### Lean Canvas Summary
 

@@ -5,6 +5,8 @@ edition = "2021"
 description = "Stunt doubles for your secrets — offline, syntax-safe reversible secret & PII masking for AI agents and Unix pipes."
 license = "MIT"
 readme = "README.md"
+repository = "https://github.com/sharifulx10/veilpipe"
+homepage = "https://sharifulx10.github.io/veilpipe/"
 keywords = ["cli", "security", "privacy", "redact", "ai"]
 categories = ["command-line-utilities"]
 
