@@ -3,7 +3,7 @@ set -eu
 
 REPO="sharifulx10/veilpipe"
 BIN="veilpipe"
-VERSION="${VEILPIPE_VERSION:-v0.1.0}"
+VERSION="${VEILPIPE_VERSION:-v0.1.1}"
 INSTALL_DIR="${VEILPIPE_INSTALL_DIR:-$HOME/.local/bin}"
 
 for cmd in curl tar uname mktemp; do
@@ -29,18 +29,22 @@ case "$OS" in
     esac
     ;;
   Darwin)
-    echo "Prebuilt macOS archives are not yet attached to $VERSION." >&2
-    echo "Install from source with Cargo:" >&2
-    echo "  cargo install --git https://github.com/$REPO" >&2
-    exit 1
+    case "$ARCH" in
+      arm64|aarch64)  ASSET="aarch64-apple-darwin.tar.gz" ;;
+      *)
+        echo "No prebuilt macOS binary for $ARCH." >&2
+        echo "Install from source with Cargo: cargo install --git https://github.com/$REPO" >&2
+        exit 1
+        ;;
+    esac
     ;;
   MINGW*|MSYS*|CYGWIN*)
     echo "Windows detected. Download the Windows x64 zip from:" >&2
-    echo "  https://github.com/$REPO/releases/download/$VERSION/x86_64-pc-windows-msvc.zip" >&2
+    echo "  https://github.com/$REPO/releases/latest/download/x86_64-pc-windows-msvc.zip" >&2
     exit 1
     ;;
   *)
-    echo "Unsupported OS: $OS. See https://github.com/$REPO/releases/tag/$VERSION" >&2
+    echo "Unsupported OS: $OS. See https://github.com/$REPO/releases/latest" >&2
     exit 1
     ;;
 esac
@@ -50,7 +54,11 @@ TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT HUP INT TERM
 
 echo "Downloading $BIN $VERSION ($ASSET)..."
-curl -fsSL "$URL" -o "$TMP_DIR/$ASSET"
+if ! curl -fsSL "$URL" -o "$TMP_DIR/$ASSET"; then
+  echo "Download failed for $URL." >&2
+  echo "Fallback: cargo install --git https://github.com/$REPO" >&2
+  exit 1
+fi
 
 tar -xzf "$TMP_DIR/$ASSET" -C "$TMP_DIR"
 if [ ! -f "$TMP_DIR/$BIN" ]; then

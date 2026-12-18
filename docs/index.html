@@ -143,6 +143,7 @@
     a { color: inherit; text-decoration: none; }
     code, pre { font-family: var(--mono); }
     button, input, textarea { font-family: inherit; }
+    section[id], div[id] { scroll-margin-top: 64px; }
 
     :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
     .skip-link {
@@ -477,6 +478,8 @@
       scrollbar-width: none;
     }
     .install-bar .cmd-text::-webkit-scrollbar { display: none; }
+    #copyHeroInstall { min-width: 122px; flex-shrink: 0; }
+    #btnCopyOut { min-width: 92px; }
 
     /* High-Contrast Dark Terminal Window */
     .terminal {
@@ -542,7 +545,9 @@
     .term-btn {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 5px;
+      min-width: 84px;
       background: transparent;
       border: 1px solid var(--term-border);
       border-radius: var(--r-sm);
@@ -561,6 +566,7 @@
       line-height: 1.95;
       overflow-x: auto;
     }
+    #heroTermBody { min-height: 226px; }
     .term-line {
       display: flex;
       flex-wrap: wrap;
@@ -1203,7 +1209,7 @@
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: var(--r-md);
-      padding: 26px 24px;
+      padding: 26px 26px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -1241,10 +1247,10 @@
       display: grid;
       gap: 9px;
       margin-bottom: 26px;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       color: var(--ink-2);
     }
-    .tier-list li { position: relative; padding-left: 16px; line-height: 1.5; }
+    .tier-list li { position: relative; padding-left: 16px; padding-right: 10px; line-height: 1.55; overflow-wrap: break-word; }
     .tier-list li::before { content: "—"; position: absolute; left: 0; top: 0; color: var(--muted); }
     .tier-list code { font-size: 0.88em; background: var(--surface-2); padding: 1px 4px; border-radius: 4px; }
 
@@ -1419,8 +1425,15 @@
       }
     }
     @media (max-width: 560px) {
+      .container { padding: 0 16px; }
+      .nav-right { gap: 6px; }
+      .nav-gh { padding: 4px 7px; font-size: 0.8rem; }
       .hero { padding: 48px 0 64px; }
       section.sec { padding: 68px 0; }
+      .install-bar { width: 100%; }
+      .install-bar .cmd-text { flex: 1; min-width: 0; }
+      #copyHeroInstall { min-width: 92px; }
+      .seg-light { flex-wrap: wrap; max-width: 100%; }
       .metrics-strip, .archive-strip { grid-template-columns: minmax(0, 1fr); }
       .metric { border-right: 0; border-bottom: 1px solid var(--border); }
       .metric:last-child { border-bottom: 0; }
@@ -1462,7 +1475,7 @@
     <section class="hero">
       <div class="container">
         <div class="hero-copy">
-          <div class="hero-pill">v0.1.0 · MIT · Offline Rust</div>
+          <div class="hero-pill">v0.1.1 · MIT · Offline Rust</div>
           <h1>Stunt doubles for your secrets.</h1>
           <p class="hero-sub">
             Offline Rust CLI that replaces API keys, DB URLs, IBANs, and custom <code>.env</code> passwords with syntax-safe decoys before logs reach Claude, ChatGPT, or GitHub Issues — then restores the real values locally in one command.
@@ -1559,7 +1572,7 @@
               <dt>Auditable source</dt>
               <dd>2-file core (<a class="src-link" href="https://github.com/sharifulx10/veilpipe/blob/main/src/main.rs" target="_blank" rel="noopener">src/main.rs</a>, <a class="src-link" href="https://github.com/sharifulx10/veilpipe/blob/main/src/lib.rs" target="_blank" rel="noopener">src/lib.rs</a>)</dd>
             </div>
-            <div class="metric"><dt>Release</dt><dd>v0.1.0 MIT</dd></div>
+            <div class="metric"><dt>Release</dt><dd>v0.1.1 MIT</dd></div>
           </dl>
         </div>
       </div>
@@ -1866,7 +1879,7 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
       <div class="container">
         <div class="dl-panel">
           <div class="sec-head" style="margin-bottom:24px;">
-            <h2>Download v0.1.0</h2>
+            <h2>Download v0.1.1</h2>
             <p class="sec-sub">
               Statically linked release binaries compiled via GitHub Actions. Select your platform or download an archive directly.
             </p>
@@ -1879,7 +1892,7 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
               <button data-tab="win" role="tab" aria-selected="false">Windows x64</button>
               <button data-tab="src" role="tab" aria-selected="false">macOS / Source</button>
             </div>
-            <a class="btn btn-outline btn-sm" href="https://github.com/sharifulx10/veilpipe/releases/tag/v0.1.0" target="_blank" rel="noopener">All GitHub Releases</a>
+            <a class="btn btn-outline btn-sm" href="https://github.com/sharifulx10/veilpipe/releases/latest" target="_blank" rel="noopener">All GitHub Releases</a>
           </div>
 
           <div class="terminal">
@@ -1914,10 +1927,10 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
               <span class="a-file">x86_64-pc-windows-msvc.zip</span>
               <span class="a-size">1.01 MB · MSVC</span>
             </a>
-            <a class="archive-link" href="https://github.com/sharifulx10/veilpipe/releases/tag/v0.1.0" target="_blank" rel="noopener">
-              <span class="a-plat">macOS &amp; Source</span>
-              <span class="a-file">github.com/sharifulx10/veilpipe/releases</span>
-              <span class="a-size">v0.1.0 · MIT</span>
+            <a class="archive-link" href="https://github.com/sharifulx10/veilpipe/releases/latest/download/aarch64-apple-darwin.tar.gz">
+              <span class="a-plat">macOS Apple Silicon</span>
+              <span class="a-file">aarch64-apple-darwin.tar.gz</span>
+              <span class="a-size">v0.1.1 · native ARM64</span>
             </a>
           </div>
         </div>
@@ -2267,7 +2280,23 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
       cipherRaf = requestAnimationFrame(tick);
     }
 
+    let activeHeroTab = 'diff';
+    let introTimer = null;
+    let introPending = false;
+
+    function lockHeroTermHeight() {
+      const prevMode = heroTerminal.dataset.mode;
+      heroTermBody.style.minHeight = '';
+      heroTerminal.dataset.mode = 'diff';
+      const diffHeight = heroTermBody.getBoundingClientRect().height;
+      heroTerminal.dataset.mode = prevMode;
+      if (diffHeight > 0) {
+        heroTermBody.style.minHeight = `${Math.ceil(diffHeight)}px`;
+      }
+    }
+
     function setHeroMode(mode, animate = true) {
+      activeHeroTab = mode;
       heroTerminal.dataset.mode = mode;
       heroModeSeg.querySelectorAll('button').forEach(b => {
         const on = b.dataset.mode === mode;
@@ -2281,23 +2310,58 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
       }
     }
 
-    let introTimer = null;
     heroModeSeg.querySelectorAll('button').forEach(btn => {
       btn.addEventListener('click', () => {
         clearTimeout(introTimer);
+        const wasIntro = introPending;
+        introPending = false;
         const mode = btn.dataset.mode;
-        if (heroTerminal.dataset.mode === mode) return;
+        if (!wasIntro && activeHeroTab === mode) return;
         setHeroMode(mode, true);
       });
     });
 
+    lockHeroTermHeight();
+    window.addEventListener('resize', lockHeroTermHeight, { passive: true });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(lockHeroTermHeight);
+    }
+
     if (!reducedMotion) {
-      // Initial single mask transition once after 700ms pause
-      setHeroMode('original', false);
+      // Keep Diff tab active from frame 0 (zero highlight flash),
+      // display raw secrets briefly, then decode into Diff once after 700ms.
+      introPending = true;
+      heroTerminal.dataset.mode = 'original';
       introTimer = setTimeout(() => {
+        introPending = false;
         setHeroMode('diff', true);
       }, 700);
     }
+
+    // --- Smooth Anchor Scroll (works even when window.location.hash already matches) ---
+    document.querySelectorAll('a[href^="#"]').forEach(link => {
+      link.addEventListener('click', e => {
+        const href = link.getAttribute('href');
+        if (!href) return;
+        const behavior = reducedMotion ? 'auto' : 'smooth';
+        if (href === '#') {
+          e.preventDefault();
+          window.scrollTo({ top: 0, behavior });
+          if (window.location.hash) {
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+          }
+          return;
+        }
+        const target = document.getElementById(href.slice(1));
+        if (!target) return;
+        e.preventDefault();
+        const top = Math.max(0, Math.round(target.getBoundingClientRect().top + window.scrollY - 64));
+        window.scrollTo({ top, behavior });
+        if (window.location.hash !== href) {
+          history.pushState(null, '', href);
+        }
+      });
+    });
 
     const heroCopyMap = {
       masked: `ERROR Failed to connect to postgres://user01:DECOY_PW_01@db01.decoy.invalid:5432/prod_db\nERROR Auth check failed for user01@decoy.invalid from 192.0.2.1\nERROR Stripe rejected sk-live-DECOY000001 (expected test key)\nDEBUG .env leak raw=DECOY_ENV_01 b64=DECOY_ENV_B64_01\nINFO Refund for DECOY_WORD_01 IBAN DE00DECOY0000000000001 on 127.0.0.1:3000`,

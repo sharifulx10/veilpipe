@@ -333,6 +333,15 @@
       }
       .doc-meta { text-align: left; }
     }
+    @media (max-width: 560px) {
+      .container { padding: 0 16px; }
+      .nav-left { gap: 10px; min-width: 0; }
+      .back-link { font-size: 0.78rem; white-space: nowrap; }
+      .back-full { display: none; }
+      .nav-right { gap: 6px; flex-shrink: 0; }
+      .btn { padding: 6px 10px; font-size: 0.78rem; }
+      .cell, .note-box { overflow-wrap: anywhere; }
+    }
 
     /* Single-Page A4 Landscape Print / PDF Export */
     @media print {
@@ -391,7 +400,7 @@
     <div class="container nav-inner">
       <div class="nav-left">
         <a href="index.html" class="wordmark">veilpipe</a>
-        <a href="index.html" class="back-link">&larr; Back to landing page</a>
+        <a href="index.html" class="back-link">&larr; Back<span class="back-full"> to landing page</span></a>
       </div>
       <div class="nav-right">
         <button type="button" class="theme-btn" id="themeToggle" aria-label="Toggle dark mode" title="Toggle light/dark theme">
@@ -413,7 +422,7 @@
         </div>
         <div class="doc-meta">
           Author: Shariful Islam<br />
-          Release: v0.1.0 (MIT) · Dec 2026
+          Release: v0.1.1 (MIT) · Dec 2026
         </div>
       </div>
 

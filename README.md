@@ -6,13 +6,13 @@ Offline, single-binary Rust CLI that replaces API keys, database URLs, IBANs, an
 
 - **Website & Live Browser Sandbox:** https://sharifulx10.github.io/veilpipe/
 - **Business Model (Lean Canvas):** https://sharifulx10.github.io/veilpipe/canvas.html
-- **Releases (`v0.1.0`):** https://github.com/sharifulx10/veilpipe/releases/tag/v0.1.0
+- **Latest Release (`v0.1.1`):** https://github.com/sharifulx10/veilpipe/releases/latest
 
 ---
 
 ## Install
 
-### Quick install (Linux x86_64 & ARM64)
+### Quick install (Linux x86_64, Linux ARM64 & macOS Apple Silicon)
 
 ```sh
 curl -fsSL https://sharifulx10.github.io/veilpipe/install.sh | sh
@@ -24,13 +24,14 @@ curl -fsSL https://sharifulx10.github.io/veilpipe/install.sh | sh
 cargo install --git https://github.com/sharifulx10/veilpipe
 ```
 
-### Prebuilt `v0.1.0` archives
+### Prebuilt `v0.1.1` archives
 
-| Platform | Target | Archive | Size |
+| Platform | Target | Archive | Notes |
 | --- | --- | --- | --- |
-| Linux x86_64 | `x86_64-unknown-linux-musl` | [x86_64-unknown-linux-musl.tar.gz](https://github.com/sharifulx10/veilpipe/releases/download/v0.1.0/x86_64-unknown-linux-musl.tar.gz) | 1.03 MB (static musl) |
-| Linux ARM64 | `aarch64-unknown-linux-musl` | [aarch64-unknown-linux-musl.tar.gz](https://github.com/sharifulx10/veilpipe/releases/download/v0.1.0/aarch64-unknown-linux-musl.tar.gz) | 939 KB (static musl) |
-| Windows x64 | `x86_64-pc-windows-msvc` | [x86_64-pc-windows-msvc.zip](https://github.com/sharifulx10/veilpipe/releases/download/v0.1.0/x86_64-pc-windows-msvc.zip) | 1.01 MB (MSVC) |
+| Linux x86_64 | `x86_64-unknown-linux-musl` | [x86_64-unknown-linux-musl.tar.gz](https://github.com/sharifulx10/veilpipe/releases/latest/download/x86_64-unknown-linux-musl.tar.gz) | Static musl (~1.0 MB) |
+| Linux ARM64 | `aarch64-unknown-linux-musl` | [aarch64-unknown-linux-musl.tar.gz](https://github.com/sharifulx10/veilpipe/releases/latest/download/aarch64-unknown-linux-musl.tar.gz) | Static musl (~940 KB) |
+| macOS Apple Silicon | `aarch64-apple-darwin` | [aarch64-apple-darwin.tar.gz](https://github.com/sharifulx10/veilpipe/releases/latest/download/aarch64-apple-darwin.tar.gz) | Native ARM64 |
+| Windows x64 | `x86_64-pc-windows-msvc` | [x86_64-pc-windows-msvc.zip](https://github.com/sharifulx10/veilpipe/releases/latest/download/x86_64-pc-windows-msvc.zip) | MSVC (~1.0 MB) |
 
 ---
 
@@ -106,8 +107,9 @@ Useful flags on `mask`: `--dry-run` (preview to `stderr` without writing a vault
 ## Development & Tests
 
 ```sh
-cargo test
+cargo fmt --all -- --check
 cargo clippy --all-targets -- -D warnings
+cargo test
 ```
 
 ## License

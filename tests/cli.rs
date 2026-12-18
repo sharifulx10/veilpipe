@@ -231,7 +231,13 @@ fn env_hunting_skips_noise_and_masks_raw_url_base64() {
     let input = "port=3000 debug=true raw=banana_tiger!2026 url=banana_tiger%212026 b64=YmFuYW5hX3RpZ2VyITIwMjY=";
 
     let out = veilpipe_cmd(&vault_dir)
-        .args(["mask", "--env", "tests/inputs/sample.env", "--session", "envnoise"])
+        .args([
+            "mask",
+            "--env",
+            "tests/inputs/sample.env",
+            "--session",
+            "envnoise",
+        ])
         .write_stdin(input)
         .assert()
         .success()

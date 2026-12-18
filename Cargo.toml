@@ -1,6 +1,6 @@
 [package]
 name = "veilpipe"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "Stunt doubles for your secrets — offline, syntax-safe reversible secret & PII masking for AI agents and Unix pipes."
 license = "MIT"

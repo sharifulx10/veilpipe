@@ -3,7 +3,7 @@ name: Release Statically Linked Rust Binary
 on:
   push:
     tags:
-      - 'v*' # Trigger on tags like 'v0.1.0' or 'v1.0.0'
+      - 'v*' # Trigger on tags like 'v0.1.1' or 'v1.0.0'
   workflow_dispatch:
 
 permissions:
@@ -13,6 +13,7 @@ jobs:
   build-linux:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         target:
           - x86_64-unknown-linux-musl   # Linux x86_64 (static musl)
@@ -39,27 +40,26 @@ jobs:
 
       - name: Create Release Archive
         run: |
-          mkdir -p release
+          mkdir -p release dist
           cp target/${{ matrix.target }}/release/$BINARY_NAME release/
-          tar -czvf ${{ matrix.target }}.tar.gz -C release $BINARY_NAME
+          tar -czvf dist/${{ matrix.target }}.tar.gz -C release $BINARY_NAME
 
-      - name: Upload Release Assets
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
         with:
-          files: |
-            *.tar.gz
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          name: release-${{ matrix.target }}
+          path: dist/${{ matrix.target }}.tar.gz
+          if-no-files-found: error
 
   build-bonus:
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
         include:
           - os: windows-latest
             target: x86_64-pc-windows-msvc
-          - os: macos-latest
+          - os: macos-14
             target: aarch64-apple-darwin
 
     env:
@@ -77,28 +77,53 @@ jobs:
       - name: Build Release Binary
         run: cargo build --target ${{ matrix.target }} --release
 
-      - name: Package Archive (Unix)
+      - name: Package Archive (macOS)
         if: runner.os != 'Windows'
         shell: bash
         run: |
-          mkdir -p release
+          mkdir -p release dist
           cp target/${{ matrix.target }}/release/$BINARY_NAME release/
-          tar -czvf ${{ matrix.target }}.tar.gz -C release $BINARY_NAME
+          tar -czvf dist/${{ matrix.target }}.tar.gz -C release $BINARY_NAME
 
       - name: Package Archive (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path release | Out-Null
+          New-Item -ItemType Directory -Force -Path release, dist | Out-Null
           Copy-Item "target\${{ matrix.target }}\release\$env:BINARY_NAME.exe" "release\"
-          Compress-Archive -Path "release\$env:BINARY_NAME.exe" -DestinationPath "${{ matrix.target }}.zip" -Force
+          Compress-Archive -Path "release\$env:BINARY_NAME.exe" -DestinationPath "dist\${{ matrix.target }}.zip" -Force
 
-      - name: Upload Bonus Release Assets
-        if: startsWith(github.ref, 'refs/tags/')
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.target }}
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
+          if-no-files-found: error
+
+  release:
+    needs: [build-linux, build-bonus]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download all release archives
+        uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          merge-multiple: true
+          path: dist
+
+      - name: Verify archives
+        run: ls -lh dist/
+
+      - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          fail_on_unmatched_files: true
           files: |
-            *.tar.gz
-            *.zip
+            dist/*.tar.gz
+            dist/*.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
