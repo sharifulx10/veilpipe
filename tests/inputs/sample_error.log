@@ -1,0 +1,5 @@
+2026-12-18 10:15:02 ERROR Failed to connect to postgres://admin:S3cr3tPass@10.0.4.12:5432/prod_db
+2026-12-18 10:15:02 ERROR Auth check failed for user rahim@acme-corp.de from 10.0.4.99
+2026-12-18 10:15:03 ERROR Stripe request rejected using sk-live-98a7f6e5d4c3b2a10099 (expected test key!)
+2026-12-18 10:15:03 DEBUG Custom JWT secret leaked raw=banana_tiger!2026 url=banana_tiger%212026 b64=YmFuYW5hX3RpZ2VyITIwMjY=
+2026-12-18 10:15:04 INFO Refund requested for client AcmeCorp IBAN DE89 3704 0044 0532 0130 00 on localhost 127.0.0.1:3000
