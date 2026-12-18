@@ -4,79 +4,148 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>veilpipe — Stunt doubles for your secrets</title>
-  <meta name="description" content="Offline, single-binary Rust CLI that replaces API keys, .env secrets, and GDPR PII with syntax-safe decoys for AI agents and Unix pipes, then restores them locally." />
+  <meta name="description" content="Offline, single-binary Rust CLI that swaps API keys, .env secrets, and GDPR PII for syntax-safe decoys before logs reach Claude, ChatGPT, or GitHub Issues — then restores them locally." />
   <meta property="og:title" content="veilpipe — Stunt doubles for your secrets" />
   <meta property="og:description" content="Offline, syntax-safe reversible secret and PII masking in pure Rust." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://sharifulx10.github.io/veilpipe/" />
+  <meta property="og:image" content="https://sharifulx10.github.io/veilpipe/assets/hero-prism.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://sharifulx10.github.io/veilpipe/assets/hero-prism.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
+    /* hallmark: v2 | critique: pure white + industrial cobalt-teal SaaS, GPU-only clip-path & transform morphs, Emil Kowalski curves & shadow-rings */
     :root {
+      /* Surfaces */
       --paper: #ffffff;
-      --mist: #f5f8fa;
-      --mist-deep: #ebf1f5;
+      --paper-glass: rgba(255, 255, 255, 0.92);
+      --hero-top: #ebf4fc;
+      --hero-mid: #f2faf9;
+      --mist: #f6f9fb;
+      --mist-2: #ecf2f7;
+      --terminal: #0d1624;
+      --terminal-ink: #e6edf6;
+      --terminal-btn: rgba(255, 255, 255, 0.1);
+      --terminal-btn-hover: rgba(255, 255, 255, 0.18);
+      --terminal-btn-ring: rgba(255, 255, 255, 0.2);
+
+      /* Ink & hairlines */
       --ink: #0f172a;
-      --ink-soft: #334155;
+      --ink-2: #334155;
       --muted: #52637a;
-      --line: #dce4ec;
-      --line-strong: #c2cedb;
+      --line: #dde5ee;
+      --ring: rgba(15, 23, 42, 0.09);
+      --ring-strong: rgba(15, 23, 42, 0.16);
+
+      /* Industrial Blue & Teal palette */
       --cobalt: #0b57d0;
-      --cobalt-dark: #0842a0;
+      --cobalt-hover: #0842a0;
+      --cobalt-sky: #0284c7;
       --cobalt-tint: #eef4fc;
+      --cobalt-ring: rgba(11, 87, 208, 0.24);
       --teal: #0f766e;
+      --teal-hover: #115e59;
       --teal-bright: #0d9488;
-      --teal-tint: #edf8f6;
+      --teal-tint: #ecf8f6;
+      --teal-ring: rgba(15, 118, 110, 0.26);
+
+      /* Scan beam & semantic indicators */
+      --wash-start: rgba(13, 148, 136, 0.05);
+      --wash-mid: rgba(11, 87, 208, 0.045);
+      --wash-edge: rgba(11, 87, 208, 0.15);
+      --beam-glow: rgba(11, 87, 208, 0.34);
+      --beam-core: rgba(13, 148, 136, 0.45);
       --leak: #b91c1c;
       --leak-tint: #fef2f2;
-      --terminal: #0e1726;
-      --sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --leak-ring: rgba(185, 28, 28, 0.22);
+      --amber: #9a5b00;
+      --backdrop: rgba(15, 23, 42, 0.42);
+      --white: #ffffff;
+      --white-soft: rgba(255, 255, 255, 0.78);
+
+      /* Emil Kowalski crisp multi-layer shadow tokens */
+      --shadow-ring: 0 0 0 1px var(--ring);
+      --shadow-xs: 0 0 0 1px var(--ring), 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-sm: 0 0 0 1px var(--ring), 0 2px 6px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 0 0 1px var(--ring), 0 12px 28px -10px rgba(15, 23, 42, 0.11), 0 2px 6px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 0 0 1px var(--ring-strong), 0 22px 52px -16px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(15, 23, 42, 0.06);
+      --shadow-toast: 0 0 0 1px var(--ring-strong), 0 12px 30px -8px rgba(15, 23, 42, 0.2);
+
+      /* Typography tokens */
+      --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      /* Emil Kowalski calibrated motion curves */
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+      --dur-press: 120ms;
+      --dur-fast: 180ms;
+      --dur-ui: 240ms;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-
+    html {
+      scroll-behavior: smooth;
+      overflow-x: clip;
+    }
     body {
-      font-family: var(--sans);
+      font-family: var(--font-sans);
       background: var(--paper);
       color: var(--ink);
       font-size: 16px;
       line-height: 1.62;
       -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: clip;
     }
 
     a { color: inherit; text-decoration: none; }
-    code, pre { font-family: var(--mono); }
+    code, pre { font-family: var(--font-mono); }
     button, input, textarea { font-family: inherit; }
 
+    /* Accessibility: instant focus ring + skip link (Addy Osmani / Hallmark Floor #6) */
     :focus-visible {
       outline: 2px solid var(--cobalt);
       outline-offset: 2px;
+      transition: none;
     }
+    .skip-link {
+      position: fixed;
+      top: 8px;
+      left: 12px;
+      z-index: 2000;
+      padding: 8px 14px;
+      background: var(--cobalt);
+      color: var(--white);
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      transform: translateY(-160%);
+      transition: transform var(--dur-fast) var(--ease-out);
+    }
+    .skip-link:focus { transform: translateY(0); }
 
     .wrap {
       width: 100%;
-      max-width: 1140px;
+      max-width: 1120px;
       margin: 0 auto;
       padding: 0 28px;
     }
 
-    /* Top Industrial Precision Bar */
+    /* Precision top rail */
     .top-rail {
       height: 3px;
-      background: linear-gradient(90deg, var(--cobalt) 0%, #0284c7 52%, var(--teal-bright) 100%);
+      background: linear-gradient(90deg, var(--cobalt) 0%, var(--cobalt-sky) 54%, var(--teal-bright) 100%);
     }
 
-    /* Navigation */
+    /* Sticky Navigation */
     .nav {
       position: sticky;
       top: 0;
       z-index: 100;
-      background: rgba(255, 255, 255, 0.94);
+      background: var(--paper-glass);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--line);
@@ -85,7 +154,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 62px;
+      height: 60px;
       gap: 24px;
     }
     .brand {
@@ -93,7 +162,7 @@
       align-items: center;
       gap: 10px;
       font-weight: 700;
-      font-size: 1.02rem;
+      font-size: 1rem;
       letter-spacing: -0.02em;
       color: var(--ink);
     }
@@ -101,122 +170,199 @@
       width: 26px;
       height: 26px;
       border-radius: 6px;
-      background: var(--cobalt);
+      background: linear-gradient(135deg, var(--cobalt), var(--teal-bright));
       display: grid;
       place-items: center;
     }
     .nav-menu {
       display: flex;
       align-items: center;
-      gap: 26px;
-      font-size: 0.92rem;
+      gap: 24px;
+      font-size: 0.9rem;
       font-weight: 500;
       color: var(--muted);
     }
-    .nav-menu a { white-space: nowrap; transition: color 0.15s ease; }
-    .nav-menu a:hover { color: var(--ink); }
-    .nav-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+    .nav-menu a {
+      white-space: nowrap;
+      transition: color var(--dur-fast) ease;
     }
+    .nav-right { display: flex; align-items: center; gap: 10px; }
 
-    /* Buttons (active plain verbs, clear hierarchy) */
+    /* Tactile Buttons (Emil Kowalski press scale(0.97) + specific properties only) */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
       font-weight: 600;
-      font-size: 0.9rem;
-      padding: 10px 18px;
+      font-size: 0.88rem;
+      padding: 9px 16px;
       border-radius: 7px;
-      border: 1px solid transparent;
+      border: 0;
       cursor: pointer;
       white-space: nowrap;
-      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+      transition:
+        transform var(--dur-press) var(--ease-out),
+        background-color var(--dur-fast) ease,
+        box-shadow var(--dur-fast) ease,
+        color var(--dur-fast) ease;
     }
+    .btn:active { transform: scale(0.97); }
     .btn-primary {
       background: var(--cobalt);
-      color: #ffffff;
+      color: var(--white);
+      box-shadow: 0 1px 2px rgba(11, 87, 208, 0.25);
     }
-    .btn-primary:hover { background: var(--cobalt-dark); }
     .btn-teal {
       background: var(--teal);
-      color: #ffffff;
+      color: var(--white);
+      box-shadow: 0 1px 2px rgba(15, 118, 110, 0.24);
     }
-    .btn-teal:hover { background: #115e59; }
     .btn-outline {
       background: var(--paper);
       color: var(--ink);
-      border-color: var(--line-strong);
+      box-shadow: var(--shadow-xs);
     }
-    .btn-outline:hover { background: var(--mist); border-color: #94a3b8; }
     .btn-text {
       background: transparent;
-      color: var(--ink-soft);
-      padding: 8px 10px;
+      color: var(--ink-2);
+      padding: 8px 11px;
     }
-    .btn-text:hover { color: var(--ink); background: var(--mist); }
-    .btn-sm { padding: 7px 13px; font-size: 0.83rem; }
+    .btn-sm { padding: 7px 13px; font-size: 0.82rem; }
 
-    /* Section 1: Opening + Reversible Optical Scan Morph */
+    /* Morphing Copy->Check icon inside buttons */
+    .icon-morph {
+      position: relative;
+      width: 14px;
+      height: 14px;
+      display: inline-grid;
+      place-items: center;
+    }
+    .icon-morph svg {
+      position: absolute;
+      inset: 0;
+      transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+    }
+    .icon-morph .ic-check { opacity: 0; transform: scale(0.65); }
+    .is-copied .icon-morph .ic-copy { opacity: 0; transform: scale(0.65); }
+    .is-copied .icon-morph .ic-check { opacity: 1; transform: scale(1); }
+
+    /* Hover gating for fine pointer devices only (Emil Kowalski rule) */
+    @media (hover: hover) and (pointer: fine) {
+      .nav-menu a:hover { color: var(--ink); }
+      .btn-primary:hover { background: var(--cobalt-hover); }
+      .btn-teal:hover { background: var(--teal-hover); }
+      .btn-outline:hover { background: var(--mist); box-shadow: 0 0 0 1px var(--ring-strong), 0 2px 5px rgba(15, 23, 42, 0.06); }
+      .btn-text:hover { background: var(--mist); color: var(--ink); }
+      .btn-copy-dark:hover { background: var(--terminal-btn-hover); }
+      .foot-links a:hover { color: var(--ink); }
+    }
+
+    /* Section 1: Opening (Hero + Reversible Optical Scan Morph — fits 1280x800 cleanly) */
     .opening {
-      background: linear-gradient(180deg, #edf5fc 0%, #f4faf9 42%, #ffffff 100%);
+      background: linear-gradient(180deg, var(--hero-top) 0%, var(--hero-mid) 44%, var(--paper) 100%);
       border-bottom: 1px solid var(--line);
-      padding: 58px 0 72px;
+      padding: 44px 0 58px;
     }
     .opening-grid {
       display: grid;
-      grid-template-columns: 1.45fr 0.85fr;
-      gap: 44px;
-      align-items: end;
-      margin-bottom: 42px;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 36px;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+    .hero-visual-frame {
+      background: var(--paper);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      aspect-ratio: 16 / 9;
+    }
+    .hero-visual-frame img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .facts-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: var(--white-soft);
+      margin-bottom: 28px;
+    }
+    .fact-cell {
+      padding: 12px 16px;
+      border-right: 1px solid var(--line);
+      font-size: 0.84rem;
+    }
+    .fact-cell:last-child { border-right: 0; }
+    .fact-cell dt { color: var(--muted); font-size: 0.78rem; margin-bottom: 2px; }
+    .fact-cell dd { font-weight: 600; color: var(--ink); }
+    .fact-cell dd code { font-size: 0.82rem; color: var(--teal); }
+    .vault-figure {
+      margin-top: 14px;
+      background: var(--paper);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      aspect-ratio: 16 / 9;
+    }
+    .vault-figure img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
     h1 {
-      font-size: clamp(2.4rem, 4.7vw, 3.65rem);
+      font-size: clamp(2.25rem, 4.4vw, 3.4rem);
       font-weight: 700;
       letter-spacing: -0.035em;
       line-height: 1.07;
       color: var(--ink);
-      max-width: 15ch;
-      margin-bottom: 18px;
+      max-width: 16ch;
+      overflow-wrap: break-word;
+      min-width: 0;
+      margin-bottom: 14px;
     }
     .lead {
-      font-size: 1.08rem;
-      color: var(--ink-soft);
-      max-width: 58ch;
-      margin-bottom: 26px;
+      font-size: 1.03rem;
+      color: var(--ink-2);
+      max-width: 56ch;
+      margin-bottom: 22px;
     }
     .opening-actions {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
     .facts-ledger {
       border-top: 2px solid var(--ink);
-      background: rgba(255, 255, 255, 0.72);
+      background: var(--white-soft);
+      box-shadow: var(--shadow-xs);
+      border-radius: 0 0 6px 6px;
     }
     .fact-row {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
       gap: 14px;
-      padding: 10px 12px;
+      padding: 9px 12px;
       border-bottom: 1px solid var(--line);
-      font-size: 0.87rem;
+      font-size: 0.85rem;
     }
+    .fact-row:last-child { border-bottom: 0; }
     .fact-row dt { color: var(--muted); }
     .fact-row dd { font-weight: 600; color: var(--ink); text-align: right; }
-    .fact-row dd code { font-size: 0.84rem; color: var(--teal); }
+    .fact-row dd code { font-size: 0.82rem; color: var(--teal); }
 
-    /* Signature Centerpiece: Reversible Optical Scan Morph Stage */
+    /* Signature Centerpiece: 100% GPU-Composited Optical Scan Morph Stage */
     .scan-stage {
       background: var(--paper);
-      border: 1px solid var(--line-strong);
       border-radius: 10px;
-      box-shadow: 0 18px 42px -18px rgba(15, 23, 42, 0.14);
+      box-shadow: var(--shadow-lg);
       overflow: hidden;
     }
     .scan-bar {
@@ -224,169 +370,171 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      padding: 13px 20px;
+      gap: 12px;
+      padding: 11px 18px;
       background: var(--mist);
       border-bottom: 1px solid var(--line);
     }
     .scan-cmd {
       font-family: var(--mono);
-      font-size: 0.82rem;
-      color: var(--ink-soft);
+      font-size: 0.8rem;
+      color: var(--ink-2);
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
     .scan-cmd b { color: var(--cobalt); font-weight: 600; margin-right: 6px; }
-    .scan-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 12px;
-    }
 
-    /* Sliding Morph Control */
+    /* Emil Kowalski GPU clip-path Segmented Control (zero width/left layout thrashing!) */
     .seg {
       position: relative;
       display: inline-flex;
-      background: var(--mist-deep);
-      border: 1px solid var(--line);
+      background: var(--mist-2);
+      box-shadow: inset 0 0 0 1px var(--ring);
       border-radius: 7px;
       padding: 3px;
       user-select: none;
     }
-    .seg-pill {
+    .seg-indicator {
       position: absolute;
-      top: 3px;
-      left: 3px;
-      height: calc(100% - 6px);
+      inset: 0;
       background: var(--paper);
       border-radius: 5px;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
-      transition: transform 0.34s var(--ease), width 0.34s var(--ease);
       pointer-events: none;
+      clip-path: inset(3px 50% 3px 3px round 5px);
+      transition: clip-path var(--dur-ui) var(--ease-out);
+      box-shadow: inset 0 0 0 1px var(--ring);
     }
     .seg button {
       position: relative;
       z-index: 1;
       background: transparent;
-      border: none;
+      border: 0;
       font-size: 0.8rem;
       font-weight: 600;
       color: var(--muted);
       padding: 5px 12px;
+      border-radius: 5px;
       cursor: pointer;
       white-space: nowrap;
-      transition: color 0.18s ease;
+      transition: color var(--dur-fast) ease, transform var(--dur-press) var(--ease-out);
     }
+    .seg button:active { transform: scale(0.97); }
     .seg button.active { color: var(--ink); }
 
-    /* Optical Beam Viewport */
+    /* Optical Beam Viewport — strictly transform + opacity (zero width/left animation) */
     .scan-viewport {
       position: relative;
       background: var(--paper);
-      padding: 22px 24px;
+      padding: 18px 22px;
       font-family: var(--mono);
-      font-size: 0.81rem;
-      line-height: 2.05;
+      font-size: 0.8rem;
+      line-height: 1.98;
       overflow: hidden;
     }
-    /* Soft teal masked wash to the left of the scan line */
     .scan-wash {
       position: absolute;
       inset: 0;
       pointer-events: none;
-      background: linear-gradient(90deg, rgba(13, 148, 136, 0.045) 0%, rgba(11, 87, 208, 0.04) 94%, rgba(11, 87, 208, 0.14) 100%);
+      background: linear-gradient(90deg, var(--wash-start) 0%, var(--wash-mid) 92%, var(--wash-edge) 100%);
       transform-origin: left center;
-      will-change: width;
+      transform: scaleX(1);
+      will-change: transform;
       z-index: 1;
     }
-    /* Crisp single-clock optical scan beam */
+    .scan-beam-track {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+    }
     .scan-beam {
       position: absolute;
       top: 0;
       bottom: 0;
+      left: 0;
       width: 2px;
       background: linear-gradient(180deg, var(--cobalt) 0%, var(--teal-bright) 100%);
-      box-shadow: 0 0 14px 2px rgba(11, 87, 208, 0.35), 0 0 4px rgba(13, 148, 136, 0.5);
-      pointer-events: none;
-      z-index: 4;
+      box-shadow: 0 0 14px 2px var(--beam-glow), 0 0 4px var(--beam-core);
       opacity: 0;
-      will-change: left, opacity;
+      transform: translate3d(0, 0, 0);
+      will-change: transform, opacity;
     }
     .scan-lines {
       position: relative;
       z-index: 2;
       display: grid;
-      gap: 4px;
+      gap: 3px;
     }
     .scan-row {
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
       gap: 6px;
-      color: var(--ink-soft);
+      color: var(--ink-2);
     }
     .lvl {
       font-size: 0.72rem;
       font-weight: 600;
-      width: 46px;
+      width: 44px;
       flex-shrink: 0;
     }
     .lvl.err { color: var(--leak); }
     .lvl.dbg { color: var(--cobalt); }
     .lvl.inf { color: var(--teal); }
 
-    /* Dual-layer morph token: beam cross-fades & clips smoothly */
+    /* Dual-layer token morph */
     .m-tok {
       position: relative;
       display: inline-grid;
       vertical-align: baseline;
       border-radius: 5px;
       padding: 0 6px;
-      line-height: 1.65;
+      line-height: 1.62;
       overflow: hidden;
-      transition: background-color 0.28s var(--ease), border-color 0.28s var(--ease);
+      transition: background-color var(--dur-ui) var(--ease-out), box-shadow var(--dur-ui) var(--ease-out);
     }
     .m-tok[data-state="raw"] {
       background: var(--leak-tint);
-      border: 1px solid rgba(185, 28, 28, 0.22);
+      box-shadow: inset 0 0 0 1px var(--leak-ring);
     }
     .m-tok[data-state="masked"] {
       background: var(--teal-tint);
-      border: 1px solid rgba(15, 118, 110, 0.26);
+      box-shadow: inset 0 0 0 1px var(--teal-ring);
     }
     .m-tok .layer-raw,
     .m-tok .layer-masked {
       grid-area: 1 / 1;
       white-space: nowrap;
-      transition: opacity 0.16s ease, transform 0.22s var(--ease), filter 0.16s ease;
+      transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-ui) var(--ease-out);
     }
     .m-tok .layer-raw { color: var(--leak); font-weight: 500; }
     .m-tok .layer-masked { color: var(--teal); font-weight: 600; }
-    .m-tok[data-state="raw"] .layer-raw { opacity: 1; transform: translateY(0); filter: blur(0); }
-    .m-tok[data-state="raw"] .layer-masked { opacity: 0; transform: translateY(3px); filter: blur(2px); pointer-events: none; }
-    .m-tok[data-state="masked"] .layer-raw { opacity: 0; transform: translateY(-3px); filter: blur(2px); pointer-events: none; }
-    .m-tok[data-state="masked"] .layer-masked { opacity: 1; transform: translateY(0); filter: blur(0); }
+    .m-tok[data-state="raw"] .layer-raw { opacity: 1; transform: translateY(0); }
+    .m-tok[data-state="raw"] .layer-masked { opacity: 0; transform: translateY(4px); pointer-events: none; }
+    .m-tok[data-state="masked"] .layer-raw { opacity: 0; transform: translateY(-4px); pointer-events: none; }
+    .m-tok[data-state="masked"] .layer-masked { opacity: 1; transform: translateY(0); }
 
     .keep-tok {
       background: var(--cobalt-tint);
       color: var(--cobalt);
-      border: 1px solid rgba(11, 87, 208, 0.2);
+      box-shadow: inset 0 0 0 1px var(--cobalt-ring);
       border-radius: 5px;
       padding: 0 6px;
-      line-height: 1.65;
+      line-height: 1.62;
       font-weight: 500;
     }
 
-    /* Interactive Scrubber Bar (Meng To reversible progress control) */
+    /* Interactive Scrubber Bar */
     .scan-foot {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      padding: 12px 20px;
+      gap: 14px;
+      padding: 11px 18px;
       background: var(--mist);
       border-top: 1px solid var(--line);
-      font-size: 0.83rem;
+      font-size: 0.82rem;
       color: var(--muted);
     }
     .scrub-wrap {
@@ -394,18 +542,17 @@
       align-items: center;
       gap: 12px;
       flex: 1;
-      min-width: 240px;
-      max-width: 420px;
+      min-width: 220px;
+      max-width: 400px;
     }
-    .scrub-wrap label { font-weight: 600; color: var(--ink-soft); white-space: nowrap; font-size: 0.8rem; }
+    .scrub-wrap label { font-weight: 600; color: var(--ink-2); white-space: nowrap; font-size: 0.8rem; }
     .scrubber {
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
       height: 5px;
       border-radius: 999px;
-      background: var(--line-strong);
-      outline: none;
+      background: var(--line);
       cursor: pointer;
     }
     .scrubber::-webkit-slider-thumb {
@@ -414,8 +561,8 @@
       height: 16px;
       border-radius: 50%;
       background: var(--cobalt);
-      border: 2px solid #ffffff;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3);
+      border: 2px solid var(--white);
+      box-shadow: var(--shadow-sm);
       cursor: grab;
     }
     .scrubber::-moz-range-thumb {
@@ -423,8 +570,8 @@
       height: 16px;
       border-radius: 50%;
       background: var(--cobalt);
-      border: 2px solid #ffffff;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3);
+      border: 2px solid var(--white);
+      box-shadow: var(--shadow-sm);
       cursor: grab;
     }
     .scan-readout {
@@ -434,83 +581,77 @@
       font-weight: 600;
     }
 
-    /* General Sections */
-    section.block { padding: 78px 0; }
+    /* Sections */
+    section.block { padding: 76px 0; }
     section.tinted {
       background: var(--mist);
       border-top: 1px solid var(--line);
       border-bottom: 1px solid var(--line);
     }
     h2 {
-      font-size: clamp(1.65rem, 2.8vw, 2.2rem);
+      font-size: clamp(1.6rem, 2.7vw, 2.15rem);
       font-weight: 700;
       letter-spacing: -0.03em;
       line-height: 1.16;
       color: var(--ink);
-      margin-bottom: 12px;
-      max-width: 26ch;
+      margin-bottom: 10px;
+      max-width: 28ch;
+      overflow-wrap: break-word;
+      min-width: 0;
     }
     .sec-intro {
       color: var(--muted);
-      font-size: 1rem;
-      max-width: 64ch;
-      margin-bottom: 36px;
+      font-size: 0.98rem;
+      max-width: 62ch;
+      margin-bottom: 34px;
     }
 
-    /* Section 2: True 3-Step Sequence (numbered because it IS a sequence) */
+    /* Section 2: True 3-Step Sequence */
     .seq-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       border-top: 1px solid var(--line);
       border-bottom: 1px solid var(--line);
     }
     .seq-step {
-      padding: 28px 28px 28px 0;
+      padding: 26px 26px 26px 0;
       border-right: 1px solid var(--line);
     }
-    .seq-step:not(:first-child) { padding-left: 28px; }
-    .seq-step:last-child { border-right: none; padding-right: 0; }
+    .seq-step:not(:first-child) { padding-left: 26px; }
+    .seq-step:last-child { border-right: 0; padding-right: 0; }
     .seq-num {
       display: inline-grid;
       place-items: center;
-      width: 28px;
-      height: 28px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       background: var(--cobalt-tint);
       color: var(--cobalt);
       font-weight: 700;
-      font-size: 0.85rem;
-      margin-bottom: 14px;
+      font-size: 0.84rem;
+      margin-bottom: 12px;
     }
-    .seq-step h3 {
-      font-size: 1.08rem;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-    .seq-step p {
-      font-size: 0.92rem;
-      color: var(--muted);
-      margin-bottom: 14px;
-    }
+    .seq-step h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; }
+    .seq-step p { font-size: 0.91rem; color: var(--muted); margin-bottom: 14px; }
     .cmd-chip {
       display: block;
       background: var(--mist);
-      border: 1px solid var(--line);
+      box-shadow: inset 0 0 0 1px var(--ring);
       border-radius: 6px;
       padding: 9px 11px;
       font-family: var(--mono);
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       color: var(--ink);
       overflow-x: auto;
       white-space: nowrap;
     }
 
-    /* Section 3: Interactive Browser Sandbox */
+    /* Section 3: Live Browser Sandbox */
     .sandbox-frame {
       background: var(--paper);
-      border: 1px solid var(--line-strong);
       border-radius: 10px;
       padding: 24px;
+      box-shadow: var(--shadow-md);
     }
     .sb-head {
       display: flex;
@@ -524,7 +665,7 @@
     }
     .sb-fields {
       display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
       gap: 14px;
       margin-bottom: 16px;
     }
@@ -532,36 +673,37 @@
       display: block;
       font-size: 0.82rem;
       font-weight: 600;
-      color: var(--ink-soft);
+      color: var(--ink-2);
       margin-bottom: 6px;
     }
     .field label span { font-weight: 400; color: var(--muted); }
     .text-in, .text-area {
       width: 100%;
       background: var(--mist);
-      border: 1px solid var(--line-strong);
+      border: 0;
+      box-shadow: inset 0 0 0 1px var(--ring-strong);
       border-radius: 7px;
       padding: 10px 12px;
       font-family: var(--mono);
       font-size: 0.8rem;
       color: var(--ink);
-      outline: none;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
+      transition: background-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
     }
     .text-in:focus, .text-area:focus {
       background: var(--paper);
-      border-color: var(--cobalt);
+      box-shadow: inset 0 0 0 1.5px var(--cobalt);
+      outline: none;
     }
     .sb-split {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 16px;
     }
-    .text-area { min-height: 224px; resize: vertical; line-height: 1.65; }
+    .text-area { min-height: 220px; resize: vertical; line-height: 1.65; }
     .sb-out {
-      min-height: 224px;
+      min-height: 220px;
       background: var(--terminal);
-      color: #e6edf6;
+      color: var(--terminal-ink);
       border-radius: 7px;
       padding: 14px 16px;
       font-family: var(--mono);
@@ -570,9 +712,9 @@
       white-space: pre-wrap;
       word-break: break-word;
       overflow-y: auto;
-      transition: opacity 0.18s ease;
+      transition: opacity var(--dur-fast) var(--ease-out);
     }
-    .sb-out.updating { opacity: 0.55; }
+    .sb-out.updating { opacity: 0.6; }
     .sb-foot {
       margin-top: 16px;
       display: flex;
@@ -585,52 +727,48 @@
     .sb-tags {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
       margin-top: 14px;
       padding-top: 14px;
       border-top: 1px solid var(--line);
     }
     .sb-tag {
       font-family: var(--mono);
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       padding: 3px 8px;
       border-radius: 5px;
       background: var(--mist);
-      border: 1px solid var(--line);
-      color: var(--ink-soft);
+      box-shadow: inset 0 0 0 1px var(--ring);
+      color: var(--ink-2);
     }
     .sb-tag b { color: var(--cobalt); margin-right: 4px; }
 
-    /* Section 4: Editorial Spec Rows (Scale Change — NOT a 2x2 card grid) */
+    /* Section 4: Editorial Spec Rows */
     .spec-list { border-top: 1px solid var(--line); }
     .spec-row {
       display: grid;
-      grid-template-columns: 0.95fr 1.15fr;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
       gap: 36px;
-      padding: 34px 0;
+      padding: 32px 0;
       border-bottom: 1px solid var(--line);
       align-items: start;
     }
     .spec-row h3 {
-      font-size: 1.2rem;
+      font-size: 1.16rem;
       font-weight: 700;
       letter-spacing: -0.02em;
       margin-bottom: 8px;
     }
-    .spec-row p {
-      font-size: 0.95rem;
-      color: var(--muted);
-      max-width: 52ch;
-    }
+    .spec-row p { font-size: 0.94rem; color: var(--muted); max-width: 52ch; }
     .spec-proof {
       background: var(--mist);
-      border: 1px solid var(--line);
+      box-shadow: inset 0 0 0 1px var(--ring);
       border-left: 3px solid var(--teal-bright);
       border-radius: 7px;
-      padding: 16px 18px;
+      padding: 15px 18px;
       font-family: var(--mono);
-      font-size: 0.79rem;
-      line-height: 1.75;
+      font-size: 0.78rem;
+      line-height: 1.74;
       color: var(--ink);
       overflow-x: auto;
     }
@@ -641,14 +779,14 @@
     /* Section 5: Comparison Table */
     .table-box {
       background: var(--paper);
-      border: 1px solid var(--line-strong);
       border-radius: 8px;
+      box-shadow: var(--shadow-sm);
       overflow-x: auto;
     }
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.9rem;
+      font-size: 0.89rem;
       min-width: 720px;
     }
     th, td {
@@ -659,106 +797,110 @@
     thead th {
       font-size: 0.8rem;
       font-weight: 600;
-      color: var(--ink-soft);
+      color: var(--ink-2);
       background: var(--mist);
     }
-    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:last-child td { border-bottom: 0; }
     tbody tr.ours { background: var(--cobalt-tint); }
     tbody tr.ours td:first-child { font-weight: 700; color: var(--cobalt); }
     .c-yes { color: var(--teal); font-weight: 600; }
     .c-no { color: var(--muted); }
-    .c-part { color: #9a5b00; font-weight: 500; }
+    .c-part { color: var(--amber); font-weight: 500; }
 
     /* Section 6: Downloads & Release Manifest */
     .install-box {
       background: var(--terminal);
       border-radius: 8px;
-      padding: 18px 20px;
+      padding: 16px 20px;
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
       gap: 16px;
-      margin: 16px 0 28px;
+      margin: 16px 0 26px;
+      box-shadow: var(--shadow-md);
     }
     .install-box pre {
-      color: #e6edf6;
-      font-size: 0.82rem;
+      color: var(--terminal-ink);
+      font-size: 0.81rem;
       line-height: 1.75;
       white-space: pre-wrap;
       word-break: break-all;
     }
     .btn-copy-dark {
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: #e2e8f0;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--terminal-btn);
+      box-shadow: inset 0 0 0 1px var(--terminal-btn-ring);
+      color: var(--terminal-ink);
+      border: 0;
       border-radius: 6px;
-      padding: 6px 12px;
+      padding: 7px 12px;
       font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
       flex-shrink: 0;
+      transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-fast) ease;
     }
-    .btn-copy-dark:hover { background: rgba(255, 255, 255, 0.18); }
+    .btn-copy-dark:active { transform: scale(0.97); }
 
-    .release-list {
-      border-top: 1px solid var(--line);
-    }
+    .release-list { border-top: 1px solid var(--line); }
     .release-row {
       display: grid;
-      grid-template-columns: 1.1fr 1.6fr 0.6fr auto;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr) minmax(0, 0.55fr) auto;
       gap: 16px;
       align-items: center;
-      padding: 16px 14px;
+      padding: 15px 14px;
       border-bottom: 1px solid var(--line);
     }
     .release-row.primary {
       background: var(--cobalt-tint);
       border-left: 3px solid var(--cobalt);
     }
-    .rel-plat { font-weight: 700; font-size: 0.95rem; }
+    .rel-plat { font-weight: 700; font-size: 0.94rem; }
     .rel-note { display: block; font-size: 0.8rem; font-weight: 400; color: var(--muted); }
-    .rel-file { font-family: var(--mono); font-size: 0.8rem; color: var(--ink-soft); overflow-wrap: anywhere; }
+    .rel-file { font-family: var(--mono); font-size: 0.8rem; color: var(--ink-2); overflow-wrap: anywhere; }
     .rel-size { font-family: var(--mono); font-size: 0.82rem; font-weight: 600; color: var(--teal); }
 
     /* Section 7: Open-Core Pricing */
     .pricing-ledger {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      border: 1px solid var(--line-strong);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       border-radius: 10px;
       overflow: hidden;
       background: var(--paper);
+      box-shadow: var(--shadow-sm);
     }
     .tier {
-      padding: 30px 26px;
+      padding: 28px 26px;
       border-right: 1px solid var(--line);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
-    .tier:last-child { border-right: none; }
+    .tier:last-child { border-right: 0; }
     .tier.recommended {
-      background: linear-gradient(180deg, #f3f9ff 0%, #ffffff 34%);
+      background: linear-gradient(180deg, var(--cobalt-tint) 0%, var(--paper) 34%);
       border-top: 3px solid var(--cobalt);
     }
     .tier-name { font-weight: 700; font-size: 1rem; color: var(--ink); }
     .tier.recommended .tier-name { color: var(--cobalt); }
     .tier-price {
-      font-size: 2.25rem;
+      font-size: 2.2rem;
       font-weight: 700;
       letter-spacing: -0.035em;
       margin: 10px 0 6px;
       color: var(--ink);
     }
-    .tier-price span { font-size: 0.9rem; font-weight: 400; color: var(--muted); }
-    .tier-who { font-size: 0.88rem; color: var(--muted); margin-bottom: 22px; }
+    .tier-price span { font-size: 0.88rem; font-weight: 400; color: var(--muted); }
+    .tier-who { font-size: 0.88rem; color: var(--muted); margin-bottom: 20px; }
     .tier-list {
       list-style: none;
       display: grid;
       gap: 10px;
       margin-bottom: 26px;
-      font-size: 0.89rem;
-      color: var(--ink-soft);
+      font-size: 0.88rem;
+      color: var(--ink-2);
     }
     .tier-list li {
       position: relative;
@@ -774,10 +916,10 @@
       font-weight: 700;
     }
 
-    /* Section 8: Lean Canvas & Honest Security FAQ */
+    /* Section 8: Lean Canvas & Security FAQ */
     .canvas-table {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       border-top: 2px solid var(--ink);
       border-left: 1px solid var(--line);
       margin-bottom: 20px;
@@ -788,32 +930,27 @@
       border-bottom: 1px solid var(--line);
       background: var(--paper);
     }
-    .cv-cell h4 {
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--cobalt);
-      margin-bottom: 6px;
-    }
-    .cv-cell p { font-size: 0.87rem; color: var(--ink-soft); line-height: 1.58; }
+    .cv-cell h4 { font-size: 0.84rem; font-weight: 700; color: var(--cobalt); margin-bottom: 6px; }
+    .cv-cell p { font-size: 0.86rem; color: var(--ink-2); line-height: 1.58; }
 
     .econ-row {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 16px;
       padding: 18px 20px;
       background: var(--teal-tint);
-      border: 1px solid rgba(15, 118, 110, 0.22);
+      box-shadow: inset 0 0 0 1px var(--teal-ring);
       border-radius: 8px;
-      margin-bottom: 56px;
+      margin-bottom: 54px;
       font-size: 0.88rem;
     }
-    .econ-row strong { display: block; font-size: 1.05rem; color: var(--teal); margin-top: 2px; }
+    .econ-row strong { display: block; font-size: 1.04rem; color: var(--teal); margin-top: 2px; }
 
     .faq-list { border-top: 1px solid var(--line); max-width: 78ch; }
-    details { border-bottom: 1px solid var(--line); padding: 18px 0; }
+    details { border-bottom: 1px solid var(--line); padding: 17px 0; }
     summary {
       font-weight: 600;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       color: var(--ink);
       cursor: pointer;
       list-style: none;
@@ -830,8 +967,8 @@
     /* Footer */
     footer {
       border-top: 1px solid var(--line);
-      padding: 34px 0 48px;
-      font-size: 0.86rem;
+      padding: 32px 0 46px;
+      font-size: 0.85rem;
       color: var(--muted);
     }
     .foot-row {
@@ -842,56 +979,96 @@
       gap: 16px;
     }
     .foot-links { display: flex; flex-wrap: wrap; gap: 22px; font-weight: 500; }
-    .foot-links a:hover { color: var(--ink); }
 
-    /* Modal */
+    /* Modal — Emil Kowalski scale(0.95) -> scale(1) at 220ms ease-out */
     .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.42);
+      background: var(--backdrop);
       backdrop-filter: blur(4px);
-      display: none;
+      display: grid;
       place-items: center;
       z-index: 999;
       padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--dur-ui) var(--ease-out);
     }
-    .modal-bg.open { display: grid; }
+    .modal-bg.open { opacity: 1; pointer-events: auto; }
     .modal-box {
       background: var(--paper);
-      border: 1px solid var(--line-strong);
       border-radius: 10px;
       max-width: 440px;
       width: 100%;
       padding: 26px;
-      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.2);
+      box-shadow: var(--shadow-lg);
+      transform: scale(0.95);
+      transition: transform var(--dur-ui) var(--ease-out);
     }
+    .modal-bg.open .modal-box { transform: scale(1); }
     .modal-box h3 { font-size: 1.12rem; font-weight: 700; margin-bottom: 8px; }
     .modal-box p { font-size: 0.9rem; color: var(--muted); margin-bottom: 18px; }
     .modal-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+
+    /* Sonner-inspired minimal confirmation toast (Emil Kowalski) */
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 1200;
+      background: var(--ink);
+      color: var(--white);
+      padding: 10px 15px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-toast);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      transform: translateY(10px) scale(0.96);
+      pointer-events: none;
+      transition: opacity var(--dur-ui) var(--ease-out), transform var(--dur-ui) var(--ease-out);
+    }
+    .toast.show { opacity: 1; transform: translateY(0) scale(1); }
+    .toast svg { color: var(--teal-bright); flex-shrink: 0; }
 
     /* Responsive */
     @media (max-width: 920px) {
       .nav-menu { display: none; }
       .opening-grid, .seq-grid, .sb-fields, .sb-split, .spec-row, .pricing-ledger, .canvas-table, .econ-row {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
-      .seq-step { padding: 22px 0; border-right: none; border-bottom: 1px solid var(--line); }
+      .facts-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .fact-cell:nth-child(2n) { border-right: 0; }
+      .fact-cell:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+      .seq-step { padding: 22px 0; border-right: 0; border-bottom: 1px solid var(--line); }
       .seq-step:not(:first-child) { padding-left: 0; }
-      .seq-step:last-child { border-bottom: none; }
-      .release-row { grid-template-columns: 1fr; gap: 8px; }
-      .tier { border-right: none; border-bottom: 1px solid var(--line); }
-      .tier:last-child { border-bottom: none; }
+      .seq-step:last-child { border-bottom: 0; }
+      .release-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+      .tier { border-right: 0; border-bottom: 1px solid var(--line); }
+      .tier:last-child { border-bottom: 0; }
+    }
+
+    /* Reduced motion: instant state changes, no sweep (Hallmark Floor #7 & Emil rule) */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
   <div class="top-rail" aria-hidden="true"></div>
 
   <header class="nav">
     <div class="wrap nav-row">
       <a href="#" class="brand">
         <span class="brand-mark" aria-hidden="true">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color:var(--white)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
             <path d="M9 12l2 2 4-4"/>
           </svg>
@@ -915,15 +1092,15 @@
     </div>
   </header>
 
-  <main>
-    <!-- 1. Opening + Single-Clock Reversible Optical Scan Morph -->
+  <main id="main-content">
+    <!-- 1. Opening + GPU-Composited Reversible Optical Scan Morph -->
     <section class="opening">
       <div class="wrap">
         <div class="opening-grid">
           <div>
             <h1>Stunt doubles for your secrets.</h1>
             <p class="lead">
-              A single offline Rust binary that swaps API keys, database URLs, IBANs, and custom <code>.env</code> passwords for syntax-valid decoys before logs reach Claude, ChatGPT, or GitHub Issues — then restores the real values locally.
+              An offline Rust CLI that replaces API keys, database URLs, IBANs, and custom <code>.env</code> passwords with syntax-valid decoys before logs reach Claude, ChatGPT, or GitHub Issues — then restores the real values locally.
             </p>
             <div class="opening-actions">
               <a href="#download" class="btn btn-primary">Download binary</a>
@@ -931,30 +1108,31 @@
             </div>
           </div>
 
-          <dl class="facts-ledger" aria-label="Key specifications">
-            <div class="fact-row"><dt>Outbound traffic</dt><dd><code>0 bytes</code> (offline)</dd></div>
-            <div class="fact-row"><dt>Linux ARM64 binary</dt><dd><code>939 KB</code> static musl</dd></div>
-            <div class="fact-row"><dt>Core source size</dt><dd>2 files (<code>main.rs</code>, <code>lib.rs</code>)</dd></div>
-            <div class="fact-row"><dt>License &amp; version</dt><dd>MIT, release <code>v0.1.0</code></dd></div>
-          </dl>
+          <figure class="hero-visual-frame">
+            <img src="assets/hero-prism.jpg" alt="Fluted optical glass prism transforming raw coral streams into ordered industrial cobalt-blue and teal streams on a white studio plane" width="1280" height="720" fetchpriority="high" />
+          </figure>
         </div>
 
-        <!-- Reversible Optical Scan Stage (Meng To single-clock choreography) -->
+        <dl class="facts-strip" aria-label="Measured binary specifications">
+          <div class="fact-cell"><dt>Outbound traffic</dt><dd><code>0 bytes</code> (offline)</dd></div>
+          <div class="fact-cell"><dt>Linux ARM64 binary</dt><dd><code>939 KB</code> static musl</dd></div>
+          <div class="fact-cell"><dt>Auditable core</dt><dd>2 files (<code>main.rs</code>, <code>lib.rs</code>)</dd></div>
+          <div class="fact-cell"><dt>Release and license</dt><dd><code>v0.1.0</code>, MIT</dd></div>
+        </dl>
+
         <div class="scan-stage">
           <div class="scan-bar">
             <div class="scan-cmd"><b>$</b>veilpipe mask sample_error.log --env sample.env --words AcmeCorp</div>
-            <div class="scan-controls">
-              <div class="seg" id="scanModeSeg" role="tablist" aria-label="Scan direction">
-                <div class="seg-pill"></div>
-                <button class="active" data-scan-target="1" role="tab" aria-selected="true">Mask log</button>
-                <button data-scan-target="0" role="tab" aria-selected="false">Restore original</button>
-              </div>
+            <div class="seg" id="scanModeSeg" role="tablist" aria-label="Optical scan direction">
+              <div class="seg-indicator" aria-hidden="true"></div>
+              <button class="active" data-scan-target="1" role="tab" aria-selected="true">Mask log</button>
+              <button data-scan-target="0" role="tab" aria-selected="false">Restore original</button>
             </div>
           </div>
 
           <div class="scan-viewport" id="scanViewport">
-            <div class="scan-wash" id="scanWash"></div>
-            <div class="scan-beam" id="scanBeam"></div>
+            <div class="scan-wash" id="scanWash" aria-hidden="true"></div>
+            <div class="scan-beam-track" aria-hidden="true"><div class="scan-beam" id="scanBeam"></div></div>
             <div class="scan-lines" id="scanLines">
               <div class="scan-row">
                 <span class="lvl err">ERROR</span>
@@ -1018,39 +1196,39 @@
           <div class="scan-foot">
             <div class="scrub-wrap">
               <label for="scanScrub">Scrub beam</label>
-              <input id="scanScrub" class="scrubber" type="range" min="0" max="1000" value="1000" aria-label="Scrub optical mask progress" />
+              <input id="scanScrub" class="scrubber" type="range" min="0" max="1000" value="1000" aria-label="Scrub optical mask beam from raw to masked" />
             </div>
-            <div class="scan-readout" id="scanReadout">8 of 8 secrets masked (127.0.0.1:3000 preserved)</div>
+            <div class="scan-readout" id="scanReadout" aria-live="polite">8 of 8 secrets masked (127.0.0.1:3000 preserved)</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 2. Three-Step Sequence (true chronological workflow) -->
+    <!-- 2. Three-Step Sequence -->
     <section class="block">
       <div class="wrap">
         <h2>Three commands from raw log to fixed code</h2>
         <p class="sec-intro">
-          Pipe any file or live command through <code>veilpipe</code>. Real credentials stay inside your local cache folder with <code>0600</code> permissions and expire automatically.
+          Pipe any file or live command through <code>veilpipe</code>. Session vaults live outside your repository with <code>0600</code> permissions and expire automatically.
         </p>
 
         <div class="seq-grid">
           <div class="seq-step">
             <span class="seq-num">1</span>
             <h3>Mask before sharing</h3>
-            <p>Swap credentials and <code>.env</code> secrets for valid RFC decoys. The session map saves outside your Git repository.</p>
+            <p>Replace credentials and <code>.env</code> secrets with RFC-valid decoys while saving the restore map outside Git.</p>
             <code class="cmd-chip">cat crash.log | veilpipe mask --env .env</code>
           </div>
           <div class="seq-step">
             <span class="seq-num">2</span>
             <h3>Paste into any AI or issue</h3>
-            <p>Send the clean output to Claude Code, ChatGPT, Gemini, Slack, or a public bug report without breaking URL syntax.</p>
+            <p>Send clean logs to Claude Code, ChatGPT, Gemini, Slack, or a public issue tracker without breaking URL parsers.</p>
             <code class="cmd-chip">veilpipe run --env .env -- cargo test</code>
           </div>
           <div class="seq-step">
             <span class="seq-num">3</span>
             <h3>Restore locally</h3>
-            <p>Pipe the reply back into <code>veilpipe restore</code>. Longest-first matching returns every original value byte-for-byte.</p>
+            <p>Pipe the reply into <code>veilpipe restore</code>. Longest-first matching returns every original value byte-for-byte.</p>
             <code class="cmd-chip">cat ai_reply.txt | veilpipe restore</code>
           </div>
         </div>
@@ -1062,25 +1240,25 @@
       <div class="wrap">
         <h2>Test masking and recovery in your browser</h2>
         <p class="sec-intro">
-          This sandbox mirrors the Rust engine locally inside your browser tab (no network requests). Edit the log or <code>.env</code> values, mask them, and verify lossless restoration.
+          Mirrors the Rust engine locally inside this tab with zero network requests. Edit any text, custom <code>.env</code> secrets, or <code>--words</code> and verify lossless restoration.
         </p>
 
         <div class="sandbox-frame">
           <div class="sb-head">
-            <div class="seg" id="presetSeg">
-              <div class="seg-pill"></div>
-              <button class="active" data-preset="prod">Production + .env</button>
-              <button data-preset="claude">Claude Debug</button>
-              <button data-preset="gdpr">GDPR Support</button>
+            <div class="seg" id="presetSeg" role="tablist" aria-label="Sample presets">
+              <div class="seg-indicator" aria-hidden="true"></div>
+              <button class="active" data-preset="prod" role="tab" aria-selected="true">Production + .env</button>
+              <button data-preset="claude" role="tab" aria-selected="false">Claude debug</button>
+              <button data-preset="gdpr" role="tab" aria-selected="false">GDPR support</button>
             </div>
 
             <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-              <div class="seg" id="styleSeg">
-                <div class="seg-pill"></div>
-                <button class="active" data-style="decoy">Decoy</button>
-                <button data-style="bracket">Bracket</button>
+              <div class="seg" id="styleSeg" role="tablist" aria-label="Placeholder style">
+                <div class="seg-indicator" aria-hidden="true"></div>
+                <button class="active" data-style="decoy" role="tab" aria-selected="true">Decoy</button>
+                <button data-style="bracket" role="tab" aria-selected="false">Bracket</button>
               </div>
-              <button class="btn btn-outline btn-sm" id="toggleJson">JSON output</button>
+              <button class="btn btn-outline btn-sm" id="toggleJson" aria-pressed="false">JSON output</button>
             </div>
           </div>
 
@@ -1110,9 +1288,15 @@
             <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
               <button class="btn btn-primary btn-sm" id="btnMask">Mask input</button>
               <button class="btn btn-teal btn-sm" id="btnRestore">Restore original</button>
-              <button class="btn btn-outline btn-sm" id="btnCopyOut">Copy output</button>
+              <button class="btn btn-outline btn-sm" id="btnCopyOut">
+                <span class="icon-morph" aria-hidden="true">
+                  <svg class="ic-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <svg class="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+                <span class="btn-lbl">Copy output</span>
+              </button>
             </div>
-            <div id="pgSummary" class="sb-msg"></div>
+            <div id="pgSummary" class="sb-msg" aria-live="polite"></div>
           </div>
 
           <div id="pgFindings" class="sb-tags"></div>
@@ -1120,12 +1304,12 @@
       </div>
     </section>
 
-    <!-- 4. Editorial Spec Deep Dive (Scale Change) -->
+    <!-- 4. Editorial Spec Rows -->
     <section id="architecture" class="block">
       <div class="wrap">
         <h2>Why existing secret tools break real debugging</h2>
         <p class="sec-intro">
-          Most scanners only alert on leaks; generic redactors break URL parsers or leave plaintext <code>mapping.json</code> files inside Git; enterprise suites require cloud accounts.
+          Scanners only alert on leaks; generic redactors corrupt URLs or drop plaintext <code>mapping.json</code> files inside Git; enterprise suites require cloud tenants.
         </p>
 
         <div class="spec-list">
@@ -1133,13 +1317,13 @@
             <div>
               <h3>Syntax-safe decoys keep debugging intact</h3>
               <p>
-                Generic <code>[API_KEY_1]</code> tags break connection strings and hide whether you pasted a live or test key. <code>veilpipe</code> uses reserved RFC 2606 domains, RFC 5737 IPs, valid URLs, and preserved key prefixes while leaving <code>127.0.0.1</code> alone.
+                Generic <code>[API_KEY_1]</code> tags break connection strings and hide live-vs-test mistakes. <code>veilpipe</code> uses RFC 2606 domains, RFC 5737 IPs, valid URLs, and preserved key prefixes while leaving <code>127.0.0.1</code> untouched.
               </p>
             </div>
-            <div class="spec-proof"><span class="dim"># Generic redactor breaks URL &amp; hides live-vs-test bug</span>
+            <div class="spec-proof"><span class="dim"># Generic redactor breaks URL and hides live-vs-test bug</span>
 <span class="bad">postgres://admin:[PW]@[IP]:5432/prod   [API_KEY_1]</span>
 
-<span class="dim"># veilpipe keeps valid syntax &amp; environment prefix</span>
+<span class="dim"># veilpipe keeps valid syntax and key prefix</span>
 <span class="ok">postgres://user01:DECOY_PW_01@db01.decoy.invalid:5432/prod</span>
 <span class="ok">sk-live-DECOY000001   user01@decoy.invalid   192.0.2.1</span></div>
           </div>
@@ -1148,12 +1332,12 @@
             <div>
               <h3>.env secret hunting catches encoded leaks</h3>
               <p>
-                Regex scanners miss custom passwords like <code>JWT_SECRET=banana_tiger!2026</code>. Passing <code>--env .env</code> extracts real secret values, skips noise like <code>PORT=3000</code>, and hunts raw, URL-encoded, and Base64 appearances in one pass.
+                Pattern scanners miss custom passwords like <code>JWT_SECRET=banana_tiger!2026</code>. Passing <code>--env .env</code> skips noise like <code>PORT=3000</code> and catches raw, URL-encoded, and Base64 appearances in a single pass.
               </p>
             </div>
             <div class="spec-proof"><span class="dim"># .env contains JWT_SECRET=banana_tiger!2026</span>
 raw=<span class="ok">DECOY_ENV_01</span>  url=<span class="ok">DECOY_ENV_URL_01</span>  b64=<span class="ok">DECOY_ENV_B64_01</span>
-<span class="dim"># Checksum-validated GDPR &amp; payment data:</span>
+<span class="dim"># Checksum-validated GDPR and payment data:</span>
 IBAN <span class="ok">DE00DECOY0000000000001</span> (Mod-97)  Card <span class="ok">4000-0000-0000-0001</span> (Luhn)</div>
           </div>
 
@@ -1161,20 +1345,25 @@ IBAN <span class="ok">DE00DECOY0000000000001</span> (Mod-97)  Card <span class="
             <div>
               <h3>Vaults stay outside your repository</h3>
               <p>
-                Restore mappings never touch your working directory. Sessions live in <code>~/.cache/veilpipe/sessions/</code> on Linux and macOS (<code>0700</code> folder, <code>0600</code> file), automatically expire after <code>--ttl 60</code> minutes, and clear instantly.
+                Restore mappings never touch your working tree. Sessions live in <code>~/.cache/veilpipe/sessions/</code> on Linux and macOS (<code>0700</code> folder, <code>0600</code> file), auto-expire after <code>--ttl 60</code> minutes, and wipe immediately.
               </p>
             </div>
-            <div class="spec-proof">$ veilpipe sessions
+            <div>
+              <div class="spec-proof">$ veilpipe sessions
 default          style=decoy   entries=8    expires_in=59m
 $ veilpipe clear --all
 <span class="ok">OK Cleared 1 session vault(s).</span></div>
+              <figure class="vault-figure">
+                <img src="assets/vault-seal.jpg" alt="Matte white ceramic and brushed aluminum local vault capsule with recessed blue and teal sapphire glass rings" width="1280" height="720" loading="lazy" />
+              </figure>
+            </div>
           </div>
 
           <div class="spec-row">
             <div>
               <h3>Built for Unix pipes and coding agents</h3>
               <p>
-                Wrap any command with <code>run</code> to mask both stdout and stderr while keeping the real exit code. Use <code>check</code> in pre-commit hooks (exits 1 on leaks), or pass <code>--json</code> to Claude Code so agents read structured findings without raw secrets.
+                Wrap any command with <code>run</code> to mask stdout and stderr while keeping its exit code. Gate commits with <code>check</code> (exits 1 on leaks), or send <code>--json</code> to Claude Code without exposing raw secrets.
               </p>
             </div>
             <div class="spec-proof">$ veilpipe check sample_error.log --env sample.env
@@ -1258,20 +1447,26 @@ $ cat error.log | veilpipe mask --env .env --json
       <div class="wrap">
         <h2>Download release v0.1.0</h2>
         <p class="sec-intro">
-          Statically linked binaries compiled via GitHub Actions on every release tag. Pick your platform below or download an archive directly.
+          Statically linked binaries compiled via GitHub Actions on every release tag. Pick a platform command below or download an archive directly.
         </p>
 
         <div class="seg" id="installSeg" role="tablist" aria-label="Install platform">
-          <div class="seg-pill"></div>
-          <button class="active" data-tab="arm64">Linux ARM64</button>
-          <button data-tab="x64">Linux x86_64</button>
-          <button data-tab="win">Windows x64</button>
-          <button data-tab="src">From source</button>
+          <div class="seg-indicator" aria-hidden="true"></div>
+          <button class="active" data-tab="arm64" role="tab" aria-selected="true">Linux ARM64</button>
+          <button data-tab="x64" role="tab" aria-selected="false">Linux x86_64</button>
+          <button data-tab="win" role="tab" aria-selected="false">Windows x64</button>
+          <button data-tab="src" role="tab" aria-selected="false">From source</button>
         </div>
 
         <div class="install-box">
           <pre id="installSnippet"></pre>
-          <button class="btn-copy-dark" id="copyInstallBtn">Copy command</button>
+          <button class="btn-copy-dark" id="copyInstallBtn">
+            <span class="icon-morph" aria-hidden="true">
+              <svg class="ic-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <svg class="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            <span class="btn-lbl">Copy command</span>
+          </button>
         </div>
 
         <div class="release-list">
@@ -1294,7 +1489,7 @@ $ cat error.log | veilpipe mask --env .env --json
             <a class="btn btn-outline btn-sm" href="https://github.com/sharifulx10/veilpipe/releases/latest/download/x86_64-pc-windows-msvc.zip">Download Windows</a>
           </div>
           <div class="release-row">
-            <div class="rel-plat">All releases &amp; source<span class="rel-note">macOS build and source tarballs on GitHub</span></div>
+            <div class="rel-plat">All releases and source<span class="rel-note">macOS build and source archives on GitHub</span></div>
             <div class="rel-file">github.com/sharifulx10/veilpipe/releases/tag/v0.1.0</div>
             <div class="rel-size">v0.1.0</div>
             <a class="btn btn-outline btn-sm" href="https://github.com/sharifulx10/veilpipe/releases/tag/v0.1.0" target="_blank" rel="noopener">View releases</a>
@@ -1308,7 +1503,7 @@ $ cat error.log | veilpipe mask --env .env --json
       <div class="wrap">
         <h2>Open-core pricing</h2>
         <p class="sec-intro">
-          The core CLI stays free and MIT-licensed forever. Optional paid tiers fund encrypted local vaults, agent hooks, and small-team compliance packs.
+          The core CLI stays free and MIT-licensed forever. Optional paid tiers fund encrypted local vaults, agent hooks, and small-team policy packs.
         </p>
 
         <div class="pricing-ledger">
@@ -1368,7 +1563,7 @@ $ cat error.log | veilpipe mask --env .env --json
       <div class="wrap">
         <h2>Business model and unit economics</h2>
         <p class="sec-intro">
-          Lean Canvas developed for the Digital Business Skills module at TH Deggendorf. All processing runs locally on the user's computer, keeping marginal server cost at zero.
+          Lean Canvas developed for the Digital Business Skills module at TH Deggendorf. All processing runs locally on the user's machine, keeping marginal server cost at zero.
         </p>
 
         <div class="canvas-table">
@@ -1416,7 +1611,7 @@ $ cat error.log | veilpipe mask --env .env --json
           <div>Break-even point<strong>2 Pro licenses (€18)</strong></div>
         </div>
 
-        <h2 id="faq" style="margin-top:8px;">Security boundaries and FAQ</h2>
+        <h2 id="faq">Security boundaries and FAQ</h2>
         <p class="sec-intro">Plain answers on what <code>veilpipe</code> guarantees and where its limits are.</p>
 
         <div class="faq-list">
@@ -1449,7 +1644,7 @@ $ cat error.log | veilpipe mask --env .env --json
     <div class="wrap foot-row">
       <div class="brand" style="font-size:0.9rem;">
         <span class="brand-mark" style="width:20px;height:20px;border-radius:5px;">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.7"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color:var(--white)" stroke-width="2.7"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         </span>
         <span>veilpipe by Shariful Islam (TH Deggendorf)</span>
       </div>
@@ -1478,24 +1673,39 @@ $ cat error.log | veilpipe mask --env .env --json
     </div>
   </div>
 
+  <!-- Minimal Sonner-style feedback toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+    <span id="toastMsg">Copied to clipboard</span>
+  </div>
+
   <script>
-    // --- Sliding pill measurement helper ---
-    function syncPill(seg) {
-      const pill = seg.querySelector('.seg-pill');
-      const active = seg.querySelector('button.active');
-      if (!pill || !active) return;
-      pill.style.width = `${active.offsetWidth}px`;
-      pill.style.transform = `translateX(${active.offsetLeft - 3}px)`;
-    }
-    function syncAllPills() {
-      document.querySelectorAll('.seg').forEach(syncPill);
-    }
-    window.addEventListener('resize', () => { syncAllPills(); measureScanTokens(); renderScan(scanProgress); });
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => { syncAllPills(); measureScanTokens(); renderScan(scanProgress); });
+    // --- Sonner-style Toast ---
+    const toastEl = document.getElementById('toast');
+    const toastMsg = document.getElementById('toastMsg');
+    let toastTimer = null;
+    function showToast(msg) {
+      toastMsg.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2000);
     }
 
-    // --- Single-Clock Reversible Optical Scan Morph (Meng To choreography) ---
+    // --- Emil Kowalski GPU clip-path Segmented Control (zero width/left animation) ---
+    function syncClipIndicator(seg) {
+      const ind = seg.querySelector('.seg-indicator');
+      const active = seg.querySelector('button.active');
+      if (!ind || !active) return;
+      const totalW = Math.max(seg.offsetWidth, 1);
+      const leftPx = active.offsetLeft;
+      const rightPx = Math.max(3, totalW - (active.offsetLeft + active.offsetWidth));
+      ind.style.clipPath = `inset(3px ${rightPx}px 3px ${leftPx}px round 5px)`;
+    }
+    function syncAllSegs() {
+      document.querySelectorAll('.seg').forEach(syncClipIndicator);
+    }
+
+    // --- Single-Clock GPU-Composited Optical Scan Morph ---
     const scanViewport = document.getElementById('scanViewport');
     const scanWash = document.getElementById('scanWash');
     const scanBeam = document.getElementById('scanBeam');
@@ -1505,13 +1715,14 @@ $ cat error.log | veilpipe mask --env .env --json
     const scanTokens = [...document.querySelectorAll('#scanLines .m-tok')];
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    let viewportW = 1;
     let tokenThresholds = [];
-    let scanProgress = 1; // 0 = raw, 1 = masked
-    let scanTarget = 1;
+    let scanProgress = 1;
     let animFrame = null;
 
-    function measureScanTokens() {
+    function measureScan() {
       const vr = scanViewport.getBoundingClientRect();
+      viewportW = Math.max(vr.width, 1);
       const rects = scanTokens.map(el => el.getBoundingClientRect());
       const maxX = Math.max(1, ...rects.map(r => r.right - vr.left));
       tokenThresholds = rects.map((r, i) => {
@@ -1523,42 +1734,39 @@ $ cat error.log | veilpipe mask --env .env --json
 
     function renderScan(p) {
       scanProgress = Math.max(0, Math.min(1, p));
-      const pct = scanProgress * 100;
-      scanWash.style.width = `${pct}%`;
-      scanBeam.style.left = `calc(${pct}% - 1px)`;
-
+      scanWash.style.transform = `scaleX(${scanProgress})`;
+      scanBeam.style.transform = `translate3d(${scanProgress * viewportW - 1}px, 0, 0)`;
       const beamVisible = scanProgress > 0.005 && scanProgress < 0.995;
       scanBeam.style.opacity = beamVisible ? '1' : '0';
 
       let maskedCount = 0;
       scanTokens.forEach((el, i) => {
-        const threshold = tokenThresholds[i] ?? (i + 1) / (scanTokens.length + 1);
-        const isMasked = scanProgress >= threshold;
+        const th = tokenThresholds[i] ?? (i + 1) / (scanTokens.length + 1);
+        const isMasked = scanProgress >= th;
         el.dataset.state = isMasked ? 'masked' : 'raw';
         if (isMasked) maskedCount++;
       });
 
       scanScrub.value = String(Math.round(scanProgress * 1000));
       if (maskedCount === scanTokens.length) {
-        scanReadout.textContent = `8 of 8 secrets masked (127.0.0.1:3000 preserved)`;
+        scanReadout.textContent = '8 of 8 secrets masked (127.0.0.1:3000 preserved)';
         scanReadout.style.color = 'var(--teal)';
       } else if (maskedCount === 0) {
-        scanReadout.textContent = `0 of 8 masked (raw credentials exposed)`;
+        scanReadout.textContent = '0 of 8 masked (raw credentials exposed)';
         scanReadout.style.color = 'var(--leak)';
       } else {
-        scanReadout.textContent = `${maskedCount} of 8 secrets morphed (${Math.round(pct)}% scan)`;
+        scanReadout.textContent = `${maskedCount} of 8 secrets morphed (${Math.round(scanProgress * 100)}% scan)`;
         scanReadout.style.color = 'var(--cobalt)';
       }
     }
 
     function animateScanTo(target) {
-      scanTarget = target;
       scanModeSeg.querySelectorAll('button').forEach(b => {
-        const active = Number(b.dataset.scanTarget) === target;
-        b.classList.toggle('active', active);
-        b.setAttribute('aria-selected', String(active));
+        const on = Number(b.dataset.scanTarget) === target;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', String(on));
       });
-      syncPill(scanModeSeg);
+      syncClipIndicator(scanModeSeg);
 
       if (animFrame) cancelAnimationFrame(animFrame);
       if (reducedMotion) { renderScan(target); return; }
@@ -1567,11 +1775,11 @@ $ cat error.log | veilpipe mask --env .env --json
       const dist = target - start;
       if (Math.abs(dist) < 0.001) { renderScan(target); return; }
 
-      const duration = Math.max(380, Math.abs(dist) * 1050);
+      const duration = Math.max(340, Math.abs(dist) * 950);
       const t0 = performance.now();
       function tick(now) {
         const t = Math.min(1, (now - t0) / duration);
-        // Smoothstep-quintic optical ease
+        // Smooth ease-in-out for on-screen beam movement
         const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
         renderScan(start + dist * eased);
         if (t < 1) animFrame = requestAnimationFrame(tick);
@@ -1593,22 +1801,41 @@ $ cat error.log | veilpipe mask --env .env --json
         b.classList.toggle('active', on);
         b.setAttribute('aria-selected', String(on));
       });
-      syncPill(scanModeSeg);
+      syncClipIndicator(scanModeSeg);
     });
 
-    // Single orchestrated opening scan on first load (0 -> 1 once, then settles)
+    window.addEventListener('resize', () => { syncAllSegs(); measureScan(); renderScan(scanProgress); });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => { syncAllSegs(); measureScan(); renderScan(scanProgress); });
+    }
     window.addEventListener('load', () => {
-      syncAllPills();
-      measureScanTokens();
+      syncAllSegs();
+      measureScan();
       if (!reducedMotion) {
         renderScan(0);
-        setTimeout(() => animateScanTo(1), 420);
+        setTimeout(() => animateScanTo(1), 350);
       } else {
         renderScan(1);
       }
     });
 
-    // --- Install Platform Tabs ---
+    // --- Copy Button Morph Helper ---
+    async function triggerCopy(btn, text, labelAfter, toastText) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {}
+      btn.classList.add('is-copied');
+      const lbl = btn.querySelector('.btn-lbl');
+      const orig = lbl ? lbl.textContent : '';
+      if (lbl) lbl.textContent = labelAfter;
+      showToast(toastText);
+      setTimeout(() => {
+        btn.classList.remove('is-copied');
+        if (lbl) lbl.textContent = orig;
+      }, 1600);
+    }
+
+    // --- Install Tabs ---
     const installSeg = document.getElementById('installSeg');
     const installSnippets = {
       arm64: `curl -fsSL https://github.com/sharifulx10/veilpipe/releases/latest/download/aarch64-unknown-linux-musl.tar.gz | tar -xz\nsudo mv veilpipe /usr/local/bin/\nveilpipe --version`,
@@ -1623,17 +1850,15 @@ $ cat error.log | veilpipe mask --env .env --json
     function setInstallTab(tab) {
       activeTab = tab;
       snippetEl.textContent = installSnippets[tab];
-      installSeg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-      syncPill(installSeg);
+      installSeg.querySelectorAll('button').forEach(b => {
+        const on = b.dataset.tab === tab;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', String(on));
+      });
+      syncClipIndicator(installSeg);
     }
     installSeg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => setInstallTab(b.dataset.tab)));
-    copyInstallBtn.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(installSnippets[activeTab]);
-        copyInstallBtn.textContent = 'Copied';
-        setTimeout(() => { copyInstallBtn.textContent = 'Copy command'; }, 1500);
-      } catch {}
-    });
+    copyInstallBtn.addEventListener('click', () => triggerCopy(copyInstallBtn, installSnippets[activeTab], 'Copied', 'Install command copied'));
 
     // --- Waitlist Modal ---
     const modal = document.getElementById('waitlistModal');
@@ -1641,6 +1866,7 @@ $ cat error.log | veilpipe mask --env .env --json
     const waitlistNote = document.getElementById('waitlistNote');
     const confirmWaitlist = document.getElementById('confirmWaitlist');
     let chosenPlan = 'Pro (€9 one-time)';
+    let lastTrigger = null;
 
     function updateModalUrl() {
       const note = waitlistNote.value.trim() || 'Interested in v0.2.0';
@@ -1648,19 +1874,26 @@ $ cat error.log | veilpipe mask --env .env --json
       const body = encodeURIComponent(`Plan: ${chosenPlan}\nRequested feature: ${note}`);
       confirmWaitlist.href = `https://github.com/sharifulx10/veilpipe/issues/new?title=${title}&body=${body}`;
     }
+    function closeWaitlist() {
+      modal.classList.remove('open');
+      if (lastTrigger) lastTrigger.focus();
+    }
     document.querySelectorAll('.waitlist-btn').forEach(b => {
       b.addEventListener('click', () => {
+        lastTrigger = b;
         chosenPlan = b.dataset.plan;
         modalTitle.textContent = `Join waitlist for ${chosenPlan}`;
         updateModalUrl();
         modal.classList.add('open');
+        setTimeout(() => waitlistNote.focus(), 60);
       });
     });
     waitlistNote.addEventListener('input', updateModalUrl);
-    document.getElementById('closeModal').addEventListener('click', () => modal.classList.remove('open'));
-    modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+    document.getElementById('closeModal').addEventListener('click', closeWaitlist);
+    modal.addEventListener('click', e => { if (e.target === modal) closeWaitlist(); });
+    window.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) closeWaitlist(); });
 
-    // --- Live Browser Sandbox ---
+    // --- Interactive Browser Sandbox ---
     const presets = {
       prod: {
         env: 'JWT_SECRET=banana_tiger!2026, PORT=3000',
@@ -1700,6 +1933,7 @@ Support PIN leaked in trace: dragon_vault_42`
     const pgFindings = document.getElementById('pgFindings');
     const pgOutLabel = document.getElementById('pgOutLabel');
     const toggleJsonBtn = document.getElementById('toggleJson');
+    const btnCopyOut = document.getElementById('btnCopyOut');
 
     let pgStyle = 'decoy';
     let pgJsonMode = false;
@@ -1737,10 +1971,10 @@ Support PIN leaked in trace: dragon_vault_42`
     function setSandboxOut(txt) {
       if (reducedMotion) { pgOutput.textContent = txt; return; }
       pgOutput.classList.add('updating');
-      setTimeout(() => { pgOutput.textContent = txt; pgOutput.classList.remove('updating'); }, 90);
+      setTimeout(() => { pgOutput.textContent = txt; pgOutput.classList.remove('updating'); }, 80);
     }
 
-    function runMask() {
+    function runMask(notify) {
       const text = pgInput.value;
       const spans = [];
       const addRegex = (re, kind, prio, filter, trimUrl) => {
@@ -1876,10 +2110,11 @@ Support PIN leaked in trace: dragon_vault_42`
       }
       pgSummary.textContent = `Masked ${chosen.length} sensitive item(s) locally`;
       pgFindings.innerHTML = findings.map(f => `<span class="sb-tag"><b>${f.kind}</b>L${f.line} ${f.placeholder}</span>`).join('');
+      if (notify) showToast(`Masked ${chosen.length} sensitive item(s)`);
     }
 
     function runRestore() {
-      if (!lastMaskedText) runMask();
+      if (!lastMaskedText) runMask(false);
       const pairs = [...lastVault.p2o.entries()].sort((a, b) => b[0].length - a[0].length);
       let restored = '', pos = 0, count = 0;
       while (pos < lastMaskedText.length) {
@@ -1892,9 +2127,11 @@ Support PIN leaked in trace: dragon_vault_42`
       }
       pgOutLabel.textContent = 'Restored output';
       setSandboxOut(restored);
-      pgSummary.textContent = restored === pgInput.value
+      const exact = restored === pgInput.value;
+      pgSummary.textContent = exact
         ? `Restored ${count} item(s) — exact byte-for-byte match`
         : `Restored ${count} item(s)`;
+      showToast(exact ? `Restored ${count} item(s) — exact match` : `Restored ${count} item(s)`);
     }
 
     function selectPreset(name) {
@@ -1902,38 +2139,41 @@ Support PIN leaked in trace: dragon_vault_42`
       pgEnv.value = p.env;
       pgWords.value = p.words;
       pgInput.value = p.text;
-      presetSeg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.preset === name));
-      syncPill(presetSeg);
-      runMask();
+      presetSeg.querySelectorAll('button').forEach(b => {
+        const on = b.dataset.preset === name;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', String(on));
+      });
+      syncClipIndicator(presetSeg);
+      runMask(false);
     }
 
     presetSeg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => selectPreset(b.dataset.preset)));
     styleSeg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
       pgStyle = b.dataset.style;
-      styleSeg.querySelectorAll('button').forEach(x => x.classList.toggle('active', x.dataset.style === pgStyle));
-      syncPill(styleSeg);
-      runMask();
+      styleSeg.querySelectorAll('button').forEach(x => {
+        const on = x.dataset.style === pgStyle;
+        x.classList.toggle('active', on);
+        x.setAttribute('aria-selected', String(on));
+      });
+      syncClipIndicator(styleSeg);
+      runMask(false);
     }));
     toggleJsonBtn.addEventListener('click', () => {
       pgJsonMode = !pgJsonMode;
+      toggleJsonBtn.setAttribute('aria-pressed', String(pgJsonMode));
       toggleJsonBtn.style.background = pgJsonMode ? 'var(--cobalt-tint)' : '';
-      toggleJsonBtn.style.borderColor = pgJsonMode ? 'var(--cobalt)' : '';
       toggleJsonBtn.style.color = pgJsonMode ? 'var(--cobalt)' : '';
-      runMask();
+      toggleJsonBtn.style.boxShadow = pgJsonMode ? 'inset 0 0 0 1px var(--cobalt-ring)' : '';
+      runMask(false);
     });
-    document.getElementById('btnMask').addEventListener('click', runMask);
+    document.getElementById('btnMask').addEventListener('click', () => runMask(true));
     document.getElementById('btnRestore').addEventListener('click', runRestore);
-    document.getElementById('btnCopyOut').addEventListener('click', async e => {
-      try {
-        await navigator.clipboard.writeText(pgOutput.textContent);
-        e.target.textContent = 'Copied';
-        setTimeout(() => { e.target.textContent = 'Copy output'; }, 1400);
-      } catch {}
-    });
+    btnCopyOut.addEventListener('click', () => triggerCopy(btnCopyOut, pgOutput.textContent, 'Copied', 'Output copied to clipboard'));
 
     setInstallTab('arm64');
     selectPreset('prod');
-    requestAnimationFrame(() => { syncAllPills(); measureScanTokens(); });
+    requestAnimationFrame(() => { syncAllSegs(); measureScan(); });
   </script>
 </body>
 </html>
