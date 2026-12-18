@@ -3,7 +3,7 @@ set -eu
 
 REPO="sharifulx10/veilpipe"
 BIN="veilpipe"
-VERSION="${VEILPIPE_VERSION:-v0.1.1}"
+VERSION="${VEILPIPE_VERSION:-}"
 INSTALL_DIR="${VEILPIPE_INSTALL_DIR:-$HOME/.local/bin}"
 
 for cmd in curl tar uname mktemp; do
@@ -49,11 +49,18 @@ case "$OS" in
     ;;
 esac
 
-URL="https://github.com/$REPO/releases/download/$VERSION/$ASSET"
+if [ -n "$VERSION" ]; then
+  URL="https://github.com/$REPO/releases/download/$VERSION/$ASSET"
+  LABEL="$VERSION"
+else
+  URL="https://github.com/$REPO/releases/latest/download/$ASSET"
+  LABEL="latest"
+fi
+
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT HUP INT TERM
 
-echo "Downloading $BIN $VERSION ($ASSET)..."
+echo "Downloading $BIN ($LABEL: $ASSET)..."
 if ! curl -fsSL "$URL" -o "$TMP_DIR/$ASSET"; then
   echo "Download failed for $URL." >&2
   echo "Fallback: cargo install --git https://github.com/$REPO" >&2
