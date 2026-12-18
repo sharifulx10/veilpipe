@@ -5,10 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>veilpipe — Stunt doubles for your secrets</title>
   <meta name="description" content="Offline, single-binary Rust CLI that replaces API keys, .env secrets, and GDPR PII with syntax-safe decoys before logs reach AI agents or issue trackers — then restores them locally." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2309090B'/%3E%3Cpath d='M16 6l8 3.2v6.6c0 5-3.4 9.1-8 10.6-4.6-1.5-8-5.6-8-10.6V9.2L16 6z' fill='none' stroke='%23FAFAFA' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M13 11.5v9M19 11.5v9' stroke='%2334D399' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
   <meta property="og:title" content="veilpipe — Stunt doubles for your secrets" />
-  <meta property="og:description" content="Offline, syntax-safe reversible secret and PII masking in pure Rust." />
+  <meta property="og:description" content="Offline, single-binary Rust CLI for syntax-safe reversible secret and PII masking. Zero telemetry, 939 KB static binary." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://sharifulx10.github.io/veilpipe/" />
+  <meta property="og:image" content="https://sharifulx10.github.io/veilpipe/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="veilpipe — Stunt doubles for your secrets" />
+  <meta name="twitter:description" content="Offline, single-binary Rust CLI for syntax-safe reversible secret and PII masking." />
+  <meta name="twitter:image" content="https://sharifulx10.github.io/veilpipe/og-image.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -19,6 +25,7 @@
       --surface: #fafafa;
       --surface-2: #f4f4f5;
       --border: #e4e4e7;
+      --border-hover: #a1a1aa;
       --border-strong: #d4d4d8;
       --muted: #71717a;
       --ink-2: #3f3f46;
@@ -43,10 +50,10 @@
       --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-      /* Radius (strict 6px-8px max) */
+      /* Geometry & Motion */
       --r-sm: 6px;
       --r-md: 8px;
-      --ease: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -66,10 +73,7 @@
     code, pre { font-family: var(--mono); }
     button, input, textarea { font-family: inherit; }
 
-    :focus-visible {
-      outline: 2px solid var(--ink);
-      outline-offset: 2px;
-    }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
     .skip-link {
       position: fixed;
       top: 8px;
@@ -84,6 +88,18 @@
       transform: translateY(-160%);
     }
     .skip-link:focus { transform: translateY(0); }
+
+    /* Auditable source inline link */
+    .src-link {
+      text-decoration: underline;
+      text-decoration-color: var(--border-strong);
+      text-underline-offset: 3px;
+      transition: text-decoration-color 150ms var(--ease), color 150ms var(--ease);
+    }
+    .src-link:hover {
+      color: var(--ink);
+      text-decoration-color: var(--ink);
+    }
 
     .container {
       width: 100%;
@@ -125,10 +141,7 @@
       font-weight: 500;
       color: var(--muted);
     }
-    .nav-links a {
-      white-space: nowrap;
-      transition: color 140ms ease;
-    }
+    .nav-links a { white-space: nowrap; transition: color 150ms var(--ease); }
     .nav-right {
       display: flex;
       align-items: center;
@@ -139,10 +152,10 @@
       font-size: 0.875rem;
       font-weight: 500;
       color: var(--muted);
-      transition: color 140ms ease;
+      transition: color 150ms var(--ease);
     }
 
-    /* Buttons (zero gradients, zero shadows, crisp 6px radius) */
+    /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -155,9 +168,8 @@
       border: 1px solid transparent;
       cursor: pointer;
       white-space: nowrap;
-      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 100ms var(--ease);
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease);
     }
-    .btn:active { transform: scale(0.98); }
     .btn-black {
       background: var(--ink);
       color: var(--bg);
@@ -175,23 +187,56 @@
     }
     .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
 
+    /* Copy Icon Morph (Part 3.2) */
+    .copy-ic {
+      position: relative;
+      width: 13px;
+      height: 13px;
+      display: inline-grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .copy-ic svg {
+      position: absolute;
+      inset: 0;
+      width: 13px;
+      height: 13px;
+    }
+    .copy-ic .ic-check { opacity: 0; transform: scale(0.7); color: var(--accent); }
+    .term-btn .copy-ic .ic-check { color: var(--diff-add-ink); }
+    .is-copied .copy-ic .ic-copy { opacity: 0; transform: scale(0.7); }
+    .is-copied .copy-ic .ic-check { opacity: 1; transform: scale(1); }
+    .is-copied { color: var(--accent); border-color: var(--accent); }
+    .term-btn.is-copied { color: var(--diff-add-ink); border-color: var(--accent); }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .copy-ic svg {
+        transition: opacity 180ms var(--ease), transform 180ms var(--ease);
+      }
+      .btn:active, .term-btn:active { transform: scale(0.98); }
+    }
+
     @media (hover: hover) and (pointer: fine) {
       .nav-links a:hover, .nav-gh:hover { color: var(--ink); }
       .btn-black:hover { background: var(--ink-2); border-color: var(--ink-2); }
       .btn-accent:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-      .btn-outline:hover { background: var(--surface); border-color: var(--border-strong); }
+      .btn-outline:hover { background: var(--surface); border-color: var(--border-hover); }
       .term-btn:hover { color: var(--bg); border-color: #52525b; }
+      .seg-light button:not(.active):hover { color: var(--ink); background: var(--surface); }
+      .seg-light:hover { border-color: var(--border-hover); }
       .foot-links a:hover { color: var(--ink); }
+      .archive-link:hover { border-color: var(--border-hover); background: var(--surface); }
+      .tier:hover { border-color: var(--border-hover); }
     }
 
     /* 2. Hero Section */
     .hero {
-      padding: 72px 0 96px;
+      padding: 68px 0 96px;
       border-bottom: 1px solid var(--border);
     }
     .hero-copy {
-      max-width: 720px;
-      margin-bottom: 36px;
+      max-width: 760px;
+      margin-bottom: 34px;
     }
     h1 {
       font-size: clamp(2.4rem, 4.8vw, 3.5rem);
@@ -203,11 +248,11 @@
       overflow-wrap: break-word;
     }
     .hero-sub {
-      font-size: 1.05rem;
+      font-size: 1.04rem;
       color: var(--muted);
       line-height: 1.62;
       max-width: 60ch;
-      margin-bottom: 28px;
+      margin-bottom: 26px;
     }
     .hero-sub code {
       font-size: 0.9em;
@@ -217,26 +262,54 @@
       border-radius: 4px;
     }
 
+    /* Hero 2-Tab Install Bar (curl / cargo) */
     .hero-actions {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
+      align-items: stretch;
       gap: 10px;
     }
     .install-bar {
       display: inline-flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--r-sm);
-      padding: 5px 6px 5px 12px;
+      padding: 4px 5px 4px 5px;
       font-family: var(--mono);
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       color: var(--ink);
       max-width: 100%;
+      transition: border-color 150ms var(--ease);
     }
-    .install-bar .prompt { color: var(--muted); user-select: none; }
+    .install-bar:hover { border-color: var(--border-hover); }
+    .hero-install-tabs {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: var(--bg);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .hero-install-tabs button {
+      background: transparent;
+      border: 0;
+      border-right: 1px solid var(--border);
+      padding: 4px 8px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease);
+    }
+    .hero-install-tabs button:last-child { border-right: 0; }
+    .hero-install-tabs button.active {
+      background: var(--ink);
+      color: var(--bg);
+    }
+    .install-bar .prompt { color: var(--muted); user-select: none; flex-shrink: 0; }
     .install-bar .cmd-text {
       overflow-x: auto;
       white-space: nowrap;
@@ -269,11 +342,7 @@
       overflow-wrap: anywhere;
     }
     .term-title b { color: var(--term-ink); font-weight: 500; }
-    .term-tools {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .term-tools { display: flex; align-items: center; gap: 6px; }
     .term-seg {
       display: inline-flex;
       border: 1px solid var(--term-border);
@@ -289,14 +358,14 @@
       font-size: 0.73rem;
       padding: 4px 9px;
       cursor: pointer;
-      transition: background-color 120ms ease, color 120ms ease;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease);
     }
     .term-seg button:last-child { border-right: 0; }
-    .term-seg button.active {
-      background: #27272a;
-      color: var(--bg);
-    }
+    .term-seg button.active { background: #27272a; color: var(--bg); }
     .term-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       background: transparent;
       border: 1px solid var(--term-border);
       border-radius: var(--r-sm);
@@ -305,15 +374,24 @@
       font-size: 0.73rem;
       padding: 4px 9px;
       cursor: pointer;
-      transition: color 140ms ease, border-color 140ms ease;
+      transition: color 150ms var(--ease), border-color 150ms var(--ease);
     }
 
     .term-body {
       padding: 18px 20px;
       font-family: var(--mono);
       font-size: 0.8rem;
-      line-height: 1.9;
+      line-height: 1.95;
       overflow-x: auto;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .term-body {
+        transition: opacity 180ms var(--ease), transform 180ms var(--ease);
+      }
+      .term-body.switching {
+        opacity: 0;
+        transform: translateX(2px);
+      }
     }
     .term-line {
       display: flex;
@@ -327,6 +405,18 @@
       flex-shrink: 0;
       color: var(--term-muted);
     }
+    .kv-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px;
+    }
+    .d-pair {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px;
+    }
     .d-del {
       background: var(--diff-del-bg);
       color: var(--diff-del-ink);
@@ -334,6 +424,12 @@
       border-radius: 4px;
       text-decoration: line-through;
       overflow-wrap: anywhere;
+    }
+    .d-arrow {
+      color: var(--muted);
+      font-size: 0.78rem;
+      padding: 0 2px;
+      user-select: none;
     }
     .d-add {
       background: var(--diff-add-bg);
@@ -348,12 +444,32 @@
       padding: 0 5px;
       border-radius: 4px;
     }
-    /* Hero terminal mode switching */
-    .terminal[data-mode="masked"] .d-del { display: none; }
-    .terminal[data-mode="original"] .d-add { display: none; }
+    .terminal[data-mode="masked"] .d-del,
+    .terminal[data-mode="masked"] .d-arrow { display: none; }
+    .terminal[data-mode="original"] .d-add,
+    .terminal[data-mode="original"] .d-arrow { display: none; }
     .terminal[data-mode="original"] .d-del { text-decoration: none; }
 
+    .term-status {
+      padding: 9px 20px;
+      background: var(--term-bar);
+      border-top: 1px solid var(--term-border);
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--term-muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .term-status .st-ok { color: var(--diff-add-ink); }
+    .term-status code { color: var(--term-ink); }
+
     /* Monospace Metric Strip directly under Hero Terminal */
+    .hero-terminal-wrap .terminal {
+      border-radius: var(--r-md) var(--r-md) 0 0;
+    }
     .metrics-strip {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -361,11 +477,6 @@
       border-top: 0;
       border-radius: 0 0 var(--r-md) var(--r-md);
       background: var(--surface);
-      margin-top: -4px;
-      padding-top: 4px;
-    }
-    .hero-terminal-wrap .terminal {
-      border-radius: var(--r-md) var(--r-md) 0 0;
     }
     .metric {
       padding: 14px 18px;
@@ -373,28 +484,31 @@
       font-family: var(--mono);
     }
     .metric:last-child { border-right: 0; }
-    .metric dt {
-      font-size: 0.72rem;
-      color: var(--muted);
-      margin-bottom: 3px;
-    }
-    .metric dd {
-      font-size: 0.86rem;
-      font-weight: 600;
-      color: var(--ink);
-    }
+    .metric dt { font-size: 0.72rem; color: var(--muted); margin-bottom: 3px; }
+    .metric dd { font-size: 0.84rem; font-weight: 600; color: var(--ink); }
     .metric dd.ok { color: var(--accent); }
 
-    /* Shared Major Sections (96px-112px generous vertical rhythm) */
+    /* Shared Major Sections (96px-104px vertical rhythm) */
     section.sec {
-      padding: 104px 0;
+      padding: 100px 0;
       border-bottom: 1px solid var(--border);
     }
     section.sec-tint { background: var(--surface); }
-    .sec-head {
-      max-width: 640px;
-      margin-bottom: 40px;
+
+    /* Restrained Scroll Reveal (Part 3.4 — never hides Hero) */
+    @media (prefers-reduced-motion: no-preference) {
+      .reveal {
+        opacity: 0;
+        transform: translateY(10px);
+        transition: opacity 400ms var(--ease), transform 400ms var(--ease);
+      }
+      .reveal.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
+
+    .sec-head { max-width: 640px; margin-bottom: 40px; }
     h2 {
       font-size: clamp(1.65rem, 2.8vw, 2.15rem);
       font-weight: 700;
@@ -403,11 +517,7 @@
       color: var(--ink);
       margin-bottom: 10px;
     }
-    .sec-sub {
-      color: var(--muted);
-      font-size: 0.96rem;
-      line-height: 1.62;
-    }
+    .sec-sub { color: var(--muted); font-size: 0.96rem; line-height: 1.62; }
     .sec-sub code {
       font-size: 0.88em;
       color: var(--ink);
@@ -433,18 +543,14 @@
       background: var(--surface);
       border-bottom: 1px solid var(--border);
     }
-    .ide-group {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
+    .ide-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .seg-light {
       display: inline-flex;
       border: 1px solid var(--border);
       border-radius: var(--r-sm);
       background: var(--bg);
       overflow: hidden;
+      transition: border-color 150ms var(--ease);
     }
     .seg-light button {
       background: transparent;
@@ -456,13 +562,10 @@
       padding: 5px 10px;
       cursor: pointer;
       white-space: nowrap;
-      transition: background-color 120ms ease, color 120ms ease;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease);
     }
     .seg-light button:last-child { border-right: 0; }
-    .seg-light button.active {
-      background: var(--ink);
-      color: var(--bg);
-    }
+    .seg-light button.active { background: var(--ink); color: var(--bg); }
 
     .ide-flags {
       display: grid;
@@ -495,16 +598,18 @@
       outline: none;
     }
 
-    .ide-split {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+    .ide-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .ide-pane {
       display: flex;
       flex-direction: column;
       min-width: 0;
     }
     .ide-pane:first-child { border-right: 1px solid var(--border); }
+    .ide-pane-out {
+      border: 1px solid transparent;
+      transition: border-color 300ms var(--ease);
+    }
+    .ide-pane-out.flash-ok { border-color: var(--accent); }
     .pane-bar {
       display: flex;
       align-items: center;
@@ -581,7 +686,7 @@
     }
     .f-badge b { color: var(--ink); margin-right: 4px; }
 
-    /* 4. Core Engineering Pillars (Crisp 2x2 Hairline Grid) */
+    /* 4. Core Engineering Pillars (2x2 Hairline Grid) */
     .pillars-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -599,17 +704,8 @@
       justify-content: space-between;
       gap: 18px;
     }
-    .pillar h3 {
-      font-size: 1.05rem;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      margin-bottom: 6px;
-    }
-    .pillar p {
-      font-size: 0.89rem;
-      color: var(--muted);
-      line-height: 1.62;
-    }
+    .pillar h3 { font-size: 1.05rem; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 6px; }
+    .pillar p { font-size: 0.89rem; color: var(--muted); line-height: 1.62; }
     .pillar p code {
       font-size: 0.88em;
       color: var(--ink);
@@ -643,7 +739,7 @@
     .c-ok { color: var(--diff-add-ink); }
     .c-err { color: var(--diff-del-ink); }
 
-    /* 5. Comparison Table (Minimal horizontal borders only) */
+    /* 5. Comparison Table */
     .table-wrap { overflow-x: auto; }
     table {
       width: 100%;
@@ -651,11 +747,7 @@
       min-width: 720px;
       font-size: 0.875rem;
     }
-    th, td {
-      padding: 14px 16px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-    }
+    th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--border); }
     thead th {
       font-size: 0.78rem;
       font-weight: 600;
@@ -663,15 +755,13 @@
       border-bottom: 1px solid var(--border-strong);
     }
     tbody td:not(:first-child) { font-family: var(--mono); font-size: 0.8rem; }
-    tbody tr.vp-row { background: var(--surface); }
+    tbody tr.vp-row { background: var(--bg); }
     tbody tr.vp-row td:first-child { font-family: var(--mono); font-weight: 600; color: var(--ink); }
     .val-yes { color: var(--accent); font-weight: 500; }
     .val-no { color: var(--muted); }
 
     /* 6. Download & Open-Core Pricing */
-    .dl-panel {
-      margin-bottom: 72px;
-    }
+    .dl-panel { margin-bottom: 76px; }
     .dl-top {
       display: flex;
       flex-wrap: wrap;
@@ -683,43 +773,39 @@
     .archive-strip {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      border: 1px solid var(--border);
-      border-radius: var(--r-md);
-      overflow: hidden;
-      background: var(--border);
-      gap: 1px;
+      gap: 10px;
       margin-top: 14px;
     }
     .archive-link {
       background: var(--bg);
-      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 14px 15px;
       display: flex;
       flex-direction: column;
       gap: 4px;
-      transition: background-color 140ms ease;
+      transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
     }
-    .archive-link:hover { background: var(--surface); }
-    .archive-link .a-plat { font-size: 0.86rem; font-weight: 600; color: var(--ink); }
+    .archive-link .a-plat { font-size: 0.85rem; font-weight: 600; color: var(--ink); }
     .archive-link .a-file { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); overflow-wrap: anywhere; }
-    .archive-link .a-size { font-family: var(--mono); font-size: 0.74rem; color: var(--accent); font-weight: 500; margin-top: 2px; }
+    .archive-link .a-size { font-family: var(--mono); font-size: 0.73rem; color: var(--accent); font-weight: 500; margin-top: 2px; }
 
     .pricing-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      border: 1px solid var(--border);
-      border-radius: var(--r-md);
-      overflow: hidden;
-      background: var(--border);
-      gap: 1px;
+      gap: 14px;
     }
     .tier {
       background: var(--bg);
-      padding: 28px 24px;
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 26px 24px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      transition: border-color 150ms var(--ease);
     }
-    .tier.featured { background: var(--surface); }
+    .tier.featured { background: var(--surface); border-color: var(--border-strong); }
     .tier-head {
       display: flex;
       align-items: center;
@@ -754,55 +840,52 @@
       font-size: 0.86rem;
       color: var(--ink-2);
     }
-    .tier-list li {
-      position: relative;
-      padding-left: 16px;
-      line-height: 1.5;
-    }
-    .tier-list li::before {
-      content: "—";
-      position: absolute;
-      left: 0;
-      top: 0;
-      color: var(--muted);
-    }
-    .tier-list code {
-      font-size: 0.88em;
-      background: var(--surface-2);
-      padding: 1px 4px;
-      border-radius: 4px;
-    }
+    .tier-list li { position: relative; padding-left: 16px; line-height: 1.5; }
+    .tier-list li::before { content: "—"; position: absolute; left: 0; top: 0; color: var(--muted); }
+    .tier-list code { font-size: 0.88em; background: var(--surface-2); padding: 1px 4px; border-radius: 4px; }
 
-    /* 7. Minimal FAQ Accordion */
-    .faq-list {
-      border-top: 1px solid var(--border);
-      max-width: 760px;
-    }
-    details {
-      border-bottom: 1px solid var(--border);
+    /* 7. Smooth Grid-Row FAQ Accordion (Part 3.3) */
+    .faq-list { border-top: 1px solid var(--border); max-width: 760px; }
+    .faq-item { border-bottom: 1px solid var(--border); }
+    .faq-trigger {
+      width: 100%;
+      background: transparent;
+      border: 0;
       padding: 18px 0;
-    }
-    summary {
-      font-weight: 600;
-      font-size: 0.94rem;
-      color: var(--ink);
-      cursor: pointer;
-      list-style: none;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.94rem;
+      color: var(--ink);
+      cursor: pointer;
     }
-    summary::-webkit-details-marker { display: none; }
-    summary::after { content: "+"; font-family: var(--mono); color: var(--muted); font-size: 1.1rem; }
-    details[open] summary::after { content: "−"; color: var(--ink); }
-    details p {
-      margin-top: 10px;
+    .faq-chev {
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .faq-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+    }
+    .faq-item[data-open="true"] .faq-panel { grid-template-rows: 1fr; }
+    .faq-item[data-open="true"] .faq-chev { transform: rotate(180deg); color: var(--ink); }
+    @media (prefers-reduced-motion: no-preference) {
+      .faq-panel { transition: grid-template-rows 220ms var(--ease); }
+      .faq-chev { transition: transform 220ms var(--ease), color 150ms var(--ease); }
+    }
+    .faq-inner { overflow: hidden; }
+    .faq-inner p {
+      padding-bottom: 18px;
       font-size: 0.89rem;
       color: var(--muted);
       line-height: 1.65;
     }
-    details p code {
+    .faq-inner code {
       font-size: 0.88em;
       color: var(--ink);
       background: var(--surface-2);
@@ -810,12 +893,8 @@
       border-radius: 4px;
     }
 
-    /* 8. Compact Single-Row Footer */
-    footer {
-      padding: 28px 0 40px;
-      font-size: 0.84rem;
-      color: var(--muted);
-    }
+    /* 8. Footer */
+    footer { padding: 28px 0 40px; font-size: 0.84rem; color: var(--muted); }
     .foot-inner {
       display: flex;
       flex-wrap: wrap;
@@ -823,13 +902,9 @@
       justify-content: space-between;
       gap: 16px;
     }
-    .foot-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 22px;
-    }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 22px; }
 
-    /* Clean Understated Waitlist Modal */
+    /* Understated Waitlist Modal with Real Formspree Form */
     .modal-bg {
       position: fixed;
       inset: 0;
@@ -844,12 +919,20 @@
       background: var(--bg);
       border: 1px solid var(--border-strong);
       border-radius: var(--r-md);
-      max-width: 420px;
+      max-width: 430px;
       width: 100%;
       padding: 24px;
     }
     .modal-box h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: 6px; }
-    .modal-box p { font-size: 0.86rem; color: var(--muted); margin-bottom: 16px; }
+    .modal-box .modal-sub { font-size: 0.86rem; color: var(--muted); margin-bottom: 16px; }
+    .modal-field { margin-bottom: 12px; }
+    .modal-field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--ink-2);
+      margin-bottom: 5px;
+    }
     .modal-input {
       width: 100%;
       border: 1px solid var(--border-strong);
@@ -860,9 +943,31 @@
       color: var(--ink);
       background: var(--surface);
       outline: none;
+      transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
     }
     .modal-input:focus { background: var(--bg); border-color: var(--ink); }
     .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    .modal-alt {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .modal-alt a {
+      color: var(--ink-2);
+      text-decoration: underline;
+      text-decoration-color: var(--border-strong);
+      text-underline-offset: 3px;
+    }
+    .modal-alt a:hover { color: var(--ink); text-decoration-color: var(--ink); }
+    .modal-status {
+      margin-top: 10px;
+      font-family: var(--mono);
+      font-size: 0.77rem;
+      color: var(--accent);
+      min-height: 18px;
+    }
 
     /* Minimal Toast */
     .toast {
@@ -888,9 +993,10 @@
     @media (max-width: 900px) {
       .nav-inner { grid-template-columns: auto auto; }
       .nav-links { display: none; }
-      .metrics-strip, .archive-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .metric:nth-child(2n), .archive-link:nth-child(2n) { border-right: 0; }
+      .metrics-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .metric:nth-child(2n) { border-right: 0; }
       .metric:nth-child(-n+2) { border-bottom: 1px solid var(--border); }
+      .archive-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .ide-flags, .ide-split, .pillars-grid, .pricing-grid {
         grid-template-columns: minmax(0, 1fr);
       }
@@ -902,9 +1008,6 @@
       .metrics-strip, .archive-strip { grid-template-columns: minmax(0, 1fr); }
       .metric { border-right: 0; border-bottom: 1px solid var(--border); }
       .metric:last-child { border-bottom: 0; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { transition-duration: 0.01ms !important; }
     }
   </style>
 </head>
@@ -930,7 +1033,7 @@
   </header>
 
   <main id="main-content">
-    <!-- 2. Hero Section (Developer-First, Above the Fold) -->
+    <!-- 2. Hero Section (Never hidden on load) -->
     <section class="hero">
       <div class="container">
         <div class="hero-copy">
@@ -941,9 +1044,19 @@
 
           <div class="hero-actions">
             <div class="install-bar">
+              <div class="hero-install-tabs" id="heroInstallTabs" role="tablist" aria-label="Quick install method">
+                <button class="active" data-hero-install="curl" role="tab" aria-selected="true">curl</button>
+                <button data-hero-install="cargo" role="tab" aria-selected="false">cargo</button>
+              </div>
               <span class="prompt">$</span>
-              <span class="cmd-text" id="heroInstallCmd">cargo install --git https://github.com/sharifulx10/veilpipe</span>
-              <button class="btn btn-outline btn-sm" id="copyHeroInstall">Copy</button>
+              <span class="cmd-text" id="heroInstallCmd">curl -fsSL https://sharifulx10.github.io/veilpipe/install.sh | sh</span>
+              <button class="btn btn-outline btn-sm" id="copyHeroInstall">
+                <span class="copy-ic" aria-hidden="true">
+                  <svg class="ic-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <svg class="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+                <span class="copy-lbl">Copy</span>
+              </button>
             </div>
             <a class="btn btn-outline" href="#sandbox">Try Live Sandbox</a>
           </div>
@@ -960,7 +1073,13 @@
                   <button data-mode="masked" role="tab" aria-selected="false">Masked</button>
                   <button data-mode="original" role="tab" aria-selected="false">Original</button>
                 </div>
-                <button class="term-btn" id="copyHeroTerm">Copy</button>
+                <button class="term-btn" id="copyHeroTerm">
+                  <span class="copy-ic" aria-hidden="true">
+                    <svg class="ic-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    <svg class="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
+                  <span class="copy-lbl">Copy</span>
+                </button>
               </div>
             </div>
 
@@ -968,46 +1087,51 @@
               <div class="term-line">
                 <span class="t-lvl">ERROR</span>
                 <span>Failed to connect to</span>
-                <span class="d-del">postgres://admin:S3cr3tPass@10.0.4.12:5432/prod_db</span>
-                <span class="d-add">postgres://user01:DECOY_PW_01@db01.decoy.invalid:5432/prod_db</span>
+                <span class="d-pair"><span class="d-del">postgres://admin:S3cr3tPass@10.0.4.12:5432/prod_db</span><span class="d-arrow" aria-hidden="true">→</span><span class="d-add">postgres://user01:DECOY_PW_01@db01.decoy.invalid:5432/prod_db</span></span>
               </div>
               <div class="term-line">
                 <span class="t-lvl">ERROR</span>
                 <span>Auth check failed for</span>
-                <span class="d-del">rahim@acme-corp.de</span>
-                <span class="d-add">user01@decoy.invalid</span>
+                <span class="d-pair"><span class="d-del">rahim@acme-corp.de</span><span class="d-arrow" aria-hidden="true">→</span><span class="d-add">user01@decoy.invalid</span></span>
                 <span>from</span>
-                <span class="d-del">10.0.4.99</span>
-                <span class="d-add">192.0.2.1</span>
+                <span class="d-pair"><span class="d-del">10.0.4.99</span><span class="d-arrow" aria-hidden="true">→</span><span class="d-add">192.0.2.1</span></span>
               </div>
               <div class="term-line">
                 <span class="t-lvl">ERROR</span>
                 <span>Stripe rejected</span>
-                <span class="d-del">sk-live-98a7f6e5d4c3b2a10099</span>
-                <span class="d-add">sk-live-DECOY000001</span>
+                <span class="d-pair"><span class="d-del">sk-live-98a7f6e5d4c3b2a10099</span><span class="d-arrow" aria-hidden="true">→</span><span class="d-add">sk-live-DECOY000001</span></span>
                 <span class="c-dim">(expected test key)</span>
               </div>
               <div class="term-line">
                 <span class="t-lvl">DEBUG</span>
-                <span>.env leak raw=</span><span class="d-del">banana_tiger!2026</span><span class="d-add">DECOY_ENV_01</span>
-                <span>b64=</span><span class="d-del">YmFuYW5hX3RpZ2VyITIwMjY=</span><span class="d-add">DECOY_ENV_B64_01</span>
+                <span>.env leak</span>
+                <span class="kv-group"><span>raw=</span><span class="d-pair"><span class="d-del">banana_tiger!2026</span><span class="d-arrow" aria-hidden="true">→</span><span class="d-add">DECOY_ENV_01</span></span></span>
+                <span class="kv-group"><span>b64=</span><span class="d-pair"><span class="d-del">YmFuYW5hX3RpZ2VyITIwMjY=</span><span class="d-arrow" aria-hidden="true">→</span><span class="d-add">DECOY_ENV_B64_01</span></span></span>
               </div>
               <div class="term-line">
                 <span class="t-lvl">INFO</span>
                 <span>Refund for</span>
-                <span class="d-del">AcmeCorp</span><span class="d-add">DECOY_WORD_01</span>
+                <span class="d-pair"><span class="d-del">AcmeCorp</span><span class="d-arrow" aria-hidden="true">→</span><span class="d-add">DECOY_WORD_01</span></span>
                 <span>IBAN</span>
-                <span class="d-del">DE89 3704 0044 0532 0130 00</span><span class="d-add">DE00DECOY0000000000001</span>
+                <span class="d-pair"><span class="d-del">DE89 3704 0044 0532 0130 00</span><span class="d-arrow" aria-hidden="true">→</span><span class="d-add">DE00DECOY0000000000001</span></span>
                 <span>on</span>
                 <span class="d-keep">127.0.0.1:3000</span>
               </div>
+            </div>
+
+            <div class="term-status">
+              <span><span class="st-ok">8 secrets masked</span> · 127.0.0.1 preserved · Run <code>'veilpipe restore'</code> to recover byte-for-byte</span>
+              <span>exit 0</span>
             </div>
           </div>
 
           <dl class="metrics-strip" aria-label="Technical specifications">
             <div class="metric"><dt>Network</dt><dd class="ok">0 bytes outbound</dd></div>
             <div class="metric"><dt>ARM64 binary</dt><dd>939 KB static musl</dd></div>
-            <div class="metric"><dt>Auditable source</dt><dd>2-file core (main + lib)</dd></div>
+            <div class="metric">
+              <dt>Auditable source</dt>
+              <dd>2-file core (<a class="src-link" href="https://github.com/sharifulx10/veilpipe/blob/main/src/main.rs" target="_blank" rel="noopener">src/main.rs</a>, <a class="src-link" href="https://github.com/sharifulx10/veilpipe/blob/main/src/lib.rs" target="_blank" rel="noopener">src/lib.rs</a>)</dd>
+            </div>
             <div class="metric"><dt>Release</dt><dd>v0.1.0 MIT</dd></div>
           </dl>
         </div>
@@ -1015,7 +1139,7 @@
     </section>
 
     <!-- 3. Interactive Browser Sandbox (IDE Split-Pane) -->
-    <section id="sandbox" class="sec sec-tint">
+    <section id="sandbox" class="sec sec-tint reveal">
       <div class="container">
         <div class="sec-head">
           <h2>Interactive sandbox</h2>
@@ -1042,7 +1166,13 @@
             <div class="ide-group">
               <button class="btn btn-black btn-sm" id="btnMask">Mask</button>
               <button class="btn btn-accent btn-sm" id="btnRestore">Restore</button>
-              <button class="btn btn-outline btn-sm" id="btnCopyOut">Copy</button>
+              <button class="btn btn-outline btn-sm" id="btnCopyOut">
+                <span class="copy-ic" aria-hidden="true">
+                  <svg class="ic-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <svg class="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+                <span class="copy-lbl">Copy</span>
+              </button>
             </div>
           </div>
 
@@ -1065,7 +1195,7 @@
               </div>
               <textarea id="pgInput" class="ide-editor" spellcheck="false" aria-label="Raw input text"></textarea>
             </div>
-            <div class="ide-pane">
+            <div class="ide-pane ide-pane-out" id="sandboxOutPane">
               <div class="pane-bar dark">
                 <span id="pgOutLabel">stdout / masked</span>
                 <span>local session</span>
@@ -1084,7 +1214,7 @@
     </section>
 
     <!-- 4. Core Engineering Pillars (2x2 Hairline Grid) -->
-    <section id="features" class="sec">
+    <section id="features" class="sec reveal">
       <div class="container">
         <div class="sec-head">
           <h2>Engineered for real debugging workflows</h2>
@@ -1160,13 +1290,11 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
     </section>
 
     <!-- 5. Comparison Table -->
-    <section id="compare" class="sec sec-tint">
+    <section id="compare" class="sec sec-tint reveal">
       <div class="container">
         <div class="sec-head">
           <h2>How veilpipe compares</h2>
-          <p class="sec-sub">
-            Built as a zero-cloud Unix utility for individual developers and small teams — complementary to free <code>rtk</code> without enterprise SaaS overhead.
-          </p>
+          <p class="sec-sub">Zero-cloud Unix utility vs. enterprise DLP suites and basic regex redactors.</p>
         </div>
 
         <div class="table-wrap">
@@ -1229,7 +1357,7 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
     </section>
 
     <!-- 6. Download & Open-Core Pricing -->
-    <section id="download" class="sec">
+    <section id="download" class="sec reveal">
       <div class="container">
         <div class="dl-panel">
           <div class="sec-head" style="margin-bottom:24px;">
@@ -1241,18 +1369,24 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
 
           <div class="dl-top">
             <div class="seg-light" id="installSeg" role="tablist" aria-label="Install platform">
-              <button class="active" data-tab="arm64" role="tab" aria-selected="true">Linux ARM64</button>
-              <button data-tab="x64" role="tab" aria-selected="false">Linux x86_64</button>
+              <button class="active" data-tab="x64" role="tab" aria-selected="true">Linux x86_64</button>
+              <button data-tab="arm64" role="tab" aria-selected="false">Linux ARM64</button>
               <button data-tab="win" role="tab" aria-selected="false">Windows x64</button>
-              <button data-tab="src" role="tab" aria-selected="false">Source</button>
+              <button data-tab="src" role="tab" aria-selected="false">macOS / Source</button>
             </div>
             <a class="btn btn-outline btn-sm" href="https://github.com/sharifulx10/veilpipe/releases/tag/v0.1.0" target="_blank" rel="noopener">All GitHub Releases</a>
           </div>
 
           <div class="terminal">
             <div class="term-header">
-              <span class="term-title" id="installTitle">linux-aarch64-musl</span>
-              <button class="term-btn" id="copyInstallBtn">Copy</button>
+              <span class="term-title" id="installTitle">linux-x86_64-musl</span>
+              <button class="term-btn" id="copyInstallBtn">
+                <span class="copy-ic" aria-hidden="true">
+                  <svg class="ic-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <svg class="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+                <span class="copy-lbl">Copy</span>
+              </button>
             </div>
             <div class="term-body" style="padding:14px 18px;">
               <pre id="installSnippet" style="white-space:pre-wrap;word-break:break-all;"></pre>
@@ -1260,15 +1394,15 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
           </div>
 
           <div class="archive-strip">
-            <a class="archive-link" href="https://github.com/sharifulx10/veilpipe/releases/latest/download/aarch64-unknown-linux-musl.tar.gz">
-              <span class="a-plat">Linux ARM64 (aarch64)</span>
-              <span class="a-file">aarch64-unknown-linux-musl.tar.gz</span>
-              <span class="a-size">939 KB · static musl</span>
-            </a>
             <a class="archive-link" href="https://github.com/sharifulx10/veilpipe/releases/latest/download/x86_64-unknown-linux-musl.tar.gz">
               <span class="a-plat">Linux x86_64</span>
               <span class="a-file">x86_64-unknown-linux-musl.tar.gz</span>
               <span class="a-size">1.03 MB · static musl</span>
+            </a>
+            <a class="archive-link" href="https://github.com/sharifulx10/veilpipe/releases/latest/download/aarch64-unknown-linux-musl.tar.gz">
+              <span class="a-plat">Linux ARM64 (aarch64)</span>
+              <span class="a-file">aarch64-unknown-linux-musl.tar.gz</span>
+              <span class="a-size">939 KB · static musl</span>
             </a>
             <a class="archive-link" href="https://github.com/sharifulx10/veilpipe/releases/latest/download/x86_64-pc-windows-msvc.zip">
               <span class="a-plat">Windows x64</span>
@@ -1284,7 +1418,7 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
         </div>
 
         <!-- Open-Core Pricing -->
-        <div id="pricing" style="padding-top:32px;">
+        <div id="pricing" style="padding-top:28px;">
           <div class="sec-head" style="margin-bottom:32px;">
             <h2>Open-core pricing</h2>
             <p class="sec-sub">
@@ -1354,35 +1488,64 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
       </div>
     </section>
 
-    <!-- 7. Security & FAQ -->
-    <section id="faq" class="sec sec-tint">
+    <!-- 7. Security & Smooth FAQ Accordion -->
+    <section id="faq" class="sec sec-tint reveal">
       <div class="container">
         <div class="sec-head" style="margin-bottom:28px;">
           <h2>Security &amp; FAQ</h2>
           <p class="sec-sub">Clear, honest boundaries on what <code>veilpipe</code> guarantees.</p>
         </div>
 
-        <div class="faq-list">
-          <details open>
-            <summary>How is veilpipe different from RTK Pro?</summary>
-            <p>RTK Pro is an enterprise control plane with cloud tenants, team spend dashboards, SSO, and outbound telemetry. <code>veilpipe</code> is a 939 KB offline Unix utility for individual developers and small teams: zero accounts, zero telemetry, works everywhere (web ChatGPT, Claude Code, GitHub Issues, Slack), and hunts custom <code>.env</code> secrets (raw, URL-encoded, and Base64) that pattern-only scanners miss.</p>
-          </details>
-          <details>
-            <summary>Does any data ever leave my computer?</summary>
-            <p>No. <code>veilpipe</code> makes zero network calls and does not link an HTTP client in <code>Cargo.toml</code>. You can run it with Wi-Fi disabled and audit the entire engine across <code>src/main.rs</code> and <code>src/lib.rs</code> in five minutes.</p>
-          </details>
-          <details>
-            <summary>Can it detect arbitrary human names in free text?</summary>
-            <p>Deterministic regex and checksum validators (ISO 7064 Mod-97 for IBANs, Luhn for payment cards) catch structured credentials and PII reliably without false positives, but cannot guess arbitrary person names without heavy ML models. Use <code>--words "AcmeCorp,Hans Mueller"</code> and <code>--env .env</code> for instant, predictable masking.</p>
-          </details>
-          <details>
-            <summary>Could Git accidentally commit my restore mapping?</summary>
-            <p>No. Session vaults are written outside your repository to <code>~/.cache/veilpipe/sessions/</code> on Linux/macOS (<code>0700</code> folder, <code>0600</code> file) or <code>%LOCALAPPDATA%\veilpipe\sessions\</code> on Windows, and automatically expire after <code>--ttl 60</code> minutes.</p>
-          </details>
-          <details>
-            <summary>Is veilpipe a legal GDPR certification?</summary>
-            <p>No. It is a deterministic technical safeguard that prevents accidental credential and PII leaks before text leaves your terminal — not a formal legal compliance certification.</p>
-          </details>
+        <div class="faq-list" id="faqList">
+          <div class="faq-item" data-open="true">
+            <button class="faq-trigger" aria-expanded="true" aria-controls="faq-p1">
+              <span>How is veilpipe different from RTK Pro?</span>
+              <svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-panel" id="faq-p1"><div class="faq-inner">
+              <p>RTK Pro is an enterprise control plane with cloud tenants, team spend dashboards, SSO, and outbound telemetry. <code>veilpipe</code> is a 939 KB offline Unix utility for individual developers and small teams: zero accounts, zero telemetry, works everywhere (web ChatGPT, Claude Code, GitHub Issues, Slack), and hunts custom <code>.env</code> secrets (raw, URL-encoded, and Base64) that pattern-only scanners miss.</p>
+            </div></div>
+          </div>
+
+          <div class="faq-item" data-open="false">
+            <button class="faq-trigger" aria-expanded="false" aria-controls="faq-p2">
+              <span>Does any data ever leave my computer?</span>
+              <svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-panel" id="faq-p2"><div class="faq-inner">
+              <p>No. <code>veilpipe</code> makes zero network calls and does not link an HTTP client in <a class="src-link" href="https://github.com/sharifulx10/veilpipe/blob/main/Cargo.toml" target="_blank" rel="noopener"><code>Cargo.toml</code></a>. You can run it with Wi-Fi disabled and audit the entire engine across <a class="src-link" href="https://github.com/sharifulx10/veilpipe/blob/main/src/main.rs" target="_blank" rel="noopener"><code>src/main.rs</code></a> and <a class="src-link" href="https://github.com/sharifulx10/veilpipe/blob/main/src/lib.rs" target="_blank" rel="noopener"><code>src/lib.rs</code></a> in five minutes.</p>
+            </div></div>
+          </div>
+
+          <div class="faq-item" data-open="false">
+            <button class="faq-trigger" aria-expanded="false" aria-controls="faq-p3">
+              <span>Can it detect arbitrary human names in free text?</span>
+              <svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-panel" id="faq-p3"><div class="faq-inner">
+              <p>Deterministic regex and checksum validators (ISO 7064 Mod-97 for IBANs, Luhn for payment cards) catch structured credentials and PII reliably without false positives, but cannot guess arbitrary person names without heavy ML models. Use <code>--words "AcmeCorp,Hans Mueller"</code> and <code>--env .env</code> for instant, predictable masking.</p>
+            </div></div>
+          </div>
+
+          <div class="faq-item" data-open="false">
+            <button class="faq-trigger" aria-expanded="false" aria-controls="faq-p4">
+              <span>Could Git accidentally commit my restore mapping?</span>
+              <svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-panel" id="faq-p4"><div class="faq-inner">
+              <p>No. Session vaults are written outside your repository to <code>~/.cache/veilpipe/sessions/</code> on Linux/macOS (<code>0700</code> folder, <code>0600</code> file) or <code>%LOCALAPPDATA%\veilpipe\sessions\</code> on Windows, and automatically expire after <code>--ttl 60</code> minutes.</p>
+            </div></div>
+          </div>
+
+          <div class="faq-item" data-open="false">
+            <button class="faq-trigger" aria-expanded="false" aria-controls="faq-p5">
+              <span>Is veilpipe a legal GDPR certification?</span>
+              <svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-panel" id="faq-p5"><div class="faq-inner">
+              <p>No. It is a deterministic technical safeguard that prevents accidental credential and PII leaks before text leaves your terminal — not a formal legal compliance certification.</p>
+            </div></div>
+          </div>
         </div>
       </div>
     </section>
@@ -1401,15 +1564,29 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
     </div>
   </footer>
 
-  <!-- Understated Waitlist Modal -->
+  <!-- Waitlist Modal (Formspree Email Form + Valid GitHub Issue Fallback) -->
   <div class="modal-bg" id="waitlistModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-box">
       <h3 id="modalTitle">Join early access waitlist</h3>
-      <p>No payment is collected today. Register via a pre-filled GitHub Issue to get notified when v0.2.0 ships.</p>
-      <input id="waitlistNote" class="modal-input" type="text" placeholder="Most wanted feature (optional)" aria-label="Most wanted feature" />
-      <div class="modal-foot">
-        <button class="btn btn-outline btn-sm" id="closeModal">Cancel</button>
-        <a class="btn btn-black btn-sm" id="confirmWaitlist" href="#" target="_blank" rel="noopener">Open GitHub Issue</a>
+      <p class="modal-sub">No payment is collected today. Leave your email and we will notify you when v0.2.0 ships.</p>
+      <form id="waitlistForm" action="https://formspree.io/f/meaklzwp" method="POST">
+        <input type="hidden" name="plan" id="waitlistPlanInput" value="Pro (€9 one-time)" />
+        <div class="modal-field">
+          <label for="waitlistEmail">Work or personal email</label>
+          <input id="waitlistEmail" class="modal-input" type="email" name="email" required placeholder="you@company.com" autocomplete="email" />
+        </div>
+        <div class="modal-field">
+          <label for="waitlistNote">Most wanted feature (optional)</label>
+          <input id="waitlistNote" class="modal-input" type="text" name="feature" placeholder="Claude Code hook, --clip, encrypted vault" />
+        </div>
+        <div class="modal-status" id="waitlistStatus" aria-live="polite"></div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline btn-sm" id="closeModal">Cancel</button>
+          <button type="submit" class="btn btn-black btn-sm" id="waitlistSubmit">Join Waitlist</button>
+        </div>
+      </form>
+      <div class="modal-alt">
+        Prefer GitHub? <a id="githubFallbackLink" href="https://github.com/sharifulx10/veilpipe/issues/new?title=Waitlist+Interest" target="_blank" rel="noopener">Register via a pre-filled issue</a>
       </div>
     </div>
   </div>
@@ -1428,29 +1605,69 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
       toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
     }
 
-    async function copyText(text, btn, idleLabel, toastMsg) {
+    // --- Copy Button Icon Morph (1.8s checkmark + Copied) ---
+    async function copyWithMorph(text, btn, toastMsg) {
       try { await navigator.clipboard.writeText(text); } catch {}
-      btn.textContent = 'Copied';
+      const lbl = btn.querySelector('.copy-lbl');
+      const prev = lbl ? lbl.textContent : 'Copy';
+      btn.classList.add('is-copied');
+      if (lbl) lbl.textContent = 'Copied';
       showToast(toastMsg);
-      setTimeout(() => { btn.textContent = idleLabel; }, 1400);
+      clearTimeout(btn._copyTimer);
+      btn._copyTimer = setTimeout(() => {
+        btn.classList.remove('is-copied');
+        if (lbl) lbl.textContent = prev;
+      }, 1800);
     }
 
-    // --- Hero Install Bar & Interactive Terminal Diff ---
+    // --- Hero 2-Tab Install Bar (curl / cargo) ---
+    const heroInstallCommands = {
+      curl: 'curl -fsSL https://sharifulx10.github.io/veilpipe/install.sh | sh',
+      cargo: 'cargo install --git https://github.com/sharifulx10/veilpipe'
+    };
+    const heroInstallTabs = document.getElementById('heroInstallTabs');
+    const heroInstallCmd = document.getElementById('heroInstallCmd');
+    let activeHeroInstall = 'curl';
+
+    heroInstallTabs.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeHeroInstall = btn.dataset.heroInstall;
+        heroInstallCmd.textContent = heroInstallCommands[activeHeroInstall];
+        heroInstallTabs.querySelectorAll('button').forEach(b => {
+          const on = b.dataset.heroInstall === activeHeroInstall;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-selected', String(on));
+        });
+      });
+    });
     document.getElementById('copyHeroInstall').addEventListener('click', e => {
-      copyText(document.getElementById('heroInstallCmd').textContent, e.currentTarget, 'Copy', 'Install command copied');
+      copyWithMorph(heroInstallCommands[activeHeroInstall], e.currentTarget, 'Install command copied');
     });
 
+    // --- Hero Interactive Terminal Diff (180ms opacity + 2px shift transition) ---
     const heroTerminal = document.getElementById('heroTerminal');
+    const heroTermBody = document.getElementById('heroTermBody');
     const heroModeSeg = document.getElementById('heroModeSeg');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     heroModeSeg.querySelectorAll('button').forEach(btn => {
       btn.addEventListener('click', () => {
         const mode = btn.dataset.mode;
-        heroTerminal.dataset.mode = mode;
+        if (heroTerminal.dataset.mode === mode) return;
         heroModeSeg.querySelectorAll('button').forEach(b => {
           const on = b.dataset.mode === mode;
           b.classList.toggle('active', on);
           b.setAttribute('aria-selected', String(on));
         });
+        if (reducedMotion) {
+          heroTerminal.dataset.mode = mode;
+          return;
+        }
+        heroTermBody.classList.add('switching');
+        setTimeout(() => {
+          heroTerminal.dataset.mode = mode;
+          heroTermBody.classList.remove('switching');
+        }, 120);
       });
     });
 
@@ -1460,32 +1677,32 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
     };
     document.getElementById('copyHeroTerm').addEventListener('click', e => {
       const m = heroTerminal.dataset.mode === 'original' ? 'original' : 'masked';
-      copyText(heroCopyMap[m], e.currentTarget, 'Copy', `Copied ${m} terminal output`);
+      copyWithMorph(heroCopyMap[m], e.currentTarget, `Copied ${m} terminal output`);
     });
 
-    // --- Download Platform Selector ---
+    // --- Download Platform Selector (Default: Linux x86_64) ---
     const installSeg = document.getElementById('installSeg');
     const installTitle = document.getElementById('installTitle');
     const installSnippet = document.getElementById('installSnippet');
     const installConfigs = {
-      arm64: {
-        title: 'linux-aarch64-musl',
-        cmd: `curl -fsSL https://github.com/sharifulx10/veilpipe/releases/latest/download/aarch64-unknown-linux-musl.tar.gz | tar -xz\nsudo mv veilpipe /usr/local/bin/\nveilpipe --version`
-      },
       x64: {
         title: 'linux-x86_64-musl',
         cmd: `curl -fsSL https://github.com/sharifulx10/veilpipe/releases/latest/download/x86_64-unknown-linux-musl.tar.gz | tar -xz\nsudo mv veilpipe /usr/local/bin/\nveilpipe --version`
+      },
+      arm64: {
+        title: 'linux-aarch64-musl',
+        cmd: `curl -fsSL https://github.com/sharifulx10/veilpipe/releases/latest/download/aarch64-unknown-linux-musl.tar.gz | tar -xz\nsudo mv veilpipe /usr/local/bin/\nveilpipe --version`
       },
       win: {
         title: 'windows-x86_64-msvc (PowerShell)',
         cmd: `Invoke-WebRequest "https://github.com/sharifulx10/veilpipe/releases/latest/download/x86_64-pc-windows-msvc.zip" -OutFile veilpipe.zip\nExpand-Archive veilpipe.zip -DestinationPath .\\veilpipe -Force\n.\\veilpipe\\veilpipe.exe --version`
       },
       src: {
-        title: 'cargo (from source)',
+        title: 'macOS / cargo (from source)',
         cmd: `git clone https://github.com/sharifulx10/veilpipe.git\ncd veilpipe\ncargo install --path .\nveilpipe --version`
       }
     };
-    let activeTab = 'arm64';
+    let activeTab = 'x64';
     function setInstallTab(tab) {
       activeTab = tab;
       installTitle.textContent = installConfigs[tab].title;
@@ -1498,20 +1715,50 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
     }
     installSeg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => setInstallTab(b.dataset.tab)));
     document.getElementById('copyInstallBtn').addEventListener('click', e => {
-      copyText(installConfigs[activeTab].cmd, e.currentTarget, 'Copy', 'Install command copied');
+      copyWithMorph(installConfigs[activeTab].cmd, e.currentTarget, 'Install command copied');
     });
 
-    // --- Waitlist Modal ---
+    // --- Smooth FAQ Accordion ---
+    document.querySelectorAll('#faqList .faq-trigger').forEach(trigger => {
+      trigger.addEventListener('click', () => {
+        const item = trigger.closest('.faq-item');
+        const next = item.dataset.open !== 'true';
+        item.dataset.open = String(next);
+        trigger.setAttribute('aria-expanded', String(next));
+      });
+    });
+
+    // --- Restrained Scroll Reveal (never hides Hero) ---
+    if (!reducedMotion && 'IntersectionObserver' in window) {
+      const obs = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.05, rootMargin: '0px 0px -32px 0px' });
+      document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+    } else {
+      document.querySelectorAll('.reveal').forEach(el => el.classList.add('is-visible'));
+    }
+
+    // --- Waitlist Modal (Formspree + Valid GitHub Issue Fallback) ---
     const modal = document.getElementById('waitlistModal');
     const modalTitle = document.getElementById('modalTitle');
+    const waitlistForm = document.getElementById('waitlistForm');
+    const waitlistPlanInput = document.getElementById('waitlistPlanInput');
+    const waitlistEmail = document.getElementById('waitlistEmail');
     const waitlistNote = document.getElementById('waitlistNote');
-    const confirmWaitlist = document.getElementById('confirmWaitlist');
+    const waitlistStatus = document.getElementById('waitlistStatus');
+    const waitlistSubmit = document.getElementById('waitlistSubmit');
+    const githubFallbackLink = document.getElementById('githubFallbackLink');
     let chosenPlan = 'Pro (€9 one-time)';
     let lastTrigger = null;
 
-    function updateModalUrl() {
+    function updateFallbackUrl() {
       const note = waitlistNote.value.trim() || 'Interested in v0.2.0';
-      confirmWaitlist.href = `https://github.com/sharifulx10/veilpipe/issues/new?title=${encodeURIComponent(`[Waitlist] ${chosenPlan}`)}&body=${encodeURIComponent(`Plan: ${chosenPlan}\nRequested feature: ${note}`)}`;
+      githubFallbackLink.href = `https://github.com/sharifulx10/veilpipe/issues/new?title=${encodeURIComponent(`Waitlist Interest — ${chosenPlan}`)}&body=${encodeURIComponent(`Plan: ${chosenPlan}\nMost wanted feature: ${note}`)}`;
     }
     function closeWaitlist() {
       modal.classList.remove('open');
@@ -1522,15 +1769,48 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
         lastTrigger = b;
         chosenPlan = b.dataset.plan;
         modalTitle.textContent = `Join waitlist — ${chosenPlan}`;
-        updateModalUrl();
+        waitlistPlanInput.value = chosenPlan;
+        waitlistStatus.textContent = '';
+        waitlistSubmit.disabled = false;
+        waitlistSubmit.textContent = 'Join Waitlist';
+        updateFallbackUrl();
         modal.classList.add('open');
-        setTimeout(() => waitlistNote.focus(), 40);
+        setTimeout(() => waitlistEmail.focus(), 40);
       });
     });
-    waitlistNote.addEventListener('input', updateModalUrl);
+    waitlistNote.addEventListener('input', updateFallbackUrl);
     document.getElementById('closeModal').addEventListener('click', closeWaitlist);
     modal.addEventListener('click', e => { if (e.target === modal) closeWaitlist(); });
     window.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) closeWaitlist(); });
+
+    waitlistForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      waitlistSubmit.disabled = true;
+      waitlistSubmit.textContent = 'Sending...';
+      waitlistStatus.textContent = '';
+      try {
+        const res = await fetch(waitlistForm.action, {
+          method: 'POST',
+          body: new FormData(waitlistForm),
+          headers: { 'Accept': 'application/json' }
+        });
+        if (res.ok) {
+          waitlistForm.reset();
+          waitlistPlanInput.value = chosenPlan;
+          waitlistStatus.textContent = 'Confirmed — you are on the waitlist.';
+          waitlistSubmit.textContent = 'Joined';
+          showToast('Joined veilpipe waitlist');
+        } else {
+          waitlistStatus.textContent = 'Could not submit right now. Use the GitHub link below.';
+          waitlistSubmit.disabled = false;
+          waitlistSubmit.textContent = 'Join Waitlist';
+        }
+      } catch {
+        waitlistStatus.textContent = 'Network error. Use the GitHub link below.';
+        waitlistSubmit.disabled = false;
+        waitlistSubmit.textContent = 'Join Waitlist';
+      }
+    });
 
     // --- Interactive Browser Sandbox Engine (100% preserved) ---
     const presets = {
@@ -1568,6 +1848,7 @@ Support PIN leaked in trace: dragon_vault_42`
     const pgEnv = document.getElementById('pgEnv');
     const pgWords = document.getElementById('pgWords');
     const pgOutput = document.getElementById('pgOutput');
+    const sandboxOutPane = document.getElementById('sandboxOutPane');
     const pgSummary = document.getElementById('pgSummary');
     const pgFindings = document.getElementById('pgFindings');
     const pgOutLabel = document.getElementById('pgOutLabel');
@@ -1605,6 +1886,13 @@ Support PIN leaked in trace: dragon_vault_42`
       return sum % 10 === 0;
     }
     function safePreview(s) { return s.length <= 4 ? '***' : `${s.slice(0, 4)}*** (${s.length} chars)`; }
+
+    function flashSandboxBorder() {
+      if (reducedMotion) return;
+      sandboxOutPane.classList.add('flash-ok');
+      clearTimeout(sandboxOutPane._flashTimer);
+      sandboxOutPane._flashTimer = setTimeout(() => sandboxOutPane.classList.remove('flash-ok'), 300);
+    }
 
     function runMask(notify) {
       const text = pgInput.value;
@@ -1742,7 +2030,10 @@ Support PIN leaked in trace: dragon_vault_42`
       }
       pgSummary.textContent = `masked ${chosen.length} sensitive item(s)`;
       pgFindings.innerHTML = findings.map(f => `<span class="f-badge"><b>${f.kind}</b>L${f.line} ${f.placeholder}</span>`).join('');
-      if (notify) showToast(`Masked ${chosen.length} sensitive item(s)`);
+      if (notify) {
+        flashSandboxBorder();
+        showToast(`Masked ${chosen.length} sensitive item(s)`);
+      }
     }
 
     function runRestore() {
@@ -1800,10 +2091,10 @@ Support PIN leaked in trace: dragon_vault_42`
     document.getElementById('btnMask').addEventListener('click', () => runMask(true));
     document.getElementById('btnRestore').addEventListener('click', runRestore);
     document.getElementById('btnCopyOut').addEventListener('click', e => {
-      copyText(pgOutput.textContent, e.currentTarget, 'Copy', 'Sandbox output copied');
+      copyWithMorph(pgOutput.textContent, e.currentTarget, 'Sandbox output copied');
     });
 
-    setInstallTab('arm64');
+    setInstallTab('x64');
     selectPreset('prod');
   </script>
 </body>
