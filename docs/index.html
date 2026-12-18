@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>veilpipe — Stunt doubles for your secrets</title>
   <meta name="description" content="Offline, single-binary Rust CLI that replaces API keys, .env secrets, and GDPR PII with syntax-safe decoys before logs reach AI agents or issue trackers — then restores them locally." />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2309090B'/%3E%3Cpath d='M16 6l8 3.2v6.6c0 5-3.4 9.1-8 10.6-4.6-1.5-8-5.6-8-10.6V9.2L16 6z' fill='none' stroke='%23FAFAFA' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M13 11.5v9M19 11.5v9' stroke='%2334D399' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23060B18'/%3E%3Cpath d='M16 6l8 3.2v6.6c0 5-3.4 9.1-8 10.6-4.6-1.5-8-5.6-8-10.6V9.2L16 6z' fill='none' stroke='%23F8FAFC' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M13 11.5v9M19 11.5v9' stroke='%2300E599' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
   <meta property="og:title" content="veilpipe — Stunt doubles for your secrets" />
   <meta property="og:description" content="Offline, single-binary Rust CLI for syntax-safe reversible secret and PII masking. Zero telemetry, 939 KB static binary." />
   <meta property="og:type" content="website" />
@@ -27,104 +27,92 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600;1,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root,
     [data-theme="light"] {
       color-scheme: light;
-      /* Neutral Grayscale System (Light) */
+      /* Hybrid Light Editorial Base */
       --bg: #ffffff;
-      --surface: #fafafa;
-      --surface-2: #f4f4f5;
-      --nav-bg: rgba(255, 255, 255, 0.92);
-      --border: #e4e4e7;
-      --border-hover: #a1a1aa;
-      --border-strong: #d4d4d8;
-      --muted: #71717a;
-      --ink-2: #3f3f46;
-      --ink: #09090b;
-      --btn-primary-bg: #09090b;
-      --btn-primary-ink: #ffffff;
-      --btn-primary-hover: #27272a;
+      --mist: #f5f7fc;
+      --card: #ffffff;
+      --card-hover: #f8fafd;
+      --nav-bg: rgba(255, 255, 255, 0.90);
+      --border: #e3e9f4;
+      --border-strong: #cfd9eb;
+      --ink: #060b18;
+      --text: #3d4c6e;
+      --muted: #64748b;
+      --dim: #8a95ab;
+      --code-bg: #eef2fa;
 
-      /* Dark Terminal Surface */
-      --term-bg: #09090b;
-      --term-bar: #111114;
-      --term-border: #27272a;
-      --term-ink: #e4e4e7;
-      --term-muted: #a1a1aa;
-      --term-seg-active: #27272a;
-      --term-seg-ink: #ffffff;
+      /* Dark Midnight-Navy Band Tokens */
+      --navy-bg: #060b18;
+      --navy-alt: #0c1225;
+      --navy-card: #0f1629;
+      --navy-card-hover: #151d35;
+      --navy-border: #1a2344;
+      --navy-border-strong: #243056;
+      --navy-ink: #f8fafc;
+      --navy-text: #cbd5e1;
+      --navy-muted: #94a3b8;
 
-      /* Single Accent (Emerald) + Diff Tokens */
-      --accent: #059669;
-      --accent-hover: #047857;
-      --diff-del-bg: rgba(239, 68, 68, 0.15);
+      /* Electric Mint Accent */
+      --mint: #00e599;
+      --mint-hover: #00cc88;
+      --mint-deep: #00754e;
+      --mint-soft: rgba(0, 229, 153, 0.14);
+      --mint-soft-hover: rgba(0, 229, 153, 0.24);
+      --mint-border: rgba(0, 229, 153, 0.45);
+      --mint-glow: rgba(0, 229, 153, 0.14);
+
+      /* Diff & Pipeline Accents */
+      --diff-del-bg: rgba(239, 68, 68, 0.16);
       --diff-del-ink: #f87171;
-      --diff-add-bg: rgba(16, 185, 129, 0.15);
-      --diff-add-ink: #34d399;
+      --diff-add-bg: rgba(0, 229, 153, 0.14);
+      --diff-add-ink: #00e599;
       --pulse-red: #ef4444;
-      --pulse-green: #059669;
+      --pulse-green: #00e599;
 
-      /* Dot-Grid & Card Spotlight */
-      --dot-color: rgba(9, 9, 11, 0.13);
-      --spot-bg: rgba(9, 9, 11, 0.032);
-      --spot-border: rgba(9, 9, 11, 0.34);
-      --modal-backdrop: rgba(9, 9, 11, 0.45);
-      --tooltip-bg: #09090b;
-      --tooltip-ink: #fafafa;
-      --tooltip-border: #27272a;
+      /* Shadows */
+      --shadow-card: 0 2px 8px rgba(8, 18, 48, 0.05);
+      --shadow-card-hover: 0 12px 36px rgba(8, 18, 48, 0.10);
+      --shadow-terminal: 0 26px 68px rgba(0, 229, 153, 0.11), 0 16px 40px rgba(6, 11, 24, 0.24);
 
-      /* Typography */
+      /* Tooltip & Modal */
+      --modal-backdrop: rgba(6, 11, 24, 0.56);
+      --tooltip-bg: #0f1629;
+      --tooltip-ink: #f8fafc;
+      --tooltip-border: #243056;
+
+      /* Typography & Geometry */
       --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-
-      /* Geometry & Motion */
-      --r-sm: 6px;
-      --r-md: 8px;
+      --r-sm: 10px;
+      --r-md: 14px;
+      --r-lg: 18px;
+      --r-pill: 999px;
       --ease: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     [data-theme="dark"] {
       color-scheme: dark;
-      /* Neutral Grayscale System (Dark) */
-      --bg: #09090b;
-      --surface: #111113;
-      --surface-2: #18181b;
-      --nav-bg: rgba(9, 9, 11, 0.88);
-      --border: #27272a;
-      --border-hover: #52525b;
-      --border-strong: #3f3f46;
-      --muted: #a1a1aa;
-      --ink-2: #d4d4d8;
-      --ink: #fafafa;
-      --btn-primary-bg: #fafafa;
-      --btn-primary-ink: #09090b;
-      --btn-primary-hover: #e4e4e7;
-
-      /* Deeper Terminal Surface for crisp contrast in Dark Mode */
-      --term-bg: #050507;
-      --term-bar: #0c0c0f;
-      --term-border: #27272a;
-      --term-ink: #e4e4e7;
-      --term-muted: #a1a1aa;
-      --term-seg-active: #27272a;
-      --term-seg-ink: #fafafa;
-
-      /* Accent + Diff Tokens */
-      --accent: #10b981;
-      --accent-hover: #059669;
-      --pulse-red: #f87171;
-      --pulse-green: #34d399;
-
-      /* Dot-Grid & Card Spotlight */
-      --dot-color: rgba(250, 250, 250, 0.14);
-      --spot-bg: rgba(250, 250, 250, 0.04);
-      --spot-border: rgba(250, 250, 250, 0.36);
+      --bg: #060b18;
+      --mist: #0a1020;
+      --card: #0f1629;
+      --card-hover: #151d35;
+      --nav-bg: rgba(6, 11, 24, 0.88);
+      --border: #1a2344;
+      --border-strong: #243056;
+      --ink: #f8fafc;
+      --text: #cbd5e1;
+      --muted: #94a3b8;
+      --dim: #7e8ca6;
+      --code-bg: #151d35;
+      --mint-deep: #00e599;
+      --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.25);
+      --shadow-card-hover: 0 12px 36px rgba(0, 0, 0, 0.42);
       --modal-backdrop: rgba(0, 0, 0, 0.72);
-      --tooltip-bg: #18181b;
-      --tooltip-ink: #fafafa;
-      --tooltip-border: #3f3f46;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -143,67 +131,89 @@
     a { color: inherit; text-decoration: none; }
     code, pre { font-family: var(--mono); }
     button, input, textarea { font-family: inherit; }
-    section[id], div[id] { scroll-margin-top: 64px; }
+    section[id], div[id] { scroll-margin-top: 70px; }
+    :focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
 
-    :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
     .skip-link {
       position: fixed;
       top: 8px;
       left: 12px;
-      z-index: 200;
+      z-index: 300;
       padding: 6px 12px;
-      background: var(--btn-primary-bg);
-      color: var(--btn-primary-ink);
-      border-radius: var(--r-sm);
+      background: var(--navy-bg);
+      color: var(--navy-ink);
+      border: 1px solid var(--mint);
+      border-radius: var(--r-pill);
       font-size: 0.82rem;
       font-weight: 500;
       transform: translateY(-160%);
     }
     .skip-link:focus { transform: translateY(0); }
 
-    /* Auditable source inline link */
-    .src-link {
-      text-decoration: underline;
-      text-decoration-color: var(--border-strong);
-      text-underline-offset: 3px;
-      transition: text-decoration-color 150ms var(--ease), color 150ms var(--ease);
-    }
-    .src-link:hover {
-      color: var(--ink);
-      text-decoration-color: var(--ink);
-    }
-
     .container {
       width: 100%;
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 0 auto;
       padding: 0 24px;
     }
 
-    /* 1. Minimal Navbar */
+    .src-link {
+      text-decoration: underline;
+      text-decoration-color: var(--border-strong);
+      text-underline-offset: 3px;
+      transition: color 150ms var(--ease), text-decoration-color 150ms var(--ease);
+    }
+    .src-link:hover { color: var(--mint-deep); text-decoration-color: var(--mint-deep); }
+
+    /* ========== 1. STICKY NAVBAR ========== */
     .nav {
       position: sticky;
       top: 0;
-      z-index: 100;
+      z-index: 120;
       background: var(--nav-bg);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
     .nav-inner {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      height: 56px;
+      height: 64px;
       gap: 16px;
     }
-    .wordmark {
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      justify-self: start;
+    }
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--navy-bg);
+      border: 1px solid var(--navy-border-strong);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+    .brand-name {
       font-family: var(--mono);
-      font-weight: 600;
-      font-size: 0.95rem;
+      font-weight: 700;
+      font-size: 0.96rem;
       letter-spacing: -0.02em;
       color: var(--ink);
-      justify-self: start;
+    }
+    .brand-tag {
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 2px;
     }
     .nav-links {
       display: flex;
@@ -211,7 +221,7 @@
       gap: 28px;
       font-size: 0.875rem;
       font-weight: 500;
-      color: var(--muted);
+      color: var(--text);
     }
     .nav-links a { white-space: nowrap; transition: color 150ms var(--ease); }
     .nav-right {
@@ -226,9 +236,9 @@
       gap: 6px;
       font-size: 0.84rem;
       font-weight: 500;
-      color: var(--muted);
-      padding: 5px 9px;
-      border-radius: var(--r-sm);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: var(--r-pill);
       border: 1px solid transparent;
       white-space: nowrap;
       flex-shrink: 0;
@@ -237,12 +247,12 @@
     .nav-gh svg { width: 15px; height: 15px; flex-shrink: 0; }
     .gh-stars {
       font-family: var(--mono);
-      font-size: 0.74rem;
-      color: var(--ink-2);
-      background: var(--surface-2);
+      font-size: 0.72rem;
+      color: var(--ink);
+      background: var(--mist);
       border: 1px solid var(--border);
-      padding: 1px 6px;
-      border-radius: 4px;
+      padding: 1px 7px;
+      border-radius: var(--r-pill);
       line-height: 1.4;
       white-space: nowrap;
       flex-shrink: 0;
@@ -251,11 +261,11 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 32px;
-      height: 32px;
-      border-radius: var(--r-sm);
+      width: 34px;
+      height: 34px;
+      border-radius: var(--r-pill);
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: var(--card);
       color: var(--muted);
       cursor: pointer;
       flex-shrink: 0;
@@ -266,39 +276,53 @@
     [data-theme="dark"] .theme-btn .ic-sun { display: block; }
     [data-theme="dark"] .theme-btn .ic-moon { display: none; }
 
-    /* Buttons */
+    /* ========== PILL BUTTONS ========== */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      font-size: 0.85rem;
-      font-weight: 500;
-      padding: 8px 14px;
-      border-radius: var(--r-sm);
+      gap: 7px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 9px 18px;
+      border-radius: var(--r-pill);
       border: 1px solid transparent;
       cursor: pointer;
       white-space: nowrap;
-      transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease);
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease), box-shadow 150ms var(--ease);
     }
-    .btn-black {
-      background: var(--btn-primary-bg);
-      color: var(--btn-primary-ink);
-      border-color: var(--btn-primary-bg);
+    .btn-mint {
+      background: var(--mint-soft);
+      color: var(--mint-deep);
+      border-color: var(--mint-border);
     }
-    .btn-accent {
-      background: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
+    .btn-mint-solid {
+      background: var(--mint);
+      color: #060b18;
+      border-color: var(--mint);
+    }
+    .btn-navy {
+      background: var(--navy-bg);
+      color: #f8fafc;
+      border-color: var(--navy-border-strong);
+    }
+    [data-theme="dark"] .btn-navy {
+      background: #f8fafc;
+      color: #060b18;
+      border-color: #f8fafc;
     }
     .btn-outline {
-      background: var(--bg);
+      background: var(--card);
       color: var(--ink);
-      border-color: var(--border);
+      border-color: var(--border-strong);
     }
-    .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
+    .btn-dark-ghost {
+      background: var(--navy-card);
+      color: var(--navy-ink);
+      border-color: var(--navy-border-strong);
+    }
+    .btn-sm { padding: 6px 13px; font-size: 0.8rem; }
 
-    /* Keyboard keycap hint */
     .kbd-hint {
       display: inline-flex;
       align-items: center;
@@ -307,17 +331,17 @@
       height: 19px;
       padding: 0 5px;
       font-family: var(--mono);
-      font-size: 0.68rem;
+      font-size: 0.67rem;
       font-weight: 600;
       line-height: 1;
       color: var(--muted);
-      background: var(--surface-2);
+      background: var(--mist);
       border: 1px solid var(--border-strong);
-      border-radius: 4px;
+      border-radius: 5px;
       user-select: none;
     }
 
-    /* Copy Icon Morph */
+    /* Copy Button Morph */
     .copy-ic {
       position: relative;
       width: 13px;
@@ -326,168 +350,157 @@
       place-items: center;
       flex-shrink: 0;
     }
-    .copy-ic svg {
-      position: absolute;
-      inset: 0;
-      width: 13px;
-      height: 13px;
-    }
-    .copy-ic .ic-check { opacity: 0; transform: scale(0.7); color: var(--accent); }
-    .term-btn .copy-ic .ic-check { color: var(--diff-add-ink); }
+    .copy-ic svg { position: absolute; inset: 0; width: 13px; height: 13px; }
+    .copy-ic .ic-check { opacity: 0; transform: scale(0.7); color: var(--mint-deep); }
+    .term-btn .copy-ic .ic-check { color: var(--mint); }
     .is-copied .copy-ic .ic-copy { opacity: 0; transform: scale(0.7); }
     .is-copied .copy-ic .ic-check { opacity: 1; transform: scale(1); }
-    .is-copied { color: var(--accent); border-color: var(--accent); }
-    .term-btn.is-copied { color: var(--diff-add-ink); border-color: var(--accent); }
+    .is-copied { color: var(--mint-deep); border-color: var(--mint-border); }
+    .term-btn.is-copied { color: var(--mint); border-color: var(--mint-border); }
 
     @media (prefers-reduced-motion: no-preference) {
-      .copy-ic svg {
-        transition: opacity 180ms var(--ease), transform 180ms var(--ease);
-      }
+      .copy-ic svg { transition: opacity 180ms var(--ease), transform 180ms var(--ease); }
       .btn:active, .term-btn:active, .theme-btn:active { transform: scale(0.98); }
     }
 
     @media (hover: hover) and (pointer: fine) {
       .nav-links a:hover { color: var(--ink); }
-      .nav-gh:hover { color: var(--ink); border-color: var(--border); background: var(--surface); }
-      .theme-btn:hover { color: var(--ink); border-color: var(--border-hover); background: var(--surface); }
-      .btn-black:hover { background: var(--btn-primary-hover); border-color: var(--btn-primary-hover); }
-      .btn-accent:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-      .btn-outline:hover { background: var(--surface); border-color: var(--border-hover); }
-      .term-btn:hover { color: #ffffff; border-color: #52525b; }
-      .seg-light button:not(.active):hover { color: var(--ink); background: var(--surface); }
-      .seg-light:hover { border-color: var(--border-hover); }
-      .foot-links a:hover { color: var(--ink); }
-      .archive-link:hover { border-color: var(--border-hover); background: var(--surface); }
-      .tier:hover { border-color: var(--border-hover); }
+      .nav-gh:hover { color: var(--ink); border-color: var(--border); background: var(--mist); }
+      .theme-btn:hover { color: var(--ink); border-color: var(--border-strong); background: var(--mist); }
+      .btn-mint:hover { background: var(--mint-soft-hover); border-color: var(--mint); }
+      .btn-mint-solid:hover { background: var(--mint-hover); border-color: var(--mint-hover); }
+      .btn-navy:hover { opacity: 0.92; }
+      .btn-outline:hover { background: var(--mist); border-color: var(--muted); }
+      .btn-dark-ghost:hover { background: var(--navy-card-hover); border-color: var(--mint-border); }
+      .term-btn:hover { color: #ffffff; border-color: var(--mint-border); }
+      .seg-light button:not(.active):hover { color: var(--ink); background: var(--mist); }
+      .archive-link:hover { border-color: var(--mint-border); background: var(--navy-card-hover); }
+      .tier:hover { border-color: var(--border-strong); box-shadow: var(--shadow-card-hover); }
+      .foot-links a:hover { color: var(--navy-ink); }
     }
 
-    /* 2. Hero Section + Monochrome Engineering Dot-Grid */
-    .hero {
+    /* ========== 2. HYBRID HERO (MIDNIGHT NAVY TOP -> WHITE BOTTOM) ========== */
+    .hero-wrap {
       position: relative;
-      padding: 68px 0 84px;
-      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      padding-bottom: 58px;
+    }
+    .hero-navy-backdrop {
+      position: absolute;
+      inset: 0 0 275px 0;
+      background:
+        radial-gradient(ellipse 68% 60% at 50% 18%, rgba(0, 229, 153, 0.12), transparent 72%),
+        radial-gradient(circle at 50% 0%, #0d1630 0%, #060b18 72%);
+      border-bottom: 1px solid var(--navy-border);
+      z-index: 0;
       overflow: hidden;
     }
-    .hero::before {
+    .hero-navy-backdrop::after {
       content: "";
       position: absolute;
       inset: 0;
-      background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
+      background-image: radial-gradient(rgba(248, 250, 252, 0.11) 1px, transparent 1px);
       background-size: 24px 24px;
-      mask-image: radial-gradient(ellipse 78% 68% at 50% 22%, #000 22%, transparent 100%);
-      -webkit-mask-image: radial-gradient(ellipse 78% 68% at 50% 22%, #000 22%, transparent 100%);
+      mask-image: radial-gradient(ellipse 75% 75% at 50% 35%, #000 18%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 75% 75% at 50% 35%, #000 18%, transparent 100%);
       pointer-events: none;
-      z-index: 0;
     }
-    .hero > .container {
+    .hero-content {
       position: relative;
       z-index: 1;
+      padding-top: 44px;
     }
-    .hero-copy {
-      max-width: 760px;
-      margin-bottom: 34px;
+    .hero-header {
+      text-align: center;
+      max-width: 780px;
+      margin: 0 auto 22px;
     }
-    .hero-pill {
+    .hero-badge {
       display: inline-flex;
       align-items: center;
+      gap: 8px;
       font-family: var(--mono);
       font-size: 0.74rem;
       font-weight: 500;
-      color: var(--muted);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--r-sm);
-      padding: 3px 9px;
+      color: var(--mint);
+      background: rgba(0, 229, 153, 0.08);
+      border: 1px solid rgba(0, 229, 153, 0.28);
+      border-radius: var(--r-pill);
+      padding: 4px 13px;
       margin-bottom: 16px;
+    }
+    .hero-badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--mint);
     }
     h1 {
-      font-size: clamp(2.4rem, 4.8vw, 3.5rem);
+      font-size: clamp(2.65rem, 5.4vw, 4.15rem);
       font-weight: 700;
-      letter-spacing: -0.03em;
-      line-height: 1.08;
-      color: var(--ink);
-      margin-bottom: 16px;
-      overflow-wrap: break-word;
+      letter-spacing: -0.035em;
+      line-height: 1.07;
+      color: #f8fafc;
+      margin-bottom: 18px;
+    }
+    h1 em {
+      display: block;
+      font-style: italic;
+      font-weight: 600;
+      color: #e2e8f0;
     }
     .hero-sub {
-      font-size: 1.04rem;
-      color: var(--muted);
-      line-height: 1.62;
-      max-width: 60ch;
-      margin-bottom: 26px;
+      font-size: 1.02rem;
+      color: #94a3b8;
+      line-height: 1.58;
+      max-width: 58ch;
+      margin: 0 auto 20px;
     }
     .hero-sub code {
       font-size: 0.9em;
-      color: var(--ink);
-      background: var(--surface-2);
-      padding: 1px 5px;
-      border-radius: 4px;
-    }
-
-    /* Hero 2-Tab Install Bar (curl / cargo) */
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: stretch;
-      gap: 10px;
-    }
-    .install-bar {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--r-sm);
-      padding: 4px 5px;
-      font-family: var(--mono);
-      font-size: 0.79rem;
-      color: var(--ink);
-      max-width: 100%;
-      transition: border-color 150ms var(--ease);
-    }
-    .install-bar:hover { border-color: var(--border-hover); }
-    .hero-install-tabs {
-      display: inline-flex;
-      border: 1px solid var(--border);
+      color: #f8fafc;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 6px;
       border-radius: 5px;
-      background: var(--bg);
-      overflow: hidden;
-      flex-shrink: 0;
     }
-    .hero-install-tabs button {
-      background: transparent;
-      border: 0;
-      border-right: 1px solid var(--border);
-      padding: 4px 8px;
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      font-weight: 500;
-      color: var(--muted);
-      cursor: pointer;
-      transition: background-color 150ms var(--ease), color 150ms var(--ease);
-    }
-    .hero-install-tabs button:last-child { border-right: 0; }
-    .hero-install-tabs button.active {
-      background: var(--btn-primary-bg);
-      color: var(--btn-primary-ink);
-    }
-    .install-bar .prompt { color: var(--muted); user-select: none; flex-shrink: 0; }
-    .install-bar .cmd-text {
-      overflow-x: auto;
-      white-space: nowrap;
-      scrollbar-width: none;
-    }
-    .install-bar .cmd-text::-webkit-scrollbar { display: none; }
-    #copyHeroInstall { min-width: 122px; flex-shrink: 0; }
-    #btnCopyOut { min-width: 92px; }
 
-    /* High-Contrast Dark Terminal Window */
-    .terminal {
-      background: var(--term-bg);
-      border: 1px solid var(--term-border);
-      border-radius: var(--r-md);
+    /* Centered Hero Pill Mode Switcher (RTK Pro Costs/Ops/Security style) */
+    .hero-mode-pills {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .hero-mode-pills button {
+      background: #0f1629;
+      border: 1px solid #243056;
+      color: #94a3b8;
+      font-family: var(--sans);
+      font-size: 0.84rem;
+      font-weight: 500;
+      padding: 8px 18px;
+      border-radius: var(--r-pill);
+      cursor: pointer;
+      transition: background-color 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease);
+    }
+    .hero-mode-pills button:hover { color: #f8fafc; border-color: #36477a; }
+    .hero-mode-pills button.active {
+      background: rgba(0, 229, 153, 0.15);
+      border-color: rgba(0, 229, 153, 0.65);
+      color: #00e599;
+    }
+
+    /* Seam-Straddling Floating Showcase Terminal Card */
+    .hero-card {
+      max-width: 960px;
+      margin: 0 auto;
+      background: #0b1120;
+      border: 1px solid #243056;
+      border-radius: var(--r-lg);
       overflow: hidden;
-      color: var(--term-ink);
+      box-shadow: var(--shadow-terminal);
+      color: #e2e8f0;
     }
     .term-header {
       display: flex;
@@ -495,74 +508,47 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 14px;
-      background: var(--term-bar);
-      border-bottom: 1px solid var(--term-border);
+      padding: 12px 18px;
+      background: #0f1629;
+      border-bottom: 1px solid #1a2344;
     }
     .term-title {
       font-family: var(--mono);
       font-size: 0.78rem;
-      color: var(--term-muted);
+      color: #94a3b8;
       overflow-wrap: anywhere;
     }
-    .term-title b { color: var(--term-ink); font-weight: 500; }
+    .term-title b { color: #00e599; font-weight: 600; }
     .term-cursor {
       display: inline-block;
       margin-left: 4px;
-      color: var(--diff-add-ink);
+      color: #00e599;
       font-size: 0.82em;
-      vertical-align: baseline;
     }
     @media (prefers-reduced-motion: no-preference) {
-      @keyframes blinkCursor {
-        0%, 49% { opacity: 1; }
-        50%, 100% { opacity: 0; }
-      }
-      .term-cursor {
-        animation: blinkCursor 1.1s step-end infinite;
-      }
+      @keyframes blinkCursor { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+      .term-cursor { animation: blinkCursor 1.1s step-end infinite; }
     }
-    .term-tools { display: flex; align-items: center; gap: 6px; }
-    .term-seg {
-      display: inline-flex;
-      border: 1px solid var(--term-border);
-      border-radius: var(--r-sm);
-      overflow: hidden;
-    }
-    .term-seg button {
-      background: transparent;
-      border: 0;
-      border-right: 1px solid var(--term-border);
-      color: var(--term-muted);
-      font-family: var(--mono);
-      font-size: 0.73rem;
-      padding: 4px 9px;
-      cursor: pointer;
-      transition: background-color 150ms var(--ease), color 150ms var(--ease);
-    }
-    .term-seg button:last-child { border-right: 0; }
-    .term-seg button.active { background: var(--term-seg-active); color: var(--term-seg-ink); }
     .term-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 5px;
       min-width: 84px;
-      background: transparent;
-      border: 1px solid var(--term-border);
-      border-radius: var(--r-sm);
-      color: var(--term-muted);
+      background: #0b1120;
+      border: 1px solid #243056;
+      border-radius: var(--r-pill);
+      color: #cbd5e1;
       font-family: var(--mono);
       font-size: 0.73rem;
-      padding: 4px 9px;
+      padding: 5px 12px;
       cursor: pointer;
       transition: color 150ms var(--ease), border-color 150ms var(--ease);
     }
-
     .term-body {
-      padding: 18px 20px;
+      padding: 20px 22px;
       font-family: var(--mono);
-      font-size: 0.8rem;
+      font-size: 0.81rem;
       line-height: 1.95;
       overflow-x: auto;
     }
@@ -573,204 +559,322 @@
       align-items: baseline;
       gap: 6px;
     }
-    .t-lvl {
-      font-size: 0.72rem;
-      width: 44px;
-      flex-shrink: 0;
-      color: var(--term-muted);
-    }
-    .kv-group {
-      display: inline-flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 4px;
-    }
-    .d-pair {
-      display: inline-flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 4px;
-    }
+    .t-lvl { font-size: 0.72rem; width: 44px; flex-shrink: 0; color: #64748b; }
+    .kv-group, .d-pair { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px; }
     .d-del {
       background: var(--diff-del-bg);
       color: var(--diff-del-ink);
-      padding: 1px 5px;
-      border-radius: 4px;
+      padding: 1px 6px;
+      border-radius: 5px;
       text-decoration: line-through;
       overflow-wrap: anywhere;
     }
-    .d-arrow {
-      color: var(--term-muted);
-      font-size: 0.78rem;
-      padding: 0 2px;
-      user-select: none;
-    }
+    .d-arrow { color: #64748b; font-size: 0.78rem; padding: 0 2px; user-select: none; }
     .d-add {
       background: var(--diff-add-bg);
       color: var(--diff-add-ink);
-      padding: 1px 5px;
-      border-radius: 4px;
+      padding: 1px 6px;
+      border-radius: 5px;
       overflow-wrap: anywhere;
     }
     .d-keep {
-      color: #d4d4d8;
-      border: 1px solid var(--term-border);
-      padding: 0 5px;
-      border-radius: 4px;
+      color: #cbd5e1;
+      border: 1px solid #243056;
+      padding: 0 6px;
+      border-radius: 5px;
     }
-    .terminal[data-mode="masked"] .d-del,
-    .terminal[data-mode="masked"] .d-arrow { display: none; }
-    .terminal[data-mode="original"] .d-add,
-    .terminal[data-mode="original"] .d-arrow { display: none; }
-    .terminal[data-mode="original"] .d-del { text-decoration: none; }
-
+    .hero-card[data-mode="masked"] .d-del,
+    .hero-card[data-mode="masked"] .d-arrow { display: none; }
+    .hero-card[data-mode="original"] .d-add,
+    .hero-card[data-mode="original"] .d-arrow { display: none; }
+    .hero-card[data-mode="original"] .d-del { text-decoration: none; }
     .term-status {
-      padding: 9px 20px;
-      background: var(--term-bar);
-      border-top: 1px solid var(--term-border);
+      padding: 10px 22px;
+      background: #0f1629;
+      border-top: 1px solid #1a2344;
       font-family: var(--mono);
       font-size: 0.74rem;
-      color: var(--term-muted);
+      color: #94a3b8;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
-    .term-status .st-ok { color: var(--diff-add-ink); }
-    .term-status code { color: var(--term-ink); }
+    .term-status .st-ok { color: #00e599; font-weight: 500; }
+    .term-status code { color: #f8fafc; }
 
-    /* Monospace Metric Strip directly under Hero Terminal */
-    .hero-terminal-wrap .terminal {
-      border-radius: var(--r-md) var(--r-md) 0 0;
+    /* Centered CTA + Install Bar anchored below the floating card */
+    .hero-below {
+      margin-top: 34px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
     }
-    .metrics-strip {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      border: 1px solid var(--border);
-      border-top: 0;
-      border-radius: 0 0 var(--r-md) var(--r-md);
-      background: var(--surface);
-    }
-    .metric {
-      padding: 14px 18px;
-      border-right: 1px solid var(--border);
-      font-family: var(--mono);
-    }
-    .metric:last-child { border-right: 0; }
-    .metric dt { font-size: 0.72rem; color: var(--muted); margin-bottom: 3px; }
-    .metric dd { font-size: 0.84rem; font-weight: 600; color: var(--ink); }
-    .metric dd.ok { color: var(--accent); }
-
-    /* Minimalist Animated 1px SVG Pipeline Diagram */
-    .pipeline-sec {
-      padding: 40px 0;
-      border-bottom: 1px solid var(--border);
-      background: var(--bg);
-    }
-    .pipeline-head {
+    .hero-cta-row {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 18px;
-      font-family: var(--mono);
-      font-size: 0.73rem;
-      color: var(--muted);
+      justify-content: center;
+      gap: 10px;
     }
-    .pipeline-legend {
+    .install-bar {
       display: inline-flex;
       align-items: center;
-      gap: 14px;
+      gap: 10px;
+      background: var(--mist);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-pill);
+      padding: 5px 6px 5px 6px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--ink);
+      max-width: 100%;
+      box-shadow: var(--shadow-card);
+      transition: border-color 150ms var(--ease);
     }
+    .install-bar:hover { border-color: var(--mint-border); }
+    .hero-install-tabs {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: var(--r-pill);
+      background: var(--card);
+      padding: 2px;
+      flex-shrink: 0;
+    }
+    .hero-install-tabs button {
+      background: transparent;
+      border: 0;
+      padding: 4px 10px;
+      border-radius: var(--r-pill);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease);
+    }
+    .hero-install-tabs button.active {
+      background: var(--navy-bg);
+      color: #f8fafc;
+    }
+    [data-theme="dark"] .hero-install-tabs button.active {
+      background: var(--mint);
+      color: #060b18;
+    }
+    .install-bar .prompt { color: var(--mint-deep); user-select: none; flex-shrink: 0; font-weight: 600; }
+    .install-bar .cmd-text { overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+    .install-bar .cmd-text::-webkit-scrollbar { display: none; }
+    #copyHeroInstall { min-width: 122px; flex-shrink: 0; }
+    #btnCopyOut { min-width: 92px; }
+
+    /* ========== 3. PROOF & COMPATIBLE AGENTS BAR (MIST) ========== */
+    .proof-band {
+      background: var(--mist);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 36px 0;
+    }
+    .proof-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+    .proof-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-card);
+    }
+    .proof-val {
+      font-family: var(--mono);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      margin-bottom: 2px;
+    }
+    .proof-val.mint { color: var(--mint-deep); }
+    .proof-lbl { font-size: 0.78rem; color: var(--muted); }
+    .agents-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    .agents-label {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-right: 6px;
+    }
+    .agent-pill {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-pill);
+      padding: 4px 12px;
+    }
+
+    /* ========== SHARED EDITORIAL SECTIONS (NUMBERED 01-06) ========== */
+    section.sec {
+      padding: clamp(5rem, 8vw, 7.2rem) 0;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+    section.sec-light { background: var(--bg); }
+    section.sec-mist { background: var(--mist); }
+    section.sec-dark {
+      background: linear-gradient(180deg, #060b18 0%, #0a1124 100%);
+      color: var(--navy-ink);
+      border-bottom: 1px solid var(--navy-border);
+    }
+    .sec-head {
+      max-width: 660px;
+      margin-bottom: 44px;
+    }
+    .sec-head.center {
+      text-align: center;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .sec-num {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--mint-deep);
+      margin-bottom: 12px;
+    }
+    .sec-dark .sec-num { color: var(--mint); }
+    h2 {
+      font-size: clamp(1.85rem, 3.4vw, 2.65rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+    h2 em { font-style: italic; font-weight: 600; }
+    .sec-dark h2 { color: #f8fafc; }
+    .sec-sub { color: var(--text); font-size: 0.98rem; line-height: 1.62; }
+    .sec-dark .sec-sub { color: #94a3b8; }
+    .sec-sub code {
+      font-size: 0.88em;
+      color: var(--ink);
+      background: var(--code-bg);
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+    .sec-dark .sec-sub code { color: #f8fafc; background: #151d35; }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .reveal {
+        opacity: 0;
+        transform: translateY(12px);
+        transition: opacity 420ms var(--ease), transform 420ms var(--ease);
+      }
+      .reveal.is-visible { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ========== 01. ARCHITECTURE MAP (DASHED BOUNDARY + ANIMATED 1PX SVG) ========== */
+    .arch-glow {
+      background: radial-gradient(ellipse 60% 50% at 50% 55%, rgba(0, 229, 153, 0.06), transparent 70%), var(--bg);
+    }
+    .arch-box {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 20px;
+      padding: 26px 24px 28px;
+      background: var(--mist);
+      position: relative;
+    }
+    .arch-box-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 22px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .pipeline-legend { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 14px; text-transform: none; letter-spacing: 0; }
     .leg-item { display: inline-flex; align-items: center; gap: 6px; }
-    .leg-swatch {
-      width: 14px;
-      height: 2px;
-      border-radius: 1px;
-      display: inline-block;
-    }
+    .leg-swatch { width: 14px; height: 2px; border-radius: 1px; display: inline-block; }
     .leg-swatch.raw { background: var(--pulse-red); }
-    .leg-swatch.safe { background: var(--pulse-green); }
+    .leg-swatch.safe { background: var(--mint-deep); }
 
     .pipe-desktop {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr) 48px minmax(0, 1fr) 48px minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) 52px minmax(0, 1.15fr) 52px minmax(0, 1fr) 52px minmax(0, 1fr);
       align-items: center;
     }
     .pipe-node {
       border: 1px solid var(--border);
-      border-radius: var(--r-sm);
-      background: var(--surface);
-      padding: 12px 14px;
+      border-radius: var(--r-md);
+      background: var(--card);
+      padding: 16px 16px;
       min-width: 0;
-      transition: border-color 150ms var(--ease);
+      box-shadow: var(--shadow-card);
+      transition: border-color 160ms var(--ease);
     }
     .pipe-node.is-core {
-      background: var(--bg);
-      border-color: var(--border-strong);
+      background: var(--navy-bg);
+      border-color: var(--mint-border);
+      color: #f8fafc;
     }
     .pipe-node-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 3px;
+      margin-bottom: 5px;
     }
     .pipe-title {
       font-family: var(--mono);
-      font-size: 0.8rem;
-      font-weight: 600;
+      font-size: 0.84rem;
+      font-weight: 700;
       color: var(--ink);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
+    .pipe-node.is-core .pipe-title { color: #00e599; }
     .pipe-dot {
-      width: 6px;
-      height: 6px;
+      width: 7px;
+      height: 7px;
       border-radius: 999px;
-      background: var(--accent);
+      background: #00e599;
       flex-shrink: 0;
     }
-    .pipe-sub {
-      font-family: var(--mono);
-      font-size: 0.71rem;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .pipe-conn {
-      width: 100%;
-      height: 24px;
-      display: block;
-      overflow: visible;
-    }
-    .pipe-track {
-      stroke: var(--border-strong);
-      stroke-width: 1;
-      fill: none;
-    }
-    .pipe-arrow {
-      fill: none;
-      stroke: var(--border-hover);
-      stroke-width: 1;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
+    .pipe-sub { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
+    .pipe-node.is-core .pipe-sub { color: #94a3b8; }
+    .pipe-conn { width: 100%; height: 24px; display: block; overflow: visible; }
+    .pipe-track { stroke: var(--border-strong); stroke-width: 1.25; fill: none; }
+    .pipe-arrow { fill: none; stroke: var(--muted); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
     .pipe-pulse {
       fill: none;
-      stroke-width: 1.5;
+      stroke-width: 2;
       stroke-linecap: round;
-      stroke-dasharray: 16 84;
+      stroke-dasharray: 18 82;
       stroke-dashoffset: 100;
       opacity: 0;
     }
     .pipe-pulse.raw { stroke: var(--pulse-red); }
-    .pipe-pulse.safe { stroke: var(--pulse-green); }
-
+    .pipe-pulse.safe { stroke: var(--mint); }
     @media (prefers-reduced-motion: no-preference) {
       @keyframes flowDash {
         0% { stroke-dashoffset: 100; opacity: 0; }
@@ -778,60 +882,126 @@
         85% { opacity: 1; }
         100% { stroke-dashoffset: 0; opacity: 0; }
       }
-      .pipe-pulse {
-        animation: flowDash 2.6s linear infinite;
-      }
+      .pipe-pulse { animation: flowDash 2.6s linear infinite; }
       .pipe-pulse.d2 { animation-delay: 0.85s; }
       .pipe-pulse.d3 { animation-delay: 1.7s; }
     }
-
-    /* Mobile vertical connector hidden on desktop */
     .pipe-conn-v { display: none; }
 
-    /* Shared Major Sections (96px-104px vertical rhythm) */
-    section.sec {
-      padding: 100px 0;
-      border-bottom: 1px solid var(--border);
+    /* ========== 02. GET STARTED IN MINUTES (DARK 2-STEP CARDS + ARCHIVES) ========== */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 22px;
     }
-    section.sec-tint { background: var(--surface); }
-
-    /* Restrained Scroll Reveal (never hides Hero) */
-    @media (prefers-reduced-motion: no-preference) {
-      .reveal {
-        opacity: 0;
-        transform: translateY(10px);
-        transition: opacity 400ms var(--ease), transform 400ms var(--ease);
-      }
-      .reveal.is-visible {
-        opacity: 1;
-        transform: translateY(0);
-      }
+    .step-card {
+      background: var(--navy-card);
+      border: 1px solid var(--navy-border);
+      border-radius: var(--r-lg);
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
     }
-
-    .sec-head { max-width: 640px; margin-bottom: 40px; }
-    h2 {
-      font-size: clamp(1.65rem, 2.8vw, 2.15rem);
+    .step-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .step-badge-wrap { display: flex; align-items: center; gap: 12px; }
+    .step-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 229, 153, 0.5);
+      background: rgba(0, 229, 153, 0.1);
+      color: var(--mint);
+      font-family: var(--mono);
+      font-size: 0.78rem;
       font-weight: 700;
-      letter-spacing: -0.03em;
-      line-height: 1.15;
-      color: var(--ink);
-      margin-bottom: 10px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
     }
-    .sec-sub { color: var(--muted); font-size: 0.96rem; line-height: 1.62; }
-    .sec-sub code {
-      font-size: 0.88em;
-      color: var(--ink);
-      background: var(--surface-2);
-      padding: 1px 5px;
-      border-radius: 4px;
+    .step-card h3 { font-size: 1.08rem; font-weight: 600; color: #f8fafc; letter-spacing: -0.02em; }
+    .step-card p { font-size: 0.88rem; color: #94a3b8; line-height: 1.55; }
+    .seg-dark {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: #060b18;
+      border: 1px solid var(--navy-border);
+      border-radius: var(--r-pill);
+      padding: 3px;
     }
-
-    /* 3. Interactive Browser Sandbox (IDE Split-Pane) */
-    .ide-shell {
-      border: 1px solid var(--border);
+    .seg-dark button {
+      background: transparent;
+      border: 0;
+      border-radius: var(--r-pill);
+      color: #94a3b8;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      padding: 5px 10px;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease);
+    }
+    .seg-dark button.active { background: rgba(0, 229, 153, 0.16); color: #00e599; }
+    .dark-code-box {
+      background: #060b18;
+      border: 1px solid var(--navy-border);
       border-radius: var(--r-md);
-      background: var(--bg);
       overflow: hidden;
+      margin-top: auto;
+    }
+    .dark-code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      background: #0c1225;
+      border-bottom: 1px solid var(--navy-border);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: #94a3b8;
+    }
+    .dark-code-box pre {
+      padding: 14px 16px;
+      font-size: 0.76rem;
+      line-height: 1.75;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .archive-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .archive-link {
+      background: var(--navy-card);
+      border: 1px solid var(--navy-border);
+      border-radius: var(--r-md);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
+    }
+    .archive-link .a-plat { font-size: 0.86rem; font-weight: 600; color: #f8fafc; }
+    .archive-link .a-file { font-family: var(--mono); font-size: 0.71rem; color: #94a3b8; overflow-wrap: anywhere; }
+    .archive-link .a-size { font-family: var(--mono); font-size: 0.73rem; color: var(--mint); font-weight: 500; margin-top: 2px; }
+
+    /* ========== 03. INTERACTIVE SANDBOX (IDE SPLIT-PANE) ========== */
+    .ide-shell {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-lg);
+      background: var(--card);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
     }
     .ide-toolbar {
       display: flex;
@@ -839,101 +1009,76 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 14px;
-      background: var(--surface);
+      padding: 12px 16px;
+      background: var(--mist);
       border-bottom: 1px solid var(--border);
     }
     .ide-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .seg-light {
       display: inline-flex;
-      border: 1px solid var(--border);
-      border-radius: var(--r-sm);
-      background: var(--bg);
-      overflow: hidden;
-      transition: border-color 150ms var(--ease);
+      flex-wrap: wrap;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-pill);
+      background: var(--card);
+      padding: 2px;
     }
     .seg-light button {
       background: transparent;
       border: 0;
-      border-right: 1px solid var(--border);
+      border-radius: var(--r-pill);
       color: var(--muted);
       font-size: 0.78rem;
       font-weight: 500;
-      padding: 5px 10px;
+      padding: 5px 11px;
       cursor: pointer;
       white-space: nowrap;
       transition: background-color 150ms var(--ease), color 150ms var(--ease);
     }
-    .seg-light button:last-child { border-right: 0; }
-    .seg-light button.active { background: var(--btn-primary-bg); color: var(--btn-primary-ink); }
+    .seg-light button.active { background: var(--navy-bg); color: #f8fafc; }
+    [data-theme="dark"] .seg-light button.active { background: var(--mint); color: #060b18; }
 
     .ide-flags {
       display: grid;
       grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
       border-bottom: 1px solid var(--border);
-      background: var(--bg);
+      background: var(--card);
     }
     .flag-cell {
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 8px 14px;
+      padding: 9px 16px;
       border-right: 1px solid var(--border);
     }
     .flag-cell:last-child { border-right: 0; }
-    .flag-cell label {
-      font-family: var(--mono);
-      font-size: 0.75rem;
-      font-weight: 500;
-      color: var(--muted);
-      white-space: nowrap;
-    }
-    .flag-input {
-      width: 100%;
-      border: 0;
-      background: transparent;
-      font-family: var(--mono);
-      font-size: 0.78rem;
-      color: var(--ink);
-      outline: none;
-    }
+    .flag-cell label { font-family: var(--mono); font-size: 0.75rem; font-weight: 600; color: var(--mint-deep); white-space: nowrap; }
+    .flag-input { width: 100%; border: 0; background: transparent; font-family: var(--mono); font-size: 0.79rem; color: var(--ink); outline: none; }
 
     .ide-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .ide-pane {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
+    .ide-pane { display: flex; flex-direction: column; min-width: 0; }
     .ide-pane:first-child { border-right: 1px solid var(--border); }
-    .ide-pane-out {
-      border: 1px solid transparent;
-      transition: border-color 300ms var(--ease);
-    }
-    .ide-pane-out.flash-ok { border-color: var(--accent); }
+    .ide-pane-out { border: 1px solid transparent; transition: border-color 300ms var(--ease); }
+    .ide-pane-out.flash-ok { border-color: var(--mint); }
     .pane-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 8px 14px;
+      padding: 9px 16px;
       font-family: var(--mono);
       font-size: 0.74rem;
       color: var(--muted);
-      background: var(--surface);
+      background: var(--mist);
       border-bottom: 1px solid var(--border);
     }
-    .pane-bar.dark {
-      background: var(--term-bar);
-      color: var(--term-muted);
-      border-bottom: 1px solid var(--term-border);
-    }
+    .pane-bar.dark { background: #0f1629; color: #94a3b8; border-bottom: 1px solid #1a2344; }
     .ide-editor {
       width: 100%;
-      min-height: 240px;
+      min-height: 248px;
       border: 0;
-      padding: 14px 16px;
-      background: var(--bg);
+      padding: 15px 16px;
+      background: var(--card);
       color: var(--ink);
       font-family: var(--mono);
       font-size: 0.79rem;
@@ -943,10 +1088,10 @@
     }
     .ide-output {
       flex: 1;
-      min-height: 240px;
-      padding: 14px 16px;
-      background: var(--term-bg);
-      color: var(--term-ink);
+      min-height: 248px;
+      padding: 15px 16px;
+      background: #060b18;
+      color: #e2e8f0;
       font-family: var(--mono);
       font-size: 0.79rem;
       line-height: 1.75;
@@ -954,92 +1099,64 @@
       word-break: break-word;
       overflow-y: auto;
     }
-
-    /* Interactive Decoy Token Hover & Cross-Highlight */
     .decoy-tok {
-      background: var(--diff-add-bg);
-      color: var(--diff-add-ink);
-      padding: 1px 4px;
-      border-radius: 4px;
-      border: 1px solid rgba(16, 185, 129, 0.25);
+      background: rgba(0, 229, 153, 0.14);
+      color: #00e599;
+      padding: 1px 5px;
+      border-radius: 5px;
+      border: 1px solid rgba(0, 229, 153, 0.28);
       cursor: help;
       transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease);
     }
-    .decoy-tok.is-hl,
-    .decoy-tok:hover,
-    .decoy-tok:focus-visible {
-      background: rgba(16, 185, 129, 0.28);
-      border-color: var(--diff-add-ink);
+    .decoy-tok.is-hl, .decoy-tok:hover, .decoy-tok:focus-visible {
+      background: rgba(0, 229, 153, 0.28);
+      border-color: #00e599;
       color: #ffffff;
       outline: none;
     }
-
-    .live-indicator {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      color: var(--ink-2);
-    }
-    .live-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 999px;
-      background: var(--accent);
-      display: inline-block;
-      flex-shrink: 0;
-    }
+    .live-indicator { display: inline-flex; align-items: center; gap: 7px; color: var(--text); }
+    .live-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--mint-deep); display: inline-block; flex-shrink: 0; }
     @media (prefers-reduced-motion: no-preference) {
-      @keyframes livePulse {
-        0%, 100% { opacity: 1; }
-        50% { opacity: 0.35; }
-      }
-      .live-dot {
-        animation: livePulse 2.2s ease-in-out infinite;
-      }
+      @keyframes livePulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+      .live-dot { animation: livePulse 2.2s ease-in-out infinite; }
     }
-
     .ide-status {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 9px 14px;
-      background: var(--surface);
+      padding: 10px 16px;
+      background: var(--mist);
       border-top: 1px solid var(--border);
       font-family: var(--mono);
       font-size: 0.74rem;
     }
-    .ide-summary { color: var(--accent); font-weight: 500; }
+    .ide-summary { color: var(--mint-deep); font-weight: 600; }
     .ide-findings {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      padding: 10px 14px;
+      padding: 11px 16px;
       border-top: 1px solid var(--border);
-      background: var(--bg);
+      background: var(--card);
     }
     .f-badge {
       font-family: var(--mono);
       font-size: 0.71rem;
-      padding: 2px 7px;
-      border-radius: 4px;
-      background: var(--surface-2);
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--mist);
       border: 1px solid var(--border);
-      color: var(--ink-2);
+      color: var(--text);
       overflow-wrap: anywhere;
       max-width: 100%;
       cursor: default;
       transition: border-color 140ms var(--ease), background-color 140ms var(--ease), color 140ms var(--ease);
     }
     .f-badge b { color: var(--ink); margin-right: 4px; }
-    .f-badge.is-hl {
-      border-color: var(--accent);
-      background: var(--diff-add-bg);
-      color: var(--ink);
-    }
+    .f-badge.is-hl { border-color: var(--mint-deep); background: var(--mint-soft); color: var(--ink); }
 
-    /* Crisp Monospace Hover Tooltip */
     .sandbox-tooltip {
       position: fixed;
       z-index: 320;
@@ -1057,25 +1174,20 @@
       transform: translateY(3px);
       transition: opacity 120ms var(--ease), transform 120ms var(--ease);
     }
-    .sandbox-tooltip.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    .sandbox-tooltip .tt-k { color: var(--diff-add-ink); margin-right: 5px; }
+    .sandbox-tooltip.show { opacity: 1; transform: translateY(0); }
+    .sandbox-tooltip .tt-k { color: var(--mint); margin-right: 5px; }
 
-    /* 4. Core Engineering Pillars (2x2 Hairline Grid + Linear Spotlight) */
+    /* ========== 04. CORE ENGINEERING PILLARS (DARK BENTO + SPOTLIGHT) ========== */
     .pillars-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      border: 1px solid var(--border);
-      border-radius: var(--r-md);
-      overflow: hidden;
-      background: var(--border);
-      gap: 1px;
+      gap: 16px;
     }
     .pillar {
       position: relative;
-      background: var(--bg);
+      background: var(--navy-card);
+      border: 1px solid var(--navy-border);
+      border-radius: var(--r-lg);
       padding: 28px;
       display: flex;
       flex-direction: column;
@@ -1089,7 +1201,7 @@
         content: "";
         position: absolute;
         inset: 0;
-        background: radial-gradient(320px circle at var(--mouse-x, -400px) var(--mouse-y, -400px), var(--spot-bg), transparent 72%);
+        background: radial-gradient(340px circle at var(--mouse-x, -400px) var(--mouse-y, -400px), rgba(0, 229, 153, 0.07), transparent 72%);
         opacity: 0;
         pointer-events: none;
         transition: opacity 180ms var(--ease);
@@ -1100,7 +1212,8 @@
         position: absolute;
         inset: 0;
         padding: 1px;
-        background: radial-gradient(240px circle at var(--mouse-x, -400px) var(--mouse-y, -400px), var(--spot-border), transparent 70%);
+        border-radius: var(--r-lg);
+        background: radial-gradient(240px circle at var(--mouse-x, -400px) var(--mouse-y, -400px), rgba(0, 229, 153, 0.55), transparent 70%);
         -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
         -webkit-mask-composite: xor;
         mask-composite: exclude;
@@ -1110,201 +1223,160 @@
         z-index: 2;
       }
       .pillars-grid:hover .pillar::before,
-      .pillars-grid:hover .pillar::after {
-        opacity: 1;
-      }
+      .pillars-grid:hover .pillar::after { opacity: 1; }
     }
-    .pillar h3 { font-size: 1.05rem; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 6px; }
-    .pillar p { font-size: 0.89rem; color: var(--muted); line-height: 1.62; }
-    .pillar p code {
-      font-size: 0.88em;
-      color: var(--ink);
-      background: var(--surface-2);
-      padding: 1px 4px;
-      border-radius: 4px;
+    .pillar-num {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--mint);
+      margin-bottom: 8px;
+      display: block;
     }
+    .pillar h3 { font-size: 1.08rem; font-weight: 600; color: #f8fafc; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .pillar p { font-size: 0.89rem; color: #94a3b8; line-height: 1.62; }
+    .pillar p code { font-size: 0.88em; color: #f8fafc; background: #151d35; padding: 1px 5px; border-radius: 5px; }
     .code-snippet {
-      background: var(--term-bg);
-      border: 1px solid var(--term-border);
-      border-radius: var(--r-sm);
+      background: #060b18;
+      border: 1px solid var(--navy-border);
+      border-radius: var(--r-md);
       overflow: hidden;
     }
     .code-snippet-head {
       padding: 6px 12px;
-      background: var(--term-bar);
-      border-bottom: 1px solid var(--term-border);
+      background: #0c1225;
+      border-bottom: 1px solid var(--navy-border);
       font-family: var(--mono);
       font-size: 0.71rem;
-      color: var(--term-muted);
+      color: #7e8ca6;
     }
     .code-snippet pre {
       padding: 12px 14px;
       font-size: 0.75rem;
-      line-height: 1.7;
-      color: var(--term-ink);
+      line-height: 1.72;
+      color: #e2e8f0;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
     }
-    .c-dim { color: var(--term-muted); }
-    .c-ok { color: var(--diff-add-ink); }
-    .c-err { color: var(--diff-del-ink); }
+    .c-dim { color: #7e8ca6; }
+    .c-ok { color: #00e599; }
+    .c-err { color: #f87171; }
 
-    /* 5. Comparison Table */
-    .table-wrap { overflow-x: auto; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 720px;
-      font-size: 0.875rem;
+    /* ========== 05. COMPARISON & OPEN-CORE PRICING ========== */
+    .table-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 72px;
     }
-    th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--border); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; font-size: 0.875rem; }
+    th, td { padding: 15px 18px; text-align: left; border-bottom: 1px solid var(--border); }
+    tbody tr:last-child td { border-bottom: 0; }
     thead th {
-      font-size: 0.78rem;
+      font-family: var(--mono);
+      font-size: 0.74rem;
       font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
       color: var(--muted);
+      background: var(--mist);
       border-bottom: 1px solid var(--border-strong);
     }
     tbody td:not(:first-child) { font-family: var(--mono); font-size: 0.8rem; }
-    tbody tr.vp-row { background: var(--bg); }
-    tbody tr.vp-row td:first-child { font-family: var(--mono); font-weight: 600; color: var(--ink); }
-    .val-yes { color: var(--accent); font-weight: 500; }
+    tbody tr.vp-row { background: rgba(0, 229, 153, 0.06); }
+    tbody tr.vp-row td:first-child { font-family: var(--mono); font-weight: 700; color: var(--ink); }
+    .val-yes { color: var(--mint-deep); font-weight: 600; }
     .val-no { color: var(--muted); }
 
-    /* 6. Download & Open-Core Pricing */
-    .dl-panel { margin-bottom: 76px; }
-    .dl-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-    .archive-strip {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
-      margin-top: 14px;
-    }
-    .archive-link {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--r-sm);
-      padding: 14px 15px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
-    }
-    .archive-link .a-plat { font-size: 0.85rem; font-weight: 600; color: var(--ink); }
-    .archive-link .a-file { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); overflow-wrap: anywhere; }
-    .archive-link .a-size { font-family: var(--mono); font-size: 0.73rem; color: var(--accent); font-weight: 500; margin-top: 2px; }
-
-    .pricing-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-    }
+    .pricing-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
     .tier {
-      background: var(--bg);
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: var(--r-md);
-      padding: 26px 26px;
+      border-radius: var(--r-lg);
+      padding: 28px 26px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transition: border-color 150ms var(--ease);
+      box-shadow: var(--shadow-card);
+      transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease);
     }
-    .tier.featured { background: var(--surface); border-color: var(--border-strong); }
-    .tier-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
+    .tier.featured {
+      border-color: var(--mint-border);
+      background: linear-gradient(180deg, rgba(0, 229, 153, 0.05) 0%, var(--card) 45%);
     }
-    .tier-name { font-size: 0.95rem; font-weight: 600; }
+    .tier-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .tier-name { font-size: 1rem; font-weight: 700; }
     .tier-badge {
       font-family: var(--mono);
       font-size: 0.71rem;
-      padding: 2px 7px;
-      border-radius: 4px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--accent);
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--mint-border);
+      background: var(--mint-soft);
+      color: var(--mint-deep);
     }
-    .tier-price {
-      font-family: var(--mono);
-      font-size: 2rem;
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      margin-bottom: 6px;
-    }
+    .tier-price { font-family: var(--mono); font-size: 2.15rem; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 6px; }
     .tier-price span { font-family: var(--sans); font-size: 0.84rem; font-weight: 400; color: var(--muted); }
-    .tier-desc { font-size: 0.85rem; color: var(--muted); margin-bottom: 22px; }
-    .tier-list {
-      list-style: none;
-      display: grid;
-      gap: 9px;
-      margin-bottom: 26px;
-      font-size: 0.84rem;
-      color: var(--ink-2);
-    }
-    .tier-list li { position: relative; padding-left: 16px; padding-right: 10px; line-height: 1.55; overflow-wrap: break-word; }
-    .tier-list li::before { content: "—"; position: absolute; left: 0; top: 0; color: var(--muted); }
-    .tier-list code { font-size: 0.88em; background: var(--surface-2); padding: 1px 4px; border-radius: 4px; }
+    .tier-desc { font-size: 0.86rem; color: var(--muted); margin-bottom: 22px; }
+    .tier-list { list-style: none; display: grid; gap: 10px; margin-bottom: 28px; font-size: 0.84rem; color: var(--text); }
+    .tier-list li { position: relative; padding-left: 18px; padding-right: 10px; line-height: 1.55; overflow-wrap: break-word; }
+    .tier-list li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--mint-deep); font-weight: 700; }
+    .tier-list code { font-size: 0.88em; background: var(--code-bg); color: var(--ink); padding: 1px 5px; border-radius: 5px; }
 
-    /* 7. Smooth Grid-Row FAQ Accordion */
-    .faq-list { border-top: 1px solid var(--border); max-width: 760px; }
+    /* ========== 06. EXECUTIVE FAQ ========== */
+    .faq-list { border-top: 1px solid var(--border); max-width: 780px; }
     .faq-item { border-bottom: 1px solid var(--border); }
     .faq-trigger {
       width: 100%;
       background: transparent;
       border: 0;
-      padding: 18px 0;
+      padding: 20px 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
       text-align: left;
       font-weight: 600;
-      font-size: 0.94rem;
+      font-size: 0.96rem;
       color: var(--ink);
       cursor: pointer;
     }
-    .faq-chev {
-      width: 16px;
-      height: 16px;
-      color: var(--muted);
-      flex-shrink: 0;
-    }
-    .faq-panel {
-      display: grid;
-      grid-template-rows: 0fr;
-    }
+    .faq-chev { width: 17px; height: 17px; color: var(--muted); flex-shrink: 0; }
+    .faq-panel { display: grid; grid-template-rows: 0fr; }
     .faq-item[data-open="true"] .faq-panel { grid-template-rows: 1fr; }
-    .faq-item[data-open="true"] .faq-chev { transform: rotate(180deg); color: var(--ink); }
+    .faq-item[data-open="true"] .faq-chev { transform: rotate(180deg); color: var(--mint-deep); }
     @media (prefers-reduced-motion: no-preference) {
       .faq-panel { transition: grid-template-rows 220ms var(--ease); }
       .faq-chev { transition: transform 220ms var(--ease), color 150ms var(--ease); }
     }
     .faq-inner { overflow: hidden; }
-    .faq-inner p {
-      padding-bottom: 18px;
-      font-size: 0.89rem;
-      color: var(--muted);
-      line-height: 1.65;
-    }
-    .faq-inner code {
-      font-size: 0.88em;
-      color: var(--ink);
-      background: var(--surface-2);
-      padding: 1px 4px;
-      border-radius: 4px;
-    }
+    .faq-inner p { padding-bottom: 20px; font-size: 0.9rem; color: var(--text); line-height: 1.66; }
+    .faq-inner code { font-size: 0.88em; color: var(--ink); background: var(--code-bg); padding: 1px 5px; border-radius: 5px; }
 
-    /* 8. Footer */
-    footer { padding: 28px 0 40px; font-size: 0.84rem; color: var(--muted); }
+    /* ========== CLOSING DARK CTA & FOOTER ========== */
+    .cta-band {
+      position: relative;
+      background: radial-gradient(ellipse 60% 70% at 50% 50%, rgba(0, 229, 153, 0.11), transparent 72%), #060b18;
+      color: #f8fafc;
+      text-align: center;
+      padding: clamp(5rem, 8vw, 6.8rem) 0;
+      border-bottom: 1px solid var(--navy-border);
+      overflow: hidden;
+    }
+    .cta-band h2 { color: #f8fafc; margin-bottom: 14px; }
+    .cta-band p { color: #94a3b8; max-width: 52ch; margin: 0 auto 28px; }
+    .cta-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+    footer {
+      background: #060b18;
+      color: #94a3b8;
+      padding: 34px 0 44px;
+      font-size: 0.84rem;
+    }
     .foot-inner {
       display: flex;
       flex-wrap: wrap;
@@ -1312,84 +1384,69 @@
       justify-content: space-between;
       gap: 16px;
     }
+    .foot-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--mono);
+      font-weight: 700;
+      color: #f8fafc;
+    }
     .foot-links { display: flex; flex-wrap: wrap; gap: 22px; }
 
-    /* Understated Waitlist Modal with Real Formspree Form */
+    /* ========== WAITLIST MODAL & TOAST ========== */
     .modal-bg {
       position: fixed;
       inset: 0;
       background: var(--modal-backdrop);
       display: none;
       place-items: center;
-      z-index: 200;
+      z-index: 250;
       padding: 20px;
     }
     .modal-bg.open { display: grid; }
     .modal-box {
-      background: var(--bg);
+      background: var(--card);
       border: 1px solid var(--border-strong);
-      border-radius: var(--r-md);
+      border-radius: var(--r-lg);
       max-width: 430px;
       width: 100%;
-      padding: 24px;
+      padding: 26px;
+      box-shadow: var(--shadow-card-hover);
     }
-    .modal-box h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: 6px; }
+    .modal-box h3 { font-size: 1.08rem; font-weight: 700; margin-bottom: 6px; color: var(--ink); }
     .modal-box .modal-sub { font-size: 0.86rem; color: var(--muted); margin-bottom: 16px; }
     .modal-field { margin-bottom: 12px; }
-    .modal-field label {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 500;
-      color: var(--ink-2);
-      margin-bottom: 5px;
-    }
+    .modal-field label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--text); margin-bottom: 5px; }
     .modal-input {
       width: 100%;
       border: 1px solid var(--border-strong);
       border-radius: var(--r-sm);
-      padding: 8px 10px;
+      padding: 9px 11px;
       font-family: var(--mono);
       font-size: 0.8rem;
       color: var(--ink);
-      background: var(--surface);
+      background: var(--mist);
       outline: none;
       transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
     }
-    .modal-input:focus { background: var(--bg); border-color: var(--ink); }
+    .modal-input:focus { background: var(--card); border-color: var(--mint-deep); }
     .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
-    .modal-alt {
-      margin-top: 16px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-    .modal-alt a {
-      color: var(--ink-2);
-      text-decoration: underline;
-      text-decoration-color: var(--border-strong);
-      text-underline-offset: 3px;
-    }
-    .modal-alt a:hover { color: var(--ink); text-decoration-color: var(--ink); }
-    .modal-status {
-      margin-top: 10px;
-      font-family: var(--mono);
-      font-size: 0.77rem;
-      color: var(--accent);
-      min-height: 18px;
-    }
+    .modal-alt { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 0.78rem; color: var(--muted); }
+    .modal-alt a { color: var(--text); text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
+    .modal-alt a:hover { color: var(--mint-deep); text-decoration-color: var(--mint-deep); }
+    .modal-status { margin-top: 10px; font-family: var(--mono); font-size: 0.77rem; color: var(--mint-deep); min-height: 18px; }
 
-    /* Minimal Monochrome Toast */
     .toast {
       position: fixed;
       right: 20px;
       bottom: 20px;
-      z-index: 300;
+      z-index: 320;
       background: var(--tooltip-bg);
       color: var(--tooltip-ink);
-      border: 1px solid var(--tooltip-border);
-      padding: 8px 13px;
-      border-radius: var(--r-sm);
+      border: 1px solid var(--mint-border);
+      padding: 9px 15px;
+      border-radius: var(--r-pill);
       font-family: var(--mono);
       font-size: 0.78rem;
       opacity: 0;
@@ -1399,57 +1456,55 @@
     }
     .toast.show { opacity: 1; transform: translateY(0); }
 
-    /* Responsive */
-    @media (max-width: 900px) {
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 960px) {
       .nav-inner { grid-template-columns: auto auto; }
       .nav-links { display: none; }
-      .metrics-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .metric:nth-child(2n) { border-right: 0; }
-      .metric:nth-child(-n+2) { border-bottom: 1px solid var(--border); }
-      .archive-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .ide-flags, .ide-split, .pillars-grid, .pricing-grid {
-        grid-template-columns: minmax(0, 1fr);
-      }
+      .proof-metrics, .archive-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .steps-grid, .ide-flags, .ide-split, .pillars-grid, .pricing-grid { grid-template-columns: minmax(0, 1fr); }
       .flag-cell, .ide-pane:first-child { border-right: 0; border-bottom: 1px solid var(--border); }
-      .pipe-desktop {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 0;
-      }
+      .pipe-desktop { grid-template-columns: minmax(0, 1fr); gap: 0; }
       .pipe-conn { display: none; }
-      .pipe-conn-v {
-        display: block;
-        width: 24px;
-        height: 30px;
-        margin: 0 auto;
-        overflow: visible;
-      }
+      .pipe-conn-v { display: block; width: 24px; height: 30px; margin: 0 auto; overflow: visible; }
     }
     @media (max-width: 560px) {
       .container { padding: 0 16px; }
+      .brand-tag, .gh-lbl, .cta-extra { display: none; }
       .nav-right { gap: 6px; }
-      .nav-gh { padding: 4px 7px; font-size: 0.8rem; }
-      .hero { padding: 48px 0 64px; }
-      section.sec { padding: 68px 0; }
-      .install-bar { width: 100%; }
+      .nav-gh { padding: 5px 8px; font-size: 0.8rem; }
+      .nav-cta { padding: 6px 12px; font-size: 0.78rem; }
+      .hero-content { padding-top: 34px; }
+      .hero-navy-backdrop { inset: 0 0 260px 0; }
+      .install-bar { width: 100%; border-radius: var(--r-md); padding: 6px; }
       .install-bar .cmd-text { flex: 1; min-width: 0; }
       #copyHeroInstall { min-width: 92px; }
-      .seg-light { flex-wrap: wrap; max-width: 100%; }
-      .metrics-strip, .archive-strip { grid-template-columns: minmax(0, 1fr); }
-      .metric { border-right: 0; border-bottom: 1px solid var(--border); }
-      .metric:last-child { border-bottom: 0; }
+      .proof-metrics, .archive-strip { grid-template-columns: minmax(0, 1fr); }
       .kbd-hint { display: none; }
+      .arch-box { padding: 18px 14px; }
     }
   </style>
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to content</a>
 
-  <!-- 1. Minimal Navbar -->
+  <!-- 1. STICKY NAVBAR -->
   <header class="nav">
     <div class="container nav-inner">
-      <a href="#" class="wordmark">veilpipe</a>
+      <a href="#" class="brand-link">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 32 32" fill="none">
+            <path d="M16 4l10 4v8.2c0 6.2-4.2 11.4-10 13.3C10.2 27.6 6 22.4 6 16.2V8L16 4z" stroke="#F8FAFC" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M12.5 11v10.5M19.5 11v10.5" stroke="#00E599" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">veilpipe</span>
+          <span class="brand-tag">Offline Secret Layer</span>
+        </span>
+      </a>
 
       <nav class="nav-links" aria-label="Primary">
+        <a href="#how-it-works">How it works</a>
         <a href="#sandbox">Sandbox</a>
         <a href="#compare">Compare</a>
         <a href="#pricing">Pricing</a>
@@ -1458,62 +1513,275 @@
       <div class="nav-right">
         <a class="nav-gh" href="https://github.com/sharifulx10/veilpipe" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.48 0-.24-.01-.87-.01-1.7-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.35 1.12 2.92.85.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05a9.36 9.36 0 0 1 5 0c1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.59.69.48A10.24 10.24 0 0 0 22 12.23C22 6.58 17.52 2 12 2z"/></svg>
-          <span>GitHub</span>
+          <span class="gh-lbl">GitHub</span>
           <span class="gh-stars" id="ghStars" hidden></span>
         </a>
         <button type="button" class="theme-btn" id="themeToggle" aria-label="Toggle dark mode" title="Toggle light/dark theme">
           <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
         </button>
-        <a class="btn btn-black btn-sm" href="#download">Install</a>
+        <a class="btn btn-mint btn-sm nav-cta" href="#download">Install<span class="cta-extra"> free &rarr;</span></a>
       </div>
     </div>
   </header>
 
   <main id="main-content">
-    <!-- 2. Hero Section (Never hidden on load) -->
-    <section class="hero">
-      <div class="container">
-        <div class="hero-copy">
-          <div class="hero-pill">v0.1.1 · MIT · Offline Rust</div>
-          <h1>Stunt doubles for your secrets.</h1>
+    <!-- 2. HYBRID MIDNIGHT-NAVY HERO + SEAM-STRADDLING FLOATING CARD -->
+    <section class="hero-wrap">
+      <div class="hero-navy-backdrop" aria-hidden="true"></div>
+
+      <div class="container hero-content">
+        <div class="hero-header">
+          <div class="hero-badge">
+            <span class="hero-badge-dot" aria-hidden="true"></span>
+            <span>v0.1.1 · MIT · 100% Offline Rust CLI</span>
+          </div>
+          <h1>Stunt doubles<em>for your secrets.</em></h1>
           <p class="hero-sub">
-            Offline Rust CLI that replaces API keys, DB URLs, IBANs, and custom <code>.env</code> passwords with syntax-safe decoys before logs reach Claude, ChatGPT, or GitHub Issues — then restores the real values locally in one command.
+            The offline privacy layer for every AI coding agent. Replace API keys, DB URLs, IBANs, and custom <code>.env</code> passwords with syntax-safe decoys — then restore them byte-for-byte locally.
           </p>
 
-          <div class="hero-actions">
-            <div class="install-bar">
-              <div class="hero-install-tabs" id="heroInstallTabs" role="tablist" aria-label="Quick install method">
-                <button class="active" data-hero-install="curl" role="tab" aria-selected="true">curl</button>
-                <button data-hero-install="cargo" role="tab" aria-selected="false">cargo</button>
-              </div>
-              <span class="prompt">$</span>
-              <span class="cmd-text" id="heroInstallCmd">curl -fsSL https://sharifulx10.github.io/veilpipe/install.sh | sh</span>
-              <button class="btn btn-outline btn-sm" id="copyHeroInstall" title="Copy install command (shortcut: C)">
-                <span class="copy-ic" aria-hidden="true">
-                  <svg class="ic-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                  <svg class="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
-                </span>
-                <span class="copy-lbl">Copy</span>
-                <kbd class="kbd-hint" aria-hidden="true">C</kbd>
-              </button>
-            </div>
-            <a class="btn btn-outline" href="#sandbox">Try Live Sandbox</a>
+          <div class="hero-mode-pills" id="heroModeSeg" role="tablist" aria-label="Terminal view mode">
+            <button class="active" data-mode="diff" role="tab" aria-selected="true">Diff</button>
+            <button data-mode="masked" role="tab" aria-selected="false">Masked</button>
+            <button data-mode="original" role="tab" aria-selected="false">Original</button>
           </div>
         </div>
 
-        <!-- Sharp Interactive Terminal Diff -->
-        <div class="hero-terminal-wrap">
-          <div class="terminal" id="heroTerminal" data-mode="diff">
-            <div class="term-header">
-              <div class="term-title"><b>veilpipe</b> mask sample_error.log --env sample.env --words AcmeCorp<span class="term-cursor" aria-hidden="true">▋</span></div>
-              <div class="term-tools">
-                <div class="term-seg" id="heroModeSeg" role="tablist" aria-label="Terminal view mode">
-                  <button class="active" data-mode="diff" role="tab" aria-selected="true">Diff</button>
-                  <button data-mode="masked" role="tab" aria-selected="false">Masked</button>
-                  <button data-mode="original" role="tab" aria-selected="false">Original</button>
-                </div>
-                <button class="term-btn" id="copyHeroTerm">
+        <!-- Floating Seam-Straddling Terminal Showcase -->
+        <div class="hero-card" id="heroTerminal" data-mode="diff">
+          <div class="term-header">
+            <div class="term-title"><b>veilpipe</b> mask sample_error.log --env sample.env --words AcmeCorp<span class="term-cursor" aria-hidden="true">▋</span></div>
+            <button class="term-btn" id="copyHeroTerm">
+              <span class="copy-ic" aria-hidden="true">
+                <svg class="ic-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+              <span class="copy-lbl">Copy</span>
+            </button>
+          </div>
+
+          <div class="term-body" id="heroTermBody">
+            <div class="term-line">
+              <span class="t-lvl">ERROR</span>
+              <span>Failed to connect to</span>
+              <span class="d-pair"><span class="d-del">postgres://admin:S3cr3tPass@10.0.4.12:5432/prod_db</span><span class="d-arrow" aria-hidden="true">→</span><span class="d-add">postgres://user01:DECOY_PW_01@db01.decoy.invalid:5432/prod_db</span></span>
+            </div>
+            <div class="term-line">
+              <span class="t-lvl">ERROR</span>
+              <span>Auth check failed for</span>
+              <span class="d-pair"><span class="d-del">rahim@acme-corp.de</span><span class="d-arrow" aria-hidden="true">→</span><span class="d-add">user01@decoy.invalid</span></span>
+              <span>from</span>
+              <span class="d-pair"><span class="d-del">10.0.4.99</span><span class="d-arrow" aria-hidden="true">→</span><span class="d-add">192.0.2.1</span></span>
+            </div>
+            <div class="term-line">
+              <span class="t-lvl">ERROR</span>
+              <span>Stripe rejected</span>
+              <span class="d-pair"><span class="d-del">sk-live-98a7f6e5d4c3b2a10099</span><span class="d-arrow" aria-hidden="true">→</span><span class="d-add">sk-live-DECOY000001</span></span>
+              <span class="c-dim">(expected test key)</span>
+            </div>
+            <div class="term-line">
+              <span class="t-lvl">DEBUG</span>
+              <span>.env leak</span>
+              <span class="kv-group"><span>raw=</span><span class="d-pair"><span class="d-del">banana_tiger!2026</span><span class="d-arrow" aria-hidden="true">→</span><span class="d-add">DECOY_ENV_01</span></span></span>
+              <span class="kv-group"><span>b64=</span><span class="d-pair"><span class="d-del">YmFuYW5hX3RpZ2VyITIwMjY=</span><span class="d-arrow" aria-hidden="true">→</span><span class="d-add">DECOY_ENV_B64_01</span></span></span>
+            </div>
+            <div class="term-line">
+              <span class="t-lvl">INFO</span>
+              <span>Refund for</span>
+              <span class="d-pair"><span class="d-del">AcmeCorp</span><span class="d-arrow" aria-hidden="true">→</span><span class="d-add">DECOY_WORD_01</span></span>
+              <span>IBAN</span>
+              <span class="d-pair"><span class="d-del">DE89 3704 0044 0532 0130 00</span><span class="d-arrow" aria-hidden="true">→</span><span class="d-add">DE00DECOY0000000000001</span></span>
+              <span>on</span>
+              <span class="d-keep">127.0.0.1:3000</span>
+            </div>
+          </div>
+
+          <div class="term-status">
+            <span><span class="st-ok">8 secrets masked</span> · 127.0.0.1 preserved · Run <code>'veilpipe restore'</code> to recover byte-for-byte</span>
+            <span>exit 0</span>
+          </div>
+        </div>
+
+        <!-- Centered Mint CTA + 1-Click Install Bar on White Canvas -->
+        <div class="hero-below">
+          <div class="hero-cta-row">
+            <a class="btn btn-mint" href="#download">Install free &rarr;</a>
+            <a class="btn btn-outline" href="#sandbox">Try live sandbox</a>
+          </div>
+
+          <div class="install-bar">
+            <div class="hero-install-tabs" id="heroInstallTabs" role="tablist" aria-label="Quick install method">
+              <button class="active" data-hero-install="curl" role="tab" aria-selected="true">curl</button>
+              <button data-hero-install="cargo" role="tab" aria-selected="false">cargo</button>
+            </div>
+            <span class="prompt">$</span>
+            <span class="cmd-text" id="heroInstallCmd">curl -fsSL https://sharifulx10.github.io/veilpipe/install.sh | sh</span>
+            <button class="btn btn-outline btn-sm" id="copyHeroInstall" title="Copy install command (shortcut: C)">
+              <span class="copy-ic" aria-hidden="true">
+                <svg class="ic-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+              <span class="copy-lbl">Copy</span>
+              <kbd class="kbd-hint" aria-hidden="true">C</kbd>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PROOF STRIP & COMPATIBLE TOOLS (COOL MIST) -->
+    <section class="proof-band" aria-label="Technical specifications and compatibility">
+      <div class="container">
+        <div class="proof-metrics">
+          <div class="proof-item">
+            <div class="proof-val mint">0 bytes</div>
+            <div class="proof-lbl">Outbound network calls (no HTTP crate)</div>
+          </div>
+          <div class="proof-item">
+            <div class="proof-val">880–939 KB</div>
+            <div class="proof-lbl">Static Linux ARM64 &amp; macOS binaries</div>
+          </div>
+          <div class="proof-item">
+            <div class="proof-val">2-file core</div>
+            <div class="proof-lbl">Audit <a class="src-link" href="https://github.com/sharifulx10/veilpipe/blob/main/src/main.rs" target="_blank" rel="noopener">src/main.rs</a> &amp; <a class="src-link" href="https://github.com/sharifulx10/veilpipe/blob/main/src/lib.rs" target="_blank" rel="noopener">src/lib.rs</a></div>
+          </div>
+          <div class="proof-item">
+            <div class="proof-val">4 platforms</div>
+            <div class="proof-lbl">Linux x64, ARM64, macOS ARM64, Win x64</div>
+          </div>
+        </div>
+
+        <div class="agents-row">
+          <span class="agents-label">Works everywhere</span>
+          <span class="agent-pill">Claude Code</span>
+          <span class="agent-pill">ChatGPT</span>
+          <span class="agent-pill">Cursor</span>
+          <span class="agent-pill">Gemini CLI</span>
+          <span class="agent-pill">GitHub Copilot</span>
+          <span class="agent-pill">GitHub Issues</span>
+          <span class="agent-pill">Slack</span>
+          <span class="agent-pill">Unix pipes</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01. HOW IT WORKS (LIGHT + DASHED SYSTEM BOUNDARY + ANIMATED 1PX SVG) -->
+    <section id="how-it-works" class="sec arch-glow reveal">
+      <div class="container">
+        <div class="sec-head center">
+          <div class="sec-num">01 — How it works</div>
+          <h2>Mask before it leaves. <em>Restore when it returns.</em></h2>
+          <p class="sec-sub">
+            Zero proxy servers, zero cloud accounts. Every credential stays inside an external <code>0600</code> local TTL vault while your AI assistant only ever sees valid RFC stunt doubles.
+          </p>
+        </div>
+
+        <div class="arch-box">
+          <div class="arch-box-top">
+            <span>Where your terminal runs · Local trust boundary</span>
+            <div class="pipeline-legend" aria-hidden="true">
+              <span class="leg-item"><span class="leg-swatch raw"></span>Raw secret (never leaves)</span>
+              <span class="leg-item"><span class="leg-swatch safe"></span>Syntax-safe decoy</span>
+            </div>
+          </div>
+
+          <div class="pipe-desktop">
+            <div class="pipe-node">
+              <div class="pipe-node-top"><span class="pipe-title">Local Terminal</span></div>
+              <div class="pipe-sub">raw logs &amp; .env</div>
+            </div>
+
+            <svg class="pipe-conn" viewBox="0 0 52 24" preserveAspectRatio="none" aria-hidden="true">
+              <line class="pipe-track" x1="0" y1="12" x2="48" y2="12" />
+              <line class="pipe-pulse raw" x1="0" y1="12" x2="48" y2="12" pathLength="100" />
+              <polyline class="pipe-arrow" points="43,8 48,12 43,16" />
+            </svg>
+            <svg class="pipe-conn-v" viewBox="0 0 24 30" aria-hidden="true">
+              <line class="pipe-track" x1="12" y1="0" x2="12" y2="26" />
+              <line class="pipe-pulse raw" x1="12" y1="0" x2="12" y2="26" pathLength="100" />
+              <polyline class="pipe-arrow" points="8,21 12,26 16,21" />
+            </svg>
+
+            <div class="pipe-node is-core">
+              <div class="pipe-node-top">
+                <span class="pipe-title">&gt;_ veilpipe</span>
+                <span class="pipe-dot" aria-hidden="true"></span>
+              </div>
+              <div class="pipe-sub">0600 external TTL vault</div>
+            </div>
+
+            <svg class="pipe-conn" viewBox="0 0 52 24" preserveAspectRatio="none" aria-hidden="true">
+              <line class="pipe-track" x1="0" y1="12" x2="48" y2="12" />
+              <line class="pipe-pulse safe d2" x1="0" y1="12" x2="48" y2="12" pathLength="100" />
+              <polyline class="pipe-arrow" points="43,8 48,12 43,16" />
+            </svg>
+            <svg class="pipe-conn-v" viewBox="0 0 24 30" aria-hidden="true">
+              <line class="pipe-track" x1="12" y1="0" x2="12" y2="26" />
+              <line class="pipe-pulse safe d2" x1="12" y1="0" x2="12" y2="26" pathLength="100" />
+              <polyline class="pipe-arrow" points="8,21 12,26 16,21" />
+            </svg>
+
+            <div class="pipe-node">
+              <div class="pipe-node-top"><span class="pipe-title">Claude / ChatGPT</span></div>
+              <div class="pipe-sub">syntax-safe decoys</div>
+            </div>
+
+            <svg class="pipe-conn" viewBox="0 0 52 24" preserveAspectRatio="none" aria-hidden="true">
+              <line class="pipe-track" x1="0" y1="12" x2="48" y2="12" />
+              <line class="pipe-pulse safe d3" x1="0" y1="12" x2="48" y2="12" pathLength="100" />
+              <polyline class="pipe-arrow" points="43,8 48,12 43,16" />
+            </svg>
+            <svg class="pipe-conn-v" viewBox="0 0 24 30" aria-hidden="true">
+              <line class="pipe-track" x1="12" y1="0" x2="12" y2="26" />
+              <line class="pipe-pulse safe d3" x1="12" y1="0" x2="12" y2="26" pathLength="100" />
+              <polyline class="pipe-arrow" points="8,21 12,26 16,21" />
+            </svg>
+
+            <div class="pipe-node">
+              <div class="pipe-node-top"><span class="pipe-title">veilpipe restore</span></div>
+              <div class="pipe-sub">byte-for-byte recovery</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02. GET STARTED IN MINUTES (DARK MIDNIGHT-NAVY BAND + DOWNLOADS) -->
+    <section id="download" class="sec sec-dark reveal">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-num">02 — Get started in minutes</div>
+          <h2>Install once. <em>Pipe everything safely.</em></h2>
+          <p class="sec-sub">
+            Prebuilt statically linked binaries for Linux, Apple Silicon macOS, and Windows compiled automatically via GitHub Actions on <code>v0.1.1</code>.
+          </p>
+        </div>
+
+        <div class="steps-grid">
+          <!-- Step 01 -->
+          <div class="step-card">
+            <div class="step-card-head">
+              <div class="step-badge-wrap">
+                <span class="step-circle">01</span>
+                <h3>Install veilpipe v0.1.1</h3>
+              </div>
+              <a class="btn btn-dark-ghost btn-sm" href="https://github.com/sharifulx10/veilpipe/releases/latest" target="_blank" rel="noopener">All Releases &nearr;</a>
+            </div>
+            <p>Select your operating system and copy the one-line installer or archive command.</p>
+
+            <div class="seg-dark" id="installSeg" role="tablist" aria-label="Install platform">
+              <button class="active" data-tab="x64" role="tab" aria-selected="true">Linux x64</button>
+              <button data-tab="arm64" role="tab" aria-selected="false">Linux ARM64</button>
+              <button data-tab="mac" role="tab" aria-selected="false">macOS ARM64</button>
+              <button data-tab="win" role="tab" aria-selected="false">Windows</button>
+              <button data-tab="src" role="tab" aria-selected="false">Cargo</button>
+            </div>
+
+            <div class="dark-code-box">
+              <div class="dark-code-bar">
+                <span id="installTitle">linux-x86_64-musl</span>
+                <button class="term-btn" id="copyInstallBtn">
                   <span class="copy-ic" aria-hidden="true">
                     <svg class="ic-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                     <svg class="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
@@ -1521,148 +1789,76 @@
                   <span class="copy-lbl">Copy</span>
                 </button>
               </div>
-            </div>
-
-            <div class="term-body" id="heroTermBody">
-              <div class="term-line">
-                <span class="t-lvl">ERROR</span>
-                <span>Failed to connect to</span>
-                <span class="d-pair"><span class="d-del">postgres://admin:S3cr3tPass@10.0.4.12:5432/prod_db</span><span class="d-arrow" aria-hidden="true">→</span><span class="d-add">postgres://user01:DECOY_PW_01@db01.decoy.invalid:5432/prod_db</span></span>
-              </div>
-              <div class="term-line">
-                <span class="t-lvl">ERROR</span>
-                <span>Auth check failed for</span>
-                <span class="d-pair"><span class="d-del">rahim@acme-corp.de</span><span class="d-arrow" aria-hidden="true">→</span><span class="d-add">user01@decoy.invalid</span></span>
-                <span>from</span>
-                <span class="d-pair"><span class="d-del">10.0.4.99</span><span class="d-arrow" aria-hidden="true">→</span><span class="d-add">192.0.2.1</span></span>
-              </div>
-              <div class="term-line">
-                <span class="t-lvl">ERROR</span>
-                <span>Stripe rejected</span>
-                <span class="d-pair"><span class="d-del">sk-live-98a7f6e5d4c3b2a10099</span><span class="d-arrow" aria-hidden="true">→</span><span class="d-add">sk-live-DECOY000001</span></span>
-                <span class="c-dim">(expected test key)</span>
-              </div>
-              <div class="term-line">
-                <span class="t-lvl">DEBUG</span>
-                <span>.env leak</span>
-                <span class="kv-group"><span>raw=</span><span class="d-pair"><span class="d-del">banana_tiger!2026</span><span class="d-arrow" aria-hidden="true">→</span><span class="d-add">DECOY_ENV_01</span></span></span>
-                <span class="kv-group"><span>b64=</span><span class="d-pair"><span class="d-del">YmFuYW5hX3RpZ2VyITIwMjY=</span><span class="d-arrow" aria-hidden="true">→</span><span class="d-add">DECOY_ENV_B64_01</span></span></span>
-              </div>
-              <div class="term-line">
-                <span class="t-lvl">INFO</span>
-                <span>Refund for</span>
-                <span class="d-pair"><span class="d-del">AcmeCorp</span><span class="d-arrow" aria-hidden="true">→</span><span class="d-add">DECOY_WORD_01</span></span>
-                <span>IBAN</span>
-                <span class="d-pair"><span class="d-del">DE89 3704 0044 0532 0130 00</span><span class="d-arrow" aria-hidden="true">→</span><span class="d-add">DE00DECOY0000000000001</span></span>
-                <span>on</span>
-                <span class="d-keep">127.0.0.1:3000</span>
-              </div>
-            </div>
-
-            <div class="term-status">
-              <span><span class="st-ok">8 secrets masked</span> · 127.0.0.1 preserved · Run <code>'veilpipe restore'</code> to recover byte-for-byte</span>
-              <span>exit 0</span>
+              <pre id="installSnippet"></pre>
             </div>
           </div>
 
-          <dl class="metrics-strip" aria-label="Technical specifications">
-            <div class="metric"><dt>Network</dt><dd class="ok">0 bytes outbound</dd></div>
-            <div class="metric"><dt>ARM64 binary</dt><dd>939 KB static musl</dd></div>
-            <div class="metric">
-              <dt>Auditable source</dt>
-              <dd>2-file core (<a class="src-link" href="https://github.com/sharifulx10/veilpipe/blob/main/src/main.rs" target="_blank" rel="noopener">src/main.rs</a>, <a class="src-link" href="https://github.com/sharifulx10/veilpipe/blob/main/src/lib.rs" target="_blank" rel="noopener">src/lib.rs</a>)</dd>
+          <!-- Step 02 -->
+          <div class="step-card">
+            <div class="step-card-head">
+              <div class="step-badge-wrap">
+                <span class="step-circle">02</span>
+                <h3>Mask, run, and restore locally</h3>
+              </div>
             </div>
-            <div class="metric"><dt>Release</dt><dd>v0.1.1 MIT</dd></div>
-          </dl>
+            <p>Drop <code>veilpipe</code> into any terminal pipe, wrap failing tests with <code>run</code>, or gate commits with <code>check</code>.</p>
+
+            <div class="dark-code-box">
+              <div class="dark-code-bar">
+                <span>daily-workflow.sh</span>
+                <button class="term-btn" id="copyWorkflowBtn">
+                  <span class="copy-ic" aria-hidden="true">
+                    <svg class="ic-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    <svg class="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
+                  <span class="copy-lbl">Copy</span>
+                </button>
+              </div>
+              <pre id="workflowSnippet"><span class="c-dim"># 1. Mask logs with your .env + client names</span>
+veilpipe mask error.log --env .env --words "AcmeCorp"
+
+<span class="c-dim"># 2. Restore AI response back to real values</span>
+cat ai_reply.txt | veilpipe restore
+
+<span class="c-dim"># 3. Wrap any command (keeps exact exit code)</span>
+veilpipe run --env .env -- cargo test</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="archive-strip">
+          <a class="archive-link" href="https://github.com/sharifulx10/veilpipe/releases/latest/download/x86_64-unknown-linux-musl.tar.gz">
+            <span class="a-plat">Linux x86_64</span>
+            <span class="a-file">x86_64-unknown-linux-musl.tar.gz</span>
+            <span class="a-size">1.03 MB · static musl</span>
+          </a>
+          <a class="archive-link" href="https://github.com/sharifulx10/veilpipe/releases/latest/download/aarch64-unknown-linux-musl.tar.gz">
+            <span class="a-plat">Linux ARM64 (aarch64)</span>
+            <span class="a-file">aarch64-unknown-linux-musl.tar.gz</span>
+            <span class="a-size">939 KB · static musl</span>
+          </a>
+          <a class="archive-link" href="https://github.com/sharifulx10/veilpipe/releases/latest/download/aarch64-apple-darwin.tar.gz">
+            <span class="a-plat">macOS Apple Silicon</span>
+            <span class="a-file">aarch64-apple-darwin.tar.gz</span>
+            <span class="a-size">880 KB · Mach-O arm64</span>
+          </a>
+          <a class="archive-link" href="https://github.com/sharifulx10/veilpipe/releases/latest/download/x86_64-pc-windows-msvc.zip">
+            <span class="a-plat">Windows x64</span>
+            <span class="a-file">x86_64-pc-windows-msvc.zip</span>
+            <span class="a-size">1.01 MB · MSVC</span>
+          </a>
         </div>
       </div>
     </section>
 
-    <!-- 2b. Minimalist Animated 1px SVG Pipeline Diagram -->
-    <section class="pipeline-sec" aria-label="Data flow architecture">
-      <div class="container">
-        <div class="pipeline-head">
-          <span>LOCAL PIPELINE · ZERO CLOUD INTERMEDIARY</span>
-          <div class="pipeline-legend" aria-hidden="true">
-            <span class="leg-item"><span class="leg-swatch raw"></span>Raw secret (stays local)</span>
-            <span class="leg-item"><span class="leg-swatch safe"></span>Syntax-safe decoy</span>
-          </div>
-        </div>
-
-        <div class="pipe-desktop">
-          <!-- Node 1 -->
-          <div class="pipe-node">
-            <div class="pipe-node-top"><span class="pipe-title">Local Terminal</span></div>
-            <div class="pipe-sub">raw logs &amp; .env</div>
-          </div>
-
-          <!-- Connector 1 (Raw crimson pulse -> veilpipe) -->
-          <svg class="pipe-conn" viewBox="0 0 72 24" preserveAspectRatio="none" aria-hidden="true">
-            <line class="pipe-track" x1="0" y1="12" x2="68" y2="12" />
-            <line class="pipe-pulse raw" x1="0" y1="12" x2="68" y2="12" pathLength="100" />
-            <polyline class="pipe-arrow" points="63,8 68,12 63,16" />
-          </svg>
-          <svg class="pipe-conn-v" viewBox="0 0 24 30" aria-hidden="true">
-            <line class="pipe-track" x1="12" y1="0" x2="12" y2="26" />
-            <line class="pipe-pulse raw" x1="12" y1="0" x2="12" y2="26" pathLength="100" />
-            <polyline class="pipe-arrow" points="8,21 12,26 16,21" />
-          </svg>
-
-          <!-- Node 2 -->
-          <div class="pipe-node is-core">
-            <div class="pipe-node-top">
-              <span class="pipe-title">veilpipe</span>
-              <span class="pipe-dot" aria-hidden="true"></span>
-            </div>
-            <div class="pipe-sub">0600 external TTL vault</div>
-          </div>
-
-          <!-- Connector 2 (Emerald pulse -> AI) -->
-          <svg class="pipe-conn" viewBox="0 0 72 24" preserveAspectRatio="none" aria-hidden="true">
-            <line class="pipe-track" x1="0" y1="12" x2="68" y2="12" />
-            <line class="pipe-pulse safe d2" x1="0" y1="12" x2="68" y2="12" pathLength="100" />
-            <polyline class="pipe-arrow" points="63,8 68,12 63,16" />
-          </svg>
-          <svg class="pipe-conn-v" viewBox="0 0 24 30" aria-hidden="true">
-            <line class="pipe-track" x1="12" y1="0" x2="12" y2="26" />
-            <line class="pipe-pulse safe d2" x1="12" y1="0" x2="12" y2="26" pathLength="100" />
-            <polyline class="pipe-arrow" points="8,21 12,26 16,21" />
-          </svg>
-
-          <!-- Node 3 -->
-          <div class="pipe-node">
-            <div class="pipe-node-top"><span class="pipe-title">Claude / ChatGPT</span></div>
-            <div class="pipe-sub">syntax-safe decoys</div>
-          </div>
-
-          <!-- Connector 3 (Emerald pulse -> restore) -->
-          <svg class="pipe-conn" viewBox="0 0 72 24" preserveAspectRatio="none" aria-hidden="true">
-            <line class="pipe-track" x1="0" y1="12" x2="68" y2="12" />
-            <line class="pipe-pulse safe d3" x1="0" y1="12" x2="68" y2="12" pathLength="100" />
-            <polyline class="pipe-arrow" points="63,8 68,12 63,16" />
-          </svg>
-          <svg class="pipe-conn-v" viewBox="0 0 24 30" aria-hidden="true">
-            <line class="pipe-track" x1="12" y1="0" x2="12" y2="26" />
-            <line class="pipe-pulse safe d3" x1="12" y1="0" x2="12" y2="26" pathLength="100" />
-            <polyline class="pipe-arrow" points="8,21 12,26 16,21" />
-          </svg>
-
-          <!-- Node 4 -->
-          <div class="pipe-node">
-            <div class="pipe-node-top"><span class="pipe-title">veilpipe restore</span></div>
-            <div class="pipe-sub">byte-for-byte recovery</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. Interactive Browser Sandbox (IDE Split-Pane) -->
-    <section id="sandbox" class="sec sec-tint reveal">
+    <!-- 03. INTERACTIVE SANDBOX (COOL MIST BAND) -->
+    <section id="sandbox" class="sec sec-mist reveal">
       <div class="container">
         <div class="sec-head">
-          <h2>Interactive sandbox</h2>
+          <div class="sec-num">03 — Interactive sandbox</div>
+          <h2>Test the engine <em>right in your browser.</em></h2>
           <p class="sec-sub">
-            Mirrors the Rust engine live inside your browser tab (zero network calls). Type in the input or <code>--env</code> fields, hover any emerald decoy to inspect its detector, and verify lossless round-trip restoration.
+            Mirrors the Rust engine live inside this tab with zero network calls. Edit input or <code>--env</code> secrets, hover any mint decoy to inspect its detector, and verify byte-for-byte restoration.
           </p>
         </div>
 
@@ -1682,8 +1878,8 @@
             </div>
 
             <div class="ide-group">
-              <button class="btn btn-black btn-sm" id="btnMask">Mask</button>
-              <button class="btn btn-accent btn-sm" id="btnRestore">Restore</button>
+              <button class="btn btn-navy btn-sm" id="btnMask">Mask</button>
+              <button class="btn btn-mint btn-sm" id="btnRestore">Restore</button>
               <button class="btn btn-outline btn-sm" id="btnCopyOut">
                 <span class="copy-ic" aria-hidden="true">
                   <svg class="ic-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
@@ -1731,20 +1927,22 @@
       </div>
     </section>
 
-    <!-- 4. Core Engineering Pillars (2x2 Hairline Grid + Cursor Spotlight) -->
-    <section id="features" class="sec reveal">
+    <!-- 04. CORE ENGINEERING PILLARS (DARK MIDNIGHT-NAVY + SPOTLIGHT) -->
+    <section id="features" class="sec sec-dark reveal">
       <div class="container">
         <div class="sec-head">
-          <h2>Engineered for real debugging workflows</h2>
+          <div class="sec-num">04 — Engineering pillars</div>
+          <h2>Four failure modes, <em>fixed in one Rust pass.</em></h2>
           <p class="sec-sub">
-            Scanners only warn you; generic redactors corrupt URLs or drop plaintext maps inside Git. <code>veilpipe</code> solves all four failure modes in a single pure-Rust pass.
+            Secret scanners only warn you; generic redactors break URLs or leave plaintext maps inside Git. <code>veilpipe</code> solves all four with deterministic zero-cloud precision.
           </p>
         </div>
 
         <div class="pillars-grid" id="pillarsGrid">
           <div class="pillar">
             <div>
-              <h3>Syntax-safe decoys</h3>
+              <span class="pillar-num">01 / SYNTAX-SAFE DECOYS</span>
+              <h3>Valid stunt doubles, never broken syntax</h3>
               <p>
                 Generic <code>[API_KEY_1]</code> tags break connection strings and hide live-vs-test bugs. Decoys use reserved RFC 2606 domains, RFC 5737 IPs, valid URLs, and preserved key prefixes while leaving <code>127.0.0.1</code> intact.
               </p>
@@ -1760,9 +1958,10 @@
 
           <div class="pillar">
             <div>
-              <h3>.env + Base64 hunting</h3>
+              <span class="pillar-num">02 / ENCODING HUNTER</span>
+              <h3>.env + URL + Base64 + checksum validation</h3>
               <p>
-                Regex scanners miss custom passwords like <code>JWT_SECRET=banana_tiger!2026</code>. Passing <code>--env .env</code> skips noise like <code>PORT=3000</code> and hunts raw, URL-encoded, and Base64 variants — plus Mod-97 IBAN and Luhn card validation.
+                Regex scanners miss custom passwords like <code>JWT_SECRET=banana_tiger!2026</code>. Passing <code>--env .env</code> skips noise like <code>PORT=3000</code> and catches raw, URL-encoded, and Base64 variants — plus ISO 7064 Mod-97 IBAN and Luhn card validation.
               </p>
             </div>
             <div class="code-snippet">
@@ -1775,13 +1974,14 @@ IBAN <span class="c-ok">DE00DECOY0000000000001</span>  <span class="c-dim"># ISO
 
           <div class="pillar">
             <div>
-              <h3>External 0600 TTL vaults</h3>
+              <span class="pillar-num">03 / EXTERNAL TTL VAULT</span>
+              <h3>Zero repo leaks, automatic expiry</h3>
               <p>
                 Restore mappings never enter your working tree. Sessions save to <code>~/.cache/veilpipe/sessions/</code> (<code>0700</code> dir, <code>0600</code> file on Unix), auto-expire after <code>--ttl 60</code> minutes, and restore longest-first with zero collisions.
               </p>
             </div>
             <div class="code-snippet">
-              <div class="code-snippet-head">session lifecycle</div>
+              <div class="code-snippet-head">session-lifecycle.sh</div>
               <pre>$ veilpipe sessions
 default    style=decoy   entries=8   expires_in=59m
 $ cat ai_reply.txt | veilpipe restore
@@ -1791,13 +1991,14 @@ $ veilpipe clear --all  <span class="c-ok"># OK Cleared 1 session vault(s).</spa
 
           <div class="pillar">
             <div>
-              <h3>Unix pipes &amp; coding agents</h3>
+              <span class="pillar-num">04 / UNIX &amp; AGENTS</span>
+              <h3>Built for pipes, CI gates, and coding agents</h3>
               <p>
                 Wrap any command with <code>run</code> to mask stdout and stderr while keeping the exact exit code. Gate commits with <code>check</code> (exits <code>1</code> on leaks), or pipe structured <code>--json</code> straight to Claude Code with zero raw secrets.
               </p>
             </div>
             <div class="code-snippet">
-              <div class="code-snippet-head">agent &amp; CI usage</div>
+              <div class="code-snippet-head">agent-and-ci.sh</div>
               <pre>$ veilpipe run --env .env -- cargo test
 $ veilpipe check draft.md --env .env   <span class="c-err"># exit 1 on leak</span>
 $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</span></pre>
@@ -1807,140 +2008,79 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
       </div>
     </section>
 
-    <!-- 5. Comparison Table -->
-    <section id="compare" class="sec sec-tint reveal">
+    <!-- 05. COMPARE & OPEN-CORE PRICING (LIGHT + MIST) -->
+    <section id="compare" class="sec sec-mist reveal">
       <div class="container">
         <div class="sec-head">
-          <h2>How veilpipe compares</h2>
-          <p class="sec-sub">Zero-cloud Unix utility vs. enterprise DLP suites and basic regex redactors.</p>
+          <div class="sec-num">05 — Compare &amp; pricing</div>
+          <h2>Zero-cloud utility vs. <em>enterprise suites.</em></h2>
+          <p class="sec-sub">Built for solo developers and 2–15 person teams who want instant local secret hygiene without cloud tenants or telemetry.</p>
         </div>
 
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Tool</th>
-                <th>Runtime</th>
-                <th>Telemetry</th>
-                <th>.env + Base64</th>
-                <th>Syntax-safe decoys</th>
-                <th>External TTL vault</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr class="vp-row">
-                <td>veilpipe</td>
-                <td>Rust (939 KB)</td>
-                <td class="val-yes">0 bytes (offline)</td>
-                <td class="val-yes">Yes (raw/URL/B64)</td>
-                <td class="val-yes">RFC 2606 / 5737</td>
-                <td class="val-yes">0600 + auto-TTL</td>
-              </tr>
-              <tr>
-                <td>cloakrs</td>
-                <td>Rust</td>
-                <td class="val-yes">None</td>
-                <td class="val-no">No</td>
-                <td class="val-no">[EMAIL_1]</td>
-                <td class="val-no">Manual mapping.json</td>
-              </tr>
-              <tr>
-                <td>RTK Pro (Shield)</td>
-                <td>Rust + cloud</td>
-                <td class="val-no">Cloud tenant</td>
-                <td class="val-no">Patterns only</td>
-                <td class="val-no">&lt;RTK_SEC:...&gt;</td>
-                <td class="val-no">Enterprise gateway</td>
-              </tr>
-              <tr>
-                <td>gitleaks / trufflehog</td>
-                <td>Go</td>
-                <td class="val-yes">None</td>
-                <td class="val-no">Scan only</td>
-                <td class="val-no">No restore</td>
-                <td class="val-no">No</td>
-              </tr>
-              <tr>
-                <td>Microsoft Presidio</td>
-                <td>Python + spaCy</td>
-                <td class="val-yes">Self-hosted</td>
-                <td class="val-no">Custom code</td>
-                <td class="val-no">Custom code</td>
-                <td class="val-no">No</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6. Download & Open-Core Pricing -->
-    <section id="download" class="sec reveal">
-      <div class="container">
-        <div class="dl-panel">
-          <div class="sec-head" style="margin-bottom:24px;">
-            <h2>Download v0.1.1</h2>
-            <p class="sec-sub">
-              Statically linked release binaries compiled via GitHub Actions. Select your platform or download an archive directly.
-            </p>
-          </div>
-
-          <div class="dl-top">
-            <div class="seg-light" id="installSeg" role="tablist" aria-label="Install platform">
-              <button class="active" data-tab="x64" role="tab" aria-selected="true">Linux x86_64</button>
-              <button data-tab="arm64" role="tab" aria-selected="false">Linux ARM64</button>
-              <button data-tab="win" role="tab" aria-selected="false">Windows x64</button>
-              <button data-tab="src" role="tab" aria-selected="false">macOS / Source</button>
-            </div>
-            <a class="btn btn-outline btn-sm" href="https://github.com/sharifulx10/veilpipe/releases/latest" target="_blank" rel="noopener">All GitHub Releases</a>
-          </div>
-
-          <div class="terminal">
-            <div class="term-header">
-              <span class="term-title" id="installTitle">linux-x86_64-musl</span>
-              <button class="term-btn" id="copyInstallBtn">
-                <span class="copy-ic" aria-hidden="true">
-                  <svg class="ic-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                  <svg class="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
-                </span>
-                <span class="copy-lbl">Copy</span>
-              </button>
-            </div>
-            <div class="term-body" style="padding:14px 18px;">
-              <pre id="installSnippet" style="white-space:pre-wrap;word-break:break-all;"></pre>
-            </div>
-          </div>
-
-          <div class="archive-strip">
-            <a class="archive-link" href="https://github.com/sharifulx10/veilpipe/releases/latest/download/x86_64-unknown-linux-musl.tar.gz">
-              <span class="a-plat">Linux x86_64</span>
-              <span class="a-file">x86_64-unknown-linux-musl.tar.gz</span>
-              <span class="a-size">1.03 MB · static musl</span>
-            </a>
-            <a class="archive-link" href="https://github.com/sharifulx10/veilpipe/releases/latest/download/aarch64-unknown-linux-musl.tar.gz">
-              <span class="a-plat">Linux ARM64 (aarch64)</span>
-              <span class="a-file">aarch64-unknown-linux-musl.tar.gz</span>
-              <span class="a-size">939 KB · static musl</span>
-            </a>
-            <a class="archive-link" href="https://github.com/sharifulx10/veilpipe/releases/latest/download/x86_64-pc-windows-msvc.zip">
-              <span class="a-plat">Windows x64</span>
-              <span class="a-file">x86_64-pc-windows-msvc.zip</span>
-              <span class="a-size">1.01 MB · MSVC</span>
-            </a>
-            <a class="archive-link" href="https://github.com/sharifulx10/veilpipe/releases/latest/download/aarch64-apple-darwin.tar.gz">
-              <span class="a-plat">macOS Apple Silicon</span>
-              <span class="a-file">aarch64-apple-darwin.tar.gz</span>
-              <span class="a-size">v0.1.1 · native ARM64</span>
-            </a>
+        <div class="table-card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tool</th>
+                  <th>Runtime</th>
+                  <th>Telemetry</th>
+                  <th>.env + Base64</th>
+                  <th>Syntax-safe decoys</th>
+                  <th>External TTL vault</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="vp-row">
+                  <td>veilpipe</td>
+                  <td>Rust (880–939 KB)</td>
+                  <td class="val-yes">0 bytes (offline)</td>
+                  <td class="val-yes">Yes (raw/URL/B64)</td>
+                  <td class="val-yes">RFC 2606 / 5737</td>
+                  <td class="val-yes">0600 + auto-TTL</td>
+                </tr>
+                <tr>
+                  <td>cloakrs</td>
+                  <td>Rust</td>
+                  <td class="val-yes">None</td>
+                  <td class="val-no">No</td>
+                  <td class="val-no">[EMAIL_1]</td>
+                  <td class="val-no">Manual mapping.json</td>
+                </tr>
+                <tr>
+                  <td>RTK Pro (Shield)</td>
+                  <td>Rust + cloud</td>
+                  <td class="val-no">Cloud tenant</td>
+                  <td class="val-no">Patterns only</td>
+                  <td class="val-no">&lt;RTK_SEC:...&gt;</td>
+                  <td class="val-no">Enterprise gateway</td>
+                </tr>
+                <tr>
+                  <td>gitleaks / trufflehog</td>
+                  <td>Go</td>
+                  <td class="val-yes">None</td>
+                  <td class="val-no">Scan only</td>
+                  <td class="val-no">No restore</td>
+                  <td class="val-no">No</td>
+                </tr>
+                <tr>
+                  <td>Microsoft Presidio</td>
+                  <td>Python + spaCy</td>
+                  <td class="val-yes">Self-hosted</td>
+                  <td class="val-no">Custom code</td>
+                  <td class="val-no">Custom code</td>
+                  <td class="val-no">No</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
 
-        <!-- Open-Core Pricing -->
-        <div id="pricing" style="padding-top:28px;">
+        <div id="pricing">
           <div class="sec-head" style="margin-bottom:32px;">
-            <h2>Open-core pricing</h2>
+            <h2>Open-core pricing. <em>Free forever for Core.</em></h2>
             <p class="sec-sub">
-              Free forever for core masking under MIT. Optional paid tiers fund encrypted local vaults, agent hooks, and small-team CI gates.
+              Core masking is MIT open-source forever. Optional paid tiers fund encrypted local vaults, agent hooks, and small-team CI gates.
             </p>
           </div>
 
@@ -1961,7 +2101,7 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
                   <li>External <code>0600</code> auto-expiring TTL vault</li>
                 </ul>
               </div>
-              <a class="btn btn-outline" href="#download" style="width:100%;">Download Core</a>
+              <a class="btn btn-outline" href="#download" style="width:100%;">Download Core &rarr;</a>
             </div>
 
             <div class="tier featured">
@@ -1980,7 +2120,7 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
                   <li>EU/German PII pack (Steuer-ID, phone)</li>
                 </ul>
               </div>
-              <button class="btn btn-black waitlist-btn" data-plan="Pro (€9 one-time)" style="width:100%;">Join Pro waitlist</button>
+              <button class="btn btn-mint waitlist-btn" data-plan="Pro (€9 one-time)" style="width:100%;">Join Pro waitlist &rarr;</button>
             </div>
 
             <div class="tier">
@@ -1999,19 +2139,20 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
                   <li>Priority rule packs &amp; onboarding</li>
                 </ul>
               </div>
-              <button class="btn btn-outline waitlist-btn" data-plan="Small Team (€39/team/mo)" style="width:100%;">Join Team waitlist</button>
+              <button class="btn btn-outline waitlist-btn" data-plan="Small Team (€39/team/mo)" style="width:100%;">Join Team waitlist &rarr;</button>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 7. Security & Smooth FAQ Accordion -->
-    <section id="faq" class="sec sec-tint reveal">
+    <!-- 06. SECURITY & FAQ (LIGHT) -->
+    <section id="faq" class="sec sec-light reveal">
       <div class="container">
         <div class="sec-head" style="margin-bottom:28px;">
-          <h2>Security &amp; FAQ</h2>
-          <p class="sec-sub">Clear, honest boundaries on what <code>veilpipe</code> guarantees.</p>
+          <div class="sec-num">06 — Security &amp; FAQ</div>
+          <h2>Honest boundaries. <em>Zero black boxes.</em></h2>
+          <p class="sec-sub">Clear answers on what <code>veilpipe</code> guarantees — and what stays out of scope.</p>
         </div>
 
         <div class="faq-list" id="faqList">
@@ -2067,12 +2208,30 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
         </div>
       </div>
     </section>
+
+    <!-- CLOSING DARK CTA BAND -->
+    <section class="cta-band">
+      <div class="container">
+        <h2>Stunt doubles. <em>Zero leaks.</em></h2>
+        <p>Install a single offline binary in ten seconds and stop scrubbing stack traces by hand before talking to AI.</p>
+        <div class="cta-actions">
+          <a class="btn btn-mint-solid" href="#download">Install v0.1.1 &rarr;</a>
+          <a class="btn btn-dark-ghost" href="https://github.com/sharifulx10/veilpipe" target="_blank" rel="noopener">Audit source on GitHub &nearr;</a>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <!-- 8. Compact Single-Row Footer -->
+  <!-- DARK NAVY FOOTER -->
   <footer>
     <div class="container foot-inner">
-      <span class="wordmark">veilpipe</span>
+      <span class="foot-brand">
+        <svg width="16" height="16" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M16 4l10 4v8.2c0 6.2-4.2 11.4-10 13.3C10.2 27.6 6 22.4 6 16.2V8L16 4z" stroke="#F8FAFC" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M12.5 11v10.5M19.5 11v10.5" stroke="#00E599" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <span>veilpipe</span>
+      </span>
       <div class="foot-links">
         <a href="https://github.com/sharifulx10/veilpipe" target="_blank" rel="noopener">GitHub</a>
         <a href="https://github.com/sharifulx10/veilpipe/releases" target="_blank" rel="noopener">Releases</a>
@@ -2100,7 +2259,7 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
         <div class="modal-status" id="waitlistStatus" aria-live="polite"></div>
         <div class="modal-foot">
           <button type="button" class="btn btn-outline btn-sm" id="closeModal">Cancel</button>
-          <button type="submit" class="btn btn-black btn-sm" id="waitlistSubmit">Join Waitlist</button>
+          <button type="submit" class="btn btn-mint-solid btn-sm" id="waitlistSubmit">Join Waitlist</button>
         </div>
       </form>
       <div class="modal-alt">
@@ -2109,7 +2268,7 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
     </div>
   </div>
 
-  <!-- Crisp Hover Tooltip (Sandbox) & Minimal Toast -->
+  <!-- Hover Tooltip & Toast -->
   <div class="sandbox-tooltip" id="sandboxTooltip" role="tooltip" aria-hidden="true"></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -2126,7 +2285,7 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
       toastTimer = setTimeout(() => toastEl.classList.remove('show'), duration);
     }
 
-    // --- Light / Dark Theme Toggle (Synced via localStorage) ---
+    // --- Light / Dark Theme Toggle (Synced with canvas.html via localStorage) ---
     const themeToggle = document.getElementById('themeToggle');
     function applyTheme(theme) {
       document.documentElement.dataset.theme = theme;
@@ -2135,8 +2294,7 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
     }
     applyTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
     themeToggle.addEventListener('click', () => {
-      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-      applyTheme(next);
+      applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
     });
     window.addEventListener('storage', e => {
       if (e.key === 'veilpipe-theme' && (e.newValue === 'dark' || e.newValue === 'light')) {
@@ -2232,7 +2390,7 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
       copyActiveHeroInstall();
     });
 
-    // --- Hero Interactive Terminal Diff (180ms Monospace Cipher Scramble + 700ms Intro Reveal) ---
+    // --- Hero Interactive Terminal Diff (180ms Cipher Scramble + Zero Shift + Zero Tab Flash) ---
     const heroTerminal = document.getElementById('heroTerminal');
     const heroTermBody = document.getElementById('heroTermBody');
     const heroModeSeg = document.getElementById('heroModeSeg');
@@ -2242,10 +2400,7 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
 
     let cipherRaf = null;
     function cancelCipher() {
-      if (cipherRaf) {
-        cancelAnimationFrame(cipherRaf);
-        cipherRaf = null;
-      }
+      if (cipherRaf) { cancelAnimationFrame(cipherRaf); cipherRaf = null; }
       heroTokens.forEach(el => { el.textContent = el.dataset.final; });
     }
 
@@ -2262,17 +2417,13 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
           let next = finalText.slice(0, locked);
           for (let i = locked; i < finalText.length; i++) {
             const ch = finalText[i];
-            if (ch === ' ' || ch === ':' || ch === '/' || ch === '@' || ch === '.' || ch === '-') {
-              next += ch;
-            } else {
-              next += CIPHER_POOL[(Math.floor(now / 28) + i * 7) % CIPHER_POOL.length];
-            }
+            if (ch === ' ' || ch === ':' || ch === '/' || ch === '@' || ch === '.' || ch === '-') next += ch;
+            else next += CIPHER_POOL[(Math.floor(now / 28) + i * 7) % CIPHER_POOL.length];
           }
           el.textContent = next;
         }
-        if (t < 1) {
-          cipherRaf = requestAnimationFrame(tick);
-        } else {
+        if (t < 1) cipherRaf = requestAnimationFrame(tick);
+        else {
           cipherRaf = null;
           for (const el of targets) el.textContent = el.dataset.final;
         }
@@ -2290,9 +2441,7 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
       heroTerminal.dataset.mode = 'diff';
       const diffHeight = heroTermBody.getBoundingClientRect().height;
       heroTerminal.dataset.mode = prevMode;
-      if (diffHeight > 0) {
-        heroTermBody.style.minHeight = `${Math.ceil(diffHeight)}px`;
-      }
+      if (diffHeight > 0) heroTermBody.style.minHeight = `${Math.ceil(diffHeight)}px`;
     }
 
     function setHeroMode(mode, animate = true) {
@@ -2303,11 +2452,8 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
         b.classList.toggle('active', on);
         b.setAttribute('aria-selected', String(on));
       });
-      if (animate) {
-        runCipherScramble(mode === 'original' ? '.d-del' : '.d-add', 180);
-      } else {
-        cancelCipher();
-      }
+      if (animate) runCipherScramble(mode === 'original' ? '.d-del' : '.d-add', 180);
+      else cancelCipher();
     }
 
     heroModeSeg.querySelectorAll('button').forEach(btn => {
@@ -2323,13 +2469,9 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
 
     lockHeroTermHeight();
     window.addEventListener('resize', lockHeroTermHeight, { passive: true });
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(lockHeroTermHeight);
-    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(lockHeroTermHeight);
 
     if (!reducedMotion) {
-      // Keep Diff tab active from frame 0 (zero highlight flash),
-      // display raw secrets briefly, then decode into Diff once after 700ms.
       introPending = true;
       heroTerminal.dataset.mode = 'original';
       introTimer = setTimeout(() => {
@@ -2337,6 +2479,15 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
         setHeroMode('diff', true);
       }, 700);
     }
+
+    const heroCopyMap = {
+      masked: `ERROR Failed to connect to postgres://user01:DECOY_PW_01@db01.decoy.invalid:5432/prod_db\nERROR Auth check failed for user01@decoy.invalid from 192.0.2.1\nERROR Stripe rejected sk-live-DECOY000001 (expected test key)\nDEBUG .env leak raw=DECOY_ENV_01 b64=DECOY_ENV_B64_01\nINFO Refund for DECOY_WORD_01 IBAN DE00DECOY0000000000001 on 127.0.0.1:3000`,
+      original: `ERROR Failed to connect to postgres://admin:S3cr3tPass@10.0.4.12:5432/prod_db\nERROR Auth check failed for rahim@acme-corp.de from 10.0.4.99\nERROR Stripe rejected sk-live-98a7f6e5d4c3b2a10099 (expected test key)\nDEBUG .env leak raw=banana_tiger!2026 b64=YmFuYW5hX3RpZ2VyITIwMjY=\nINFO Refund for AcmeCorp IBAN DE89 3704 0044 0532 0130 00 on 127.0.0.1:3000`
+    };
+    document.getElementById('copyHeroTerm').addEventListener('click', e => {
+      const m = heroTerminal.dataset.mode === 'original' ? 'original' : 'masked';
+      copyWithMorph(heroCopyMap[m], e.currentTarget, `Copied ${m} terminal output`);
+    });
 
     // --- Smooth Anchor Scroll (works even when window.location.hash already matches) ---
     document.querySelectorAll('a[href^="#"]').forEach(link => {
@@ -2347,29 +2498,16 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
         if (href === '#') {
           e.preventDefault();
           window.scrollTo({ top: 0, behavior });
-          if (window.location.hash) {
-            history.replaceState(null, '', window.location.pathname + window.location.search);
-          }
+          if (window.location.hash) history.replaceState(null, '', window.location.pathname + window.location.search);
           return;
         }
         const target = document.getElementById(href.slice(1));
         if (!target) return;
         e.preventDefault();
-        const top = Math.max(0, Math.round(target.getBoundingClientRect().top + window.scrollY - 64));
+        const top = Math.max(0, Math.round(target.getBoundingClientRect().top + window.scrollY - 70));
         window.scrollTo({ top, behavior });
-        if (window.location.hash !== href) {
-          history.pushState(null, '', href);
-        }
+        if (window.location.hash !== href) history.pushState(null, '', href);
       });
-    });
-
-    const heroCopyMap = {
-      masked: `ERROR Failed to connect to postgres://user01:DECOY_PW_01@db01.decoy.invalid:5432/prod_db\nERROR Auth check failed for user01@decoy.invalid from 192.0.2.1\nERROR Stripe rejected sk-live-DECOY000001 (expected test key)\nDEBUG .env leak raw=DECOY_ENV_01 b64=DECOY_ENV_B64_01\nINFO Refund for DECOY_WORD_01 IBAN DE00DECOY0000000000001 on 127.0.0.1:3000`,
-      original: `ERROR Failed to connect to postgres://admin:S3cr3tPass@10.0.4.12:5432/prod_db\nERROR Auth check failed for rahim@acme-corp.de from 10.0.4.99\nERROR Stripe rejected sk-live-98a7f6e5d4c3b2a10099 (expected test key)\nDEBUG .env leak raw=banana_tiger!2026 b64=YmFuYW5hX3RpZ2VyITIwMjY=\nINFO Refund for AcmeCorp IBAN DE89 3704 0044 0532 0130 00 on 127.0.0.1:3000`
-    };
-    document.getElementById('copyHeroTerm').addEventListener('click', e => {
-      const m = heroTerminal.dataset.mode === 'original' ? 'original' : 'masked';
-      copyWithMorph(heroCopyMap[m], e.currentTarget, `Copied ${m} terminal output`);
     });
 
     // --- Cursor-Following Hairline Spotlight on Engineering Pillars ---
@@ -2393,26 +2531,30 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
       });
     }
 
-    // --- Download Platform Selector (Default: Linux x86_64) ---
+    // --- Download Platform Selector (Step 01 & Step 02 Copy) ---
     const installSeg = document.getElementById('installSeg');
     const installTitle = document.getElementById('installTitle');
     const installSnippet = document.getElementById('installSnippet');
     const installConfigs = {
       x64: {
         title: 'linux-x86_64-musl',
-        cmd: `curl -fsSL https://github.com/sharifulx10/veilpipe/releases/latest/download/x86_64-unknown-linux-musl.tar.gz | tar -xz\nsudo mv veilpipe /usr/local/bin/\nveilpipe --version`
+        cmd: `curl -fsSL https://sharifulx10.github.io/veilpipe/install.sh | sh\nveilpipe --version`
       },
       arm64: {
         title: 'linux-aarch64-musl',
         cmd: `curl -fsSL https://github.com/sharifulx10/veilpipe/releases/latest/download/aarch64-unknown-linux-musl.tar.gz | tar -xz\nsudo mv veilpipe /usr/local/bin/\nveilpipe --version`
+      },
+      mac: {
+        title: 'macos-aarch64-apple-darwin',
+        cmd: `curl -fsSL https://sharifulx10.github.io/veilpipe/install.sh | sh\nveilpipe --version`
       },
       win: {
         title: 'windows-x86_64-msvc (PowerShell)',
         cmd: `Invoke-WebRequest "https://github.com/sharifulx10/veilpipe/releases/latest/download/x86_64-pc-windows-msvc.zip" -OutFile veilpipe.zip\nExpand-Archive veilpipe.zip -DestinationPath .\\veilpipe -Force\n.\\veilpipe\\veilpipe.exe --version`
       },
       src: {
-        title: 'macOS / cargo (from source)',
-        cmd: `git clone https://github.com/sharifulx10/veilpipe.git\ncd veilpipe\ncargo install --path .\nveilpipe --version`
+        title: 'cargo (build from source)',
+        cmd: `cargo install --git https://github.com/sharifulx10/veilpipe\nveilpipe --version`
       }
     };
     let activeTab = 'x64';
@@ -2430,6 +2572,10 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
     document.getElementById('copyInstallBtn').addEventListener('click', e => {
       copyWithMorph(installConfigs[activeTab].cmd, e.currentTarget, 'Install command copied');
     });
+    document.getElementById('copyWorkflowBtn').addEventListener('click', e => {
+      const wf = `veilpipe mask error.log --env .env --words "AcmeCorp"\ncat ai_reply.txt | veilpipe restore\nveilpipe run --env .env -- cargo test`;
+      copyWithMorph(wf, e.currentTarget, 'Workflow commands copied');
+    });
 
     // --- Smooth FAQ Accordion ---
     document.querySelectorAll('#faqList .faq-trigger').forEach(trigger => {
@@ -2441,7 +2587,7 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
       });
     });
 
-    // --- Restrained Scroll Reveal (never hides Hero) ---
+    // --- Restrained Scroll Reveal ---
     if (!reducedMotion && 'IntersectionObserver' in window) {
       const obs = new IntersectionObserver(entries => {
         entries.forEach(entry => {
@@ -2456,7 +2602,7 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
       document.querySelectorAll('.reveal').forEach(el => el.classList.add('is-visible'));
     }
 
-    // --- Waitlist Modal (Formspree + Valid GitHub Issue Fallback) ---
+    // --- Waitlist Modal (Live Formspree + Valid GitHub Issue Fallback) ---
     const modal = document.getElementById('waitlistModal');
     const modalTitle = document.getElementById('modalTitle');
     const waitlistForm = document.getElementById('waitlistForm');
@@ -2525,7 +2671,7 @@ $ cat err.log | veilpipe mask --json   <span class="c-ok"># agent-safe JSON</spa
       }
     });
 
-    // --- Interactive Browser Sandbox Engine (Core logic preserved + Live 120ms debounce + Hover Inspector) ---
+    // --- Interactive Browser Sandbox Engine (100% Preserved + Live 120ms Debounce + Hover Inspector) ---
     const presets = {
       prod: {
         env: 'JWT_SECRET=banana_tiger!2026, PORT=3000',
@@ -2625,7 +2771,6 @@ Support PIN leaked in trace: dragon_vault_42`
       sandboxOutPane._flashTimer = setTimeout(() => sandboxOutPane.classList.remove('flash-ok'), 300);
     }
 
-    // --- Hover Cross-Highlighting & Tooltip ---
     function setTokenHighlight(tokenId, on) {
       if (!tokenId) return;
       pgOutput.querySelectorAll(`.decoy-tok[data-token-id="${CSS.escape(tokenId)}"]`).forEach(el => el.classList.toggle('is-hl', on));
@@ -2909,7 +3054,6 @@ Support PIN leaked in trace: dragon_vault_42`
       showToast(exact ? `Restored ${count} item(s) — exact match` : `Restored ${count} item(s)`);
     }
 
-    // --- Live 120ms Debounced Masking as You Type ---
     let liveDebounce = null;
     function scheduleLiveMask() {
       clearTimeout(liveDebounce);
@@ -2945,9 +3089,8 @@ Support PIN leaked in trace: dragon_vault_42`
     toggleJsonBtn.addEventListener('click', () => {
       pgJsonMode = !pgJsonMode;
       toggleJsonBtn.setAttribute('aria-pressed', String(pgJsonMode));
-      toggleJsonBtn.style.background = pgJsonMode ? 'var(--btn-primary-bg)' : '';
-      toggleJsonBtn.style.color = pgJsonMode ? 'var(--btn-primary-ink)' : '';
-      toggleJsonBtn.style.borderColor = pgJsonMode ? 'var(--btn-primary-bg)' : '';
+      toggleJsonBtn.classList.toggle('btn-navy', pgJsonMode);
+      toggleJsonBtn.classList.toggle('btn-outline', !pgJsonMode);
       runMask(false);
     });
     document.getElementById('btnMask').addEventListener('click', () => runMask(true));
