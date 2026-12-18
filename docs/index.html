@@ -4,42 +4,36 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>veilpipe — Stunt doubles for your secrets</title>
-  <meta name="description" content="100% offline, single-binary Rust CLI that morphs secrets, .env passwords, and GDPR PII into syntax-safe decoys for AI agents and Unix pipes — then restores them locally." />
+  <meta name="description" content="Offline, single-binary Rust CLI that replaces API keys, .env secrets, and GDPR PII with syntax-safe decoys for AI agents and Unix pipes, then restores them locally." />
   <meta property="og:title" content="veilpipe — Stunt doubles for your secrets" />
-  <meta property="og:description" content="Offline, syntax-safe reversible secret & PII masking in pure Rust." />
+  <meta property="og:description" content="Offline, syntax-safe reversible secret and PII masking in pure Rust." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://sharifulx10.github.io/veilpipe/" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #ffffff;
-      --surface: #f8fafc;
-      --surface-2: #f1f5f9;
+      --paper: #ffffff;
+      --mist: #f5f8fa;
+      --mist-deep: #ebf1f5;
       --ink: #0f172a;
-      --ink-2: #334155;
-      --muted: #64748b;
-      --subtle: #94a3b8;
-      --line: #e2e8f0;
-      --line-strong: #cbd5e1;
-      --blue: #1d4ed8;
-      --blue-600: #2563eb;
-      --blue-soft: #eff6ff;
+      --ink-soft: #334155;
+      --muted: #52637a;
+      --line: #dce4ec;
+      --line-strong: #c2cedb;
+      --cobalt: #0b57d0;
+      --cobalt-dark: #0842a0;
+      --cobalt-tint: #eef4fc;
       --teal: #0f766e;
-      --teal-500: #0d9488;
-      --teal-soft: #f0fdfa;
-      --danger: #be123c;
-      --danger-soft: #fff1f2;
-      --code-bg: #0b1220;
-      --code-line: rgba(148, 163, 184, 0.16);
-      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      --ease-morph: cubic-bezier(0.22, 1, 0.36, 1);
-      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
-      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.04);
-      --shadow-md: 0 12px 32px -8px rgba(15, 23, 42, 0.09), 0 2px 6px rgba(15, 23, 42, 0.04);
-      --shadow-lg: 0 24px 60px -16px rgba(15, 23, 42, 0.14), 0 4px 12px rgba(15, 23, 42, 0.05);
+      --teal-bright: #0d9488;
+      --teal-tint: #edf8f6;
+      --leak: #b91c1c;
+      --leak-tint: #fef2f2;
+      --terminal: #0e1726;
+      --sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -47,98 +41,51 @@
 
     body {
       font-family: var(--sans);
-      background: var(--bg);
+      background: var(--paper);
       color: var(--ink);
-      line-height: 1.6;
+      font-size: 16px;
+      line-height: 1.62;
       -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
       overflow-x: hidden;
     }
 
     a { color: inherit; text-decoration: none; }
     code, pre { font-family: var(--mono); }
+    button, input, textarea { font-family: inherit; }
 
-    /* Subtle sleek scrollbars */
-    * { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    :focus-visible {
+      outline: 2px solid var(--cobalt);
+      outline-offset: 2px;
+    }
 
-    .container {
+    .wrap {
       width: 100%;
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
       padding: 0 28px;
     }
 
-    /* Top Atmospheric Blue-Teal Morphing Wash (subtle industrial SaaS header glow) */
-    .hero-backdrop {
-      position: relative;
-      overflow: hidden;
-      background: linear-gradient(180deg, #f4f9ff 0%, #f7fcfb 42%, #ffffff 100%);
-      border-bottom: 1px solid var(--line);
-    }
-    .morph-blob {
-      position: absolute;
-      pointer-events: none;
-      filter: blur(72px);
-      opacity: 0.42;
-      will-change: transform, border-radius;
-    }
-    .morph-blob-1 {
-      width: 560px;
-      height: 360px;
-      top: -170px;
-      left: 8%;
-      background: radial-gradient(circle at 35% 40%, #93c5fd, #38bdf8 55%, transparent 78%);
-      animation: blobMorphA 16s ease-in-out infinite alternate;
-    }
-    .morph-blob-2 {
-      width: 520px;
-      height: 340px;
-      top: -150px;
-      right: 6%;
-      background: radial-gradient(circle at 60% 45%, #5eead4, #2dd4bf 50%, transparent 76%);
-      animation: blobMorphB 19s ease-in-out infinite alternate;
-    }
-    @keyframes blobMorphA {
-      0%   { transform: translate(0, 0) scale(1); border-radius: 42% 58% 62% 38% / 44% 40% 60% 56%; }
-      50%  { transform: translate(45px, 18px) scale(1.07); border-radius: 58% 42% 45% 55% / 56% 60% 40% 44%; }
-      100% { transform: translate(-25px, 10px) scale(0.96); border-radius: 48% 52% 58% 42% / 42% 54% 46% 58%; }
-    }
-    @keyframes blobMorphB {
-      0%   { transform: translate(0, 0) scale(1); border-radius: 55% 45% 42% 58% / 52% 44% 56% 48%; }
-      50%  { transform: translate(-42px, 22px) scale(1.06); border-radius: 40% 60% 56% 44% / 46% 58% 42% 54%; }
-      100% { transform: translate(20px, -10px) scale(0.98); border-radius: 50% 50% 46% 54% / 58% 42% 58% 42%; }
-    }
-    /* Crisp subtle architectural grid in top band only */
-    .hero-grid-overlay {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background-image:
-        linear-gradient(to right, rgba(15, 23, 42, 0.032) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(15, 23, 42, 0.032) 1px, transparent 1px);
-      background-size: 56px 56px;
-      mask-image: linear-gradient(180deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.18) 65%, transparent 100%);
-      -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.18) 65%, transparent 100%);
+    /* Top Industrial Precision Bar */
+    .top-rail {
+      height: 3px;
+      background: linear-gradient(90deg, var(--cobalt) 0%, #0284c7 52%, var(--teal-bright) 100%);
     }
 
-    /* Navbar */
+    /* Navigation */
     .nav {
       position: sticky;
       top: 0;
       z-index: 100;
-      background: rgba(255, 255, 255, 0.86);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--line);
     }
-    .nav-inner {
+    .nav-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 64px;
+      height: 62px;
       gap: 24px;
     }
     .brand {
@@ -147,394 +94,435 @@
       gap: 10px;
       font-weight: 700;
       font-size: 1.02rem;
-      letter-spacing: -0.025em;
+      letter-spacing: -0.02em;
       color: var(--ink);
     }
-    .brand-icon {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #1d4ed8, #0d9488);
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: var(--cobalt);
       display: grid;
       place-items: center;
-      box-shadow: 0 2px 8px rgba(13, 148, 136, 0.25);
     }
-    .nav-links {
+    .nav-menu {
       display: flex;
       align-items: center;
       gap: 26px;
-      font-size: 0.875rem;
+      font-size: 0.92rem;
       font-weight: 500;
       color: var(--muted);
     }
-    .nav-links a {
-      white-space: nowrap;
-      transition: color 0.18s ease;
-    }
-    .nav-links a:hover { color: var(--ink); }
-    .nav-actions {
+    .nav-menu a { white-space: nowrap; transition: color 0.15s ease; }
+    .nav-menu a:hover { color: var(--ink); }
+    .nav-right {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
 
-    /* Buttons */
+    /* Buttons (active plain verbs, clear hierarchy) */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      font-family: var(--sans);
       font-weight: 600;
-      font-size: 0.875rem;
+      font-size: 0.9rem;
       padding: 10px 18px;
-      border-radius: 9px;
+      border-radius: 7px;
       border: 1px solid transparent;
       cursor: pointer;
       white-space: nowrap;
-      transition: transform 0.2s var(--ease-morph), background 0.18s ease, border-color 0.18s ease, box-shadow 0.2s ease, color 0.18s ease;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
     }
-    .btn:active { transform: translateY(0) scale(0.985); }
     .btn-primary {
-      background: var(--ink);
+      background: var(--cobalt);
       color: #ffffff;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12), 0 4px 12px rgba(15, 23, 42, 0.12);
     }
-    .btn-primary:hover {
-      background: #1e293b;
-      transform: translateY(-1px);
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.18);
-    }
-    .btn-accent {
-      background: linear-gradient(135deg, #1d4ed8, #0f766e);
+    .btn-primary:hover { background: var(--cobalt-dark); }
+    .btn-teal {
+      background: var(--teal);
       color: #ffffff;
-      box-shadow: 0 2px 10px rgba(29, 78, 216, 0.22);
     }
-    .btn-accent:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 8px 22px rgba(15, 118, 110, 0.28);
-    }
+    .btn-teal:hover { background: #115e59; }
     .btn-outline {
-      background: #ffffff;
+      background: var(--paper);
       color: var(--ink);
       border-color: var(--line-strong);
-      box-shadow: var(--shadow-xs);
     }
-    .btn-outline:hover {
-      background: var(--surface);
-      border-color: #94a3b8;
-    }
-    .btn-ghost {
+    .btn-outline:hover { background: var(--mist); border-color: #94a3b8; }
+    .btn-text {
       background: transparent;
-      color: var(--ink-2);
-      padding: 8px 12px;
+      color: var(--ink-soft);
+      padding: 8px 10px;
     }
-    .btn-ghost:hover { background: var(--surface-2); color: var(--ink); }
-    .btn-sm { padding: 7px 13px; font-size: 0.81rem; border-radius: 8px; }
+    .btn-text:hover { color: var(--ink); background: var(--mist); }
+    .btn-sm { padding: 7px 13px; font-size: 0.83rem; }
 
-    /* Hero */
-    .hero {
-      position: relative;
-      z-index: 1;
-      padding: 72px 0 84px;
+    /* Section 1: Opening + Reversible Optical Scan Morph */
+    .opening {
+      background: linear-gradient(180deg, #edf5fc 0%, #f4faf9 42%, #ffffff 100%);
+      border-bottom: 1px solid var(--line);
+      padding: 58px 0 72px;
     }
-    .hero-top {
-      max-width: 740px;
-      margin: 0 auto 48px;
-      text-align: center;
-    }
-    .eyebrow-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 12px 5px 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.9);
-      border: 1px solid var(--line);
-      box-shadow: var(--shadow-xs);
-      font-size: 0.78rem;
-      font-weight: 500;
-      color: var(--ink-2);
-      margin-bottom: 24px;
-    }
-    .eyebrow-tag {
-      background: var(--teal-soft);
-      color: var(--teal);
-      border: 1px solid rgba(13, 148, 136, 0.22);
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-family: var(--mono);
-      font-size: 0.71rem;
-      font-weight: 600;
+    .opening-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 0.85fr;
+      gap: 44px;
+      align-items: end;
+      margin-bottom: 42px;
     }
     h1 {
-      font-size: clamp(2.45rem, 5.2vw, 3.9rem);
+      font-size: clamp(2.4rem, 4.7vw, 3.65rem);
       font-weight: 700;
-      letter-spacing: -0.04em;
-      line-height: 1.08;
+      letter-spacing: -0.035em;
+      line-height: 1.07;
       color: var(--ink);
+      max-width: 15ch;
       margin-bottom: 18px;
     }
-    .ink-accent {
-      background: linear-gradient(100deg, #1d4ed8 0%, #0d9488 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-    .hero-sub {
+    .lead {
       font-size: 1.08rem;
-      color: var(--ink-2);
-      max-width: 610px;
-      margin: 0 auto 28px;
-      line-height: 1.65;
+      color: var(--ink-soft);
+      max-width: 58ch;
+      margin-bottom: 26px;
     }
-    .hero-cta {
+    .opening-actions {
       display: flex;
       flex-wrap: wrap;
-      justify-content: center;
+      align-items: center;
       gap: 12px;
-      margin-bottom: 24px;
     }
-    .hero-metrics {
-      display: inline-flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 8px 18px;
-      font-size: 0.81rem;
-      color: var(--muted);
+    .facts-ledger {
+      border-top: 2px solid var(--ink);
+      background: rgba(255, 255, 255, 0.72);
     }
-    .hero-metrics span {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+    .fact-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 14px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.87rem;
     }
-    .hero-metrics strong {
-      font-family: var(--mono);
-      font-weight: 600;
-      color: var(--ink);
-    }
-    .sep-dot {
-      width: 3px;
-      height: 3px;
-      border-radius: 50%;
-      background: var(--line-strong);
-    }
+    .fact-row dt { color: var(--muted); }
+    .fact-row dd { font-weight: 600; color: var(--ink); text-align: right; }
+    .fact-row dd code { font-size: 0.84rem; color: var(--teal); }
 
-    /* Hero Morphing Showcase Card */
-    .morph-stage {
-      background: #ffffff;
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      box-shadow: var(--shadow-lg);
+    /* Signature Centerpiece: Reversible Optical Scan Morph Stage */
+    .scan-stage {
+      background: var(--paper);
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      box-shadow: 0 18px 42px -18px rgba(15, 23, 42, 0.14);
       overflow: hidden;
-      max-width: 960px;
-      margin: 0 auto;
     }
-    .stage-header {
+    .scan-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 14px;
-      padding: 14px 20px;
-      background: var(--surface);
+      padding: 13px 20px;
+      background: var(--mist);
       border-bottom: 1px solid var(--line);
     }
-    .stage-cmd {
-      display: flex;
-      align-items: center;
-      gap: 9px;
+    .scan-cmd {
       font-family: var(--mono);
-      font-size: 0.8rem;
-      color: var(--ink-2);
+      font-size: 0.82rem;
+      color: var(--ink-soft);
     }
-    .stage-cmd .prompt { color: var(--teal-500); font-weight: 600; }
+    .scan-cmd b { color: var(--cobalt); font-weight: 600; margin-right: 6px; }
+    .scan-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
 
-    /* Sliding Morph Segmented Control */
-    .seg-control {
+    /* Sliding Morph Control */
+    .seg {
       position: relative;
       display: inline-flex;
-      align-items: center;
-      background: var(--surface-2);
+      background: var(--mist-deep);
       border: 1px solid var(--line);
-      border-radius: 9px;
+      border-radius: 7px;
       padding: 3px;
       user-select: none;
     }
-    .seg-thumb {
+    .seg-pill {
       position: absolute;
       top: 3px;
       left: 3px;
       height: calc(100% - 6px);
-      background: #ffffff;
-      border-radius: 6px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1), 0 0 0 1px rgba(15, 23, 42, 0.04);
-      transition: transform 0.36s var(--ease-morph), width 0.36s var(--ease-morph);
+      background: var(--paper);
+      border-radius: 5px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+      transition: transform 0.34s var(--ease), width 0.34s var(--ease);
       pointer-events: none;
     }
-    .seg-btn {
+    .seg button {
       position: relative;
       z-index: 1;
       background: transparent;
       border: none;
-      font-family: var(--sans);
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 600;
       color: var(--muted);
-      padding: 6px 13px;
-      border-radius: 6px;
+      padding: 5px 12px;
       cursor: pointer;
       white-space: nowrap;
-      transition: color 0.22s ease;
+      transition: color 0.18s ease;
     }
-    .seg-btn.active { color: var(--ink); }
+    .seg button.active { color: var(--ink); }
 
-    /* Morphing Log Rows */
-    .stage-body {
+    /* Optical Beam Viewport */
+    .scan-viewport {
+      position: relative;
+      background: var(--paper);
       padding: 22px 24px;
       font-family: var(--mono);
-      font-size: 0.8rem;
+      font-size: 0.81rem;
       line-height: 2.05;
-      color: var(--ink-2);
-      background: #ffffff;
+      overflow: hidden;
     }
-    .log-row {
+    /* Soft teal masked wash to the left of the scan line */
+    .scan-wash {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(13, 148, 136, 0.045) 0%, rgba(11, 87, 208, 0.04) 94%, rgba(11, 87, 208, 0.14) 100%);
+      transform-origin: left center;
+      will-change: width;
+      z-index: 1;
+    }
+    /* Crisp single-clock optical scan beam */
+    .scan-beam {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(180deg, var(--cobalt) 0%, var(--teal-bright) 100%);
+      box-shadow: 0 0 14px 2px rgba(11, 87, 208, 0.35), 0 0 4px rgba(13, 148, 136, 0.5);
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0;
+      will-change: left, opacity;
+    }
+    .scan-lines {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      gap: 4px;
+    }
+    .scan-row {
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
       gap: 6px;
-      padding: 2px 0;
+      color: var(--ink-soft);
     }
-    .log-lvl {
-      font-size: 0.71rem;
+    .lvl {
+      font-size: 0.72rem;
       font-weight: 600;
-      width: 48px;
+      width: 46px;
       flex-shrink: 0;
-      color: var(--subtle);
     }
-    .log-lvl.err { color: var(--danger); }
-    .log-lvl.dbg { color: var(--blue-600); }
-    .log-lvl.inf { color: var(--teal); }
+    .lvl.err { color: var(--leak); }
+    .lvl.dbg { color: var(--cobalt); }
+    .lvl.inf { color: var(--teal); }
 
-    /* Token Morph Pill */
-    .morph-token {
-      display: inline-flex;
-      align-items: center;
-      padding: 1px 7px;
-      border-radius: 6px;
+    /* Dual-layer morph token: beam cross-fades & clips smoothly */
+    .m-tok {
+      position: relative;
+      display: inline-grid;
+      vertical-align: baseline;
+      border-radius: 5px;
+      padding: 0 6px;
+      line-height: 1.65;
+      overflow: hidden;
+      transition: background-color 0.28s var(--ease), border-color 0.28s var(--ease);
+    }
+    .m-tok[data-state="raw"] {
+      background: var(--leak-tint);
+      border: 1px solid rgba(185, 28, 28, 0.22);
+    }
+    .m-tok[data-state="masked"] {
+      background: var(--teal-tint);
+      border: 1px solid rgba(15, 118, 110, 0.26);
+    }
+    .m-tok .layer-raw,
+    .m-tok .layer-masked {
+      grid-area: 1 / 1;
+      white-space: nowrap;
+      transition: opacity 0.16s ease, transform 0.22s var(--ease), filter 0.16s ease;
+    }
+    .m-tok .layer-raw { color: var(--leak); font-weight: 500; }
+    .m-tok .layer-masked { color: var(--teal); font-weight: 600; }
+    .m-tok[data-state="raw"] .layer-raw { opacity: 1; transform: translateY(0); filter: blur(0); }
+    .m-tok[data-state="raw"] .layer-masked { opacity: 0; transform: translateY(3px); filter: blur(2px); pointer-events: none; }
+    .m-tok[data-state="masked"] .layer-raw { opacity: 0; transform: translateY(-3px); filter: blur(2px); pointer-events: none; }
+    .m-tok[data-state="masked"] .layer-masked { opacity: 1; transform: translateY(0); filter: blur(0); }
+
+    .keep-tok {
+      background: var(--cobalt-tint);
+      color: var(--cobalt);
+      border: 1px solid rgba(11, 87, 208, 0.2);
+      border-radius: 5px;
+      padding: 0 6px;
+      line-height: 1.65;
       font-weight: 500;
-      line-height: 1.55;
-      transition:
-        background-color 0.42s var(--ease-morph),
-        color 0.42s var(--ease-morph),
-        border-color 0.42s var(--ease-morph),
-        transform 0.36s var(--ease-morph),
-        opacity 0.22s ease;
-    }
-    .morph-token.state-raw {
-      background: var(--danger-soft);
-      color: var(--danger);
-      border: 1px solid rgba(190, 18, 60, 0.2);
-    }
-    .morph-token.state-masked {
-      background: var(--teal-soft);
-      color: var(--teal);
-      border: 1px solid rgba(13, 148, 136, 0.26);
-    }
-    .morph-token.state-keep {
-      background: var(--blue-soft);
-      color: var(--blue);
-      border: 1px solid rgba(37, 99, 235, 0.2);
-    }
-    .morph-token.morphing {
-      transform: translateY(-2px) scale(0.97);
-      opacity: 0.35;
     }
 
-    .stage-footer {
+    /* Interactive Scrubber Bar (Meng To reversible progress control) */
+    .scan-foot {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 16px;
       padding: 12px 20px;
-      background: var(--surface);
+      background: var(--mist);
       border-top: 1px solid var(--line);
-      font-size: 0.78rem;
+      font-size: 0.83rem;
       color: var(--muted);
     }
-    .status-dot {
-      display: inline-block;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      margin-right: 7px;
-      transition: background-color 0.35s ease;
+    .scrub-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 240px;
+      max-width: 420px;
     }
-    .status-dot.masked { background: var(--teal-500); }
-    .status-dot.raw { background: var(--danger); }
+    .scrub-wrap label { font-weight: 600; color: var(--ink-soft); white-space: nowrap; font-size: 0.8rem; }
+    .scrubber {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--line-strong);
+      outline: none;
+      cursor: pointer;
+    }
+    .scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--cobalt);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3);
+      cursor: grab;
+    }
+    .scrubber::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--cobalt);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3);
+      cursor: grab;
+    }
+    .scan-readout {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--teal);
+      font-weight: 600;
+    }
 
-    /* Sections */
-    section { padding: 88px 0; }
-    .band-muted {
-      background: var(--surface);
+    /* General Sections */
+    section.block { padding: 78px 0; }
+    section.tinted {
+      background: var(--mist);
       border-top: 1px solid var(--line);
       border-bottom: 1px solid var(--line);
     }
-    .eyebrow {
-      font-family: var(--mono);
-      font-size: 0.74rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.09em;
-      color: var(--teal);
-      margin-bottom: 10px;
-    }
-    .section-title {
-      font-size: clamp(1.7rem, 3vw, 2.35rem);
+    h2 {
+      font-size: clamp(1.65rem, 2.8vw, 2.2rem);
       font-weight: 700;
       letter-spacing: -0.03em;
-      line-height: 1.15;
+      line-height: 1.16;
       color: var(--ink);
       margin-bottom: 12px;
+      max-width: 26ch;
     }
-    .section-sub {
+    .sec-intro {
       color: var(--muted);
       font-size: 1rem;
-      max-width: 620px;
-      margin-bottom: 40px;
+      max-width: 64ch;
+      margin-bottom: 36px;
     }
-    .centered { text-align: center; }
-    .centered .section-sub { margin-left: auto; margin-right: auto; }
 
-    /* Scroll reveal morph */
-    .reveal {
-      opacity: 0;
-      transform: translateY(16px);
-      transition: opacity 0.65s var(--ease-morph), transform 0.65s var(--ease-morph);
+    /* Section 2: True 3-Step Sequence (numbered because it IS a sequence) */
+    .seq-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
     }
-    .reveal.in-view { opacity: 1; transform: translateY(0); }
-
-    /* Interactive Playground */
-    .pg-card {
-      background: #ffffff;
+    .seq-step {
+      padding: 28px 28px 28px 0;
+      border-right: 1px solid var(--line);
+    }
+    .seq-step:not(:first-child) { padding-left: 28px; }
+    .seq-step:last-child { border-right: none; padding-right: 0; }
+    .seq-num {
+      display: inline-grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--cobalt-tint);
+      color: var(--cobalt);
+      font-weight: 700;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+    }
+    .seq-step h3 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .seq-step p {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .cmd-chip {
+      display: block;
+      background: var(--mist);
       border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 24px;
-      box-shadow: var(--shadow-md);
+      border-radius: 6px;
+      padding: 9px 11px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--ink);
+      overflow-x: auto;
+      white-space: nowrap;
     }
-    .pg-bar {
+
+    /* Section 3: Interactive Browser Sandbox */
+    .sandbox-frame {
+      background: var(--paper);
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      padding: 24px;
+    }
+    .sb-head {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding-bottom: 18px;
+      padding-bottom: 16px;
       margin-bottom: 18px;
       border-bottom: 1px solid var(--line);
     }
-    .pg-meta-row {
+    .sb-fields {
       display: grid;
       grid-template-columns: 1.2fr 0.8fr;
       gap: 14px;
@@ -542,62 +530,50 @@
     }
     .field label {
       display: block;
-      font-size: 0.75rem;
+      font-size: 0.82rem;
       font-weight: 600;
-      color: var(--ink-2);
+      color: var(--ink-soft);
       margin-bottom: 6px;
     }
-    .field label span {
-      font-family: var(--mono);
-      font-weight: 500;
-      color: var(--muted);
-    }
-    .input, .textarea {
+    .field label span { font-weight: 400; color: var(--muted); }
+    .text-in, .text-area {
       width: 100%;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 9px;
-      color: var(--ink);
-      font-family: var(--mono);
-      font-size: 0.79rem;
+      background: var(--mist);
+      border: 1px solid var(--line-strong);
+      border-radius: 7px;
       padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--ink);
       outline: none;
-      transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
-    .input:focus, .textarea:focus {
-      background: #ffffff;
-      border-color: var(--blue-600);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    .text-in:focus, .text-area:focus {
+      background: var(--paper);
+      border-color: var(--cobalt);
     }
-    .pg-panes {
+    .sb-split {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 16px;
     }
-    .textarea {
-      min-height: 220px;
-      resize: vertical;
-      line-height: 1.65;
-    }
-    .pg-out {
-      min-height: 220px;
-      background: var(--code-bg);
-      color: #e2e8f0;
-      border-radius: 10px;
+    .text-area { min-height: 224px; resize: vertical; line-height: 1.65; }
+    .sb-out {
+      min-height: 224px;
+      background: var(--terminal);
+      color: #e6edf6;
+      border-radius: 7px;
       padding: 14px 16px;
       font-family: var(--mono);
-      font-size: 0.79rem;
+      font-size: 0.8rem;
       line-height: 1.65;
       white-space: pre-wrap;
       word-break: break-word;
       overflow-y: auto;
-      transition: opacity 0.22s ease, transform 0.26s var(--ease-morph);
+      transition: opacity 0.18s ease;
     }
-    .pg-out.pulse {
-      opacity: 0.6;
-      transform: scale(0.994);
-    }
-    .pg-actions {
+    .sb-out.updating { opacity: 0.55; }
+    .sb-foot {
       margin-top: 16px;
       display: flex;
       flex-wrap: wrap;
@@ -605,453 +581,317 @@
       justify-content: space-between;
       gap: 12px;
     }
-    .pg-status-text {
-      font-family: var(--mono);
-      font-size: 0.78rem;
-      font-weight: 500;
-      color: var(--teal);
-    }
-    .pg-tags {
+    .sb-msg { font-size: 0.84rem; font-weight: 600; color: var(--teal); }
+    .sb-tags {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
+      gap: 8px;
       margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
     }
-    .tag-pill {
+    .sb-tag {
       font-family: var(--mono);
-      font-size: 0.71rem;
-      padding: 4px 9px;
-      border-radius: 6px;
-      background: var(--surface);
+      font-size: 0.74rem;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: var(--mist);
       border: 1px solid var(--line);
-      color: var(--ink-2);
+      color: var(--ink-soft);
     }
-    .tag-pill b { color: var(--blue); margin-right: 4px; }
+    .sb-tag b { color: var(--cobalt); margin-right: 4px; }
 
-    /* Editorial Hairline Feature Grid */
-    .problem-strip {
-      background: linear-gradient(135deg, #f8fbff, #f4fbfa);
-      border: 1px solid var(--line);
-      border-left: 3px solid var(--blue-600);
-      border-radius: 12px;
-      padding: 22px 26px;
-      margin-bottom: 36px;
+    /* Section 4: Editorial Spec Rows (Scale Change — NOT a 2x2 card grid) */
+    .spec-list { border-top: 1px solid var(--line); }
+    .spec-row {
       display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: 24px;
-      align-items: center;
+      grid-template-columns: 0.95fr 1.15fr;
+      gap: 36px;
+      padding: 34px 0;
+      border-bottom: 1px solid var(--line);
+      align-items: start;
     }
-    .problem-strip p { font-size: 0.96rem; color: var(--ink-2); line-height: 1.7; }
-    .problem-strip strong { color: var(--ink); }
-    .no-list {
-      list-style: none;
-      display: grid;
-      gap: 7px;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-    .no-list li::before {
-      content: "— ";
-      color: var(--teal-500);
+    .spec-row h3 {
+      font-size: 1.2rem;
       font-weight: 700;
-    }
-
-    .arch-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      overflow: hidden;
-      background: var(--line);
-      gap: 1px;
-    }
-    .arch-cell {
-      background: #ffffff;
-      padding: 30px;
-      transition: background-color 0.25s ease;
-    }
-    .arch-cell:hover { background: #fbfdff; }
-    .arch-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 9px;
-      background: var(--blue-soft);
-      color: var(--blue);
-      display: grid;
-      place-items: center;
-      margin-bottom: 16px;
-    }
-    .arch-cell:nth-child(even) .arch-icon {
-      background: var(--teal-soft);
-      color: var(--teal);
-    }
-    .arch-cell h3 {
-      font-size: 1.08rem;
-      font-weight: 700;
-      letter-spacing: -0.015em;
+      letter-spacing: -0.02em;
       margin-bottom: 8px;
     }
-    .arch-cell p {
-      font-size: 0.91rem;
+    .spec-row p {
+      font-size: 0.95rem;
       color: var(--muted);
-      margin-bottom: 16px;
+      max-width: 52ch;
     }
-    .inline-code-bar {
-      background: var(--surface);
+    .spec-proof {
+      background: var(--mist);
       border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 10px 12px;
+      border-left: 3px solid var(--teal-bright);
+      border-radius: 7px;
+      padding: 16px 18px;
       font-family: var(--mono);
-      font-size: 0.76rem;
-      color: var(--ink-2);
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    /* Comparison Table */
-    .table-card {
-      background: #ffffff;
-      border: 1px solid var(--line);
-      border-radius: 14px;
+      font-size: 0.79rem;
+      line-height: 1.75;
+      color: var(--ink);
       overflow-x: auto;
-      box-shadow: var(--shadow-sm);
+    }
+    .spec-proof .dim { color: var(--muted); }
+    .spec-proof .ok { color: var(--teal); font-weight: 600; }
+    .spec-proof .bad { color: var(--leak); }
+
+    /* Section 5: Comparison Table */
+    .table-box {
+      background: var(--paper);
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      overflow-x: auto;
     }
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       min-width: 720px;
     }
     th, td {
-      padding: 15px 18px;
+      padding: 14px 16px;
       text-align: left;
       border-bottom: 1px solid var(--line);
     }
     thead th {
-      font-size: 0.74rem;
+      font-size: 0.8rem;
       font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      background: var(--surface);
+      color: var(--ink-soft);
+      background: var(--mist);
     }
     tbody tr:last-child td { border-bottom: none; }
-    tbody tr.vp-row { background: linear-gradient(90deg, rgba(37, 99, 235, 0.05), rgba(13, 148, 136, 0.06)); }
-    tbody tr.vp-row td:first-child { font-weight: 700; color: var(--blue); }
-    .yes { color: var(--teal); font-weight: 600; }
-    .no-txt { color: var(--subtle); }
-    .partial { color: #b45309; font-weight: 500; }
+    tbody tr.ours { background: var(--cobalt-tint); }
+    tbody tr.ours td:first-child { font-weight: 700; color: var(--cobalt); }
+    .c-yes { color: var(--teal); font-weight: 600; }
+    .c-no { color: var(--muted); }
+    .c-part { color: #9a5b00; font-weight: 500; }
 
-    /* Downloads */
-    .install-shell {
-      background: var(--code-bg);
-      border-radius: 12px;
+    /* Section 6: Downloads & Release Manifest */
+    .install-box {
+      background: var(--terminal);
+      border-radius: 8px;
       padding: 18px 20px;
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
       gap: 16px;
-      margin: 16px 0 24px;
-      box-shadow: var(--shadow-md);
+      margin: 16px 0 28px;
     }
-    .install-shell pre {
-      color: #e2e8f0;
-      font-size: 0.81rem;
+    .install-box pre {
+      color: #e6edf6;
+      font-size: 0.82rem;
       line-height: 1.75;
-      overflow-x: auto;
       white-space: pre-wrap;
       word-break: break-all;
     }
-    .copy-dark {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #cbd5e1;
-      border-radius: 7px;
+    .btn-copy-dark {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #e2e8f0;
+      border-radius: 6px;
       padding: 6px 12px;
-      font-size: 0.75rem;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
       flex-shrink: 0;
-      transition: all 0.16s ease;
     }
-    .copy-dark:hover { background: rgba(255, 255, 255, 0.16); color: #ffffff; }
-    .copy-dark.copied { border-color: #2dd4bf; color: #5eead4; }
+    .btn-copy-dark:hover { background: rgba(255, 255, 255, 0.18); }
 
-    .dl-grid {
+    .release-list {
+      border-top: 1px solid var(--line);
+    }
+    .release-row {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
+      grid-template-columns: 1.1fr 1.6fr 0.6fr auto;
+      gap: 16px;
+      align-items: center;
+      padding: 16px 14px;
+      border-bottom: 1px solid var(--line);
     }
-    .dl-card {
-      background: #ffffff;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-      box-shadow: var(--shadow-xs);
-      transition: transform 0.22s var(--ease-morph), border-color 0.2s ease, box-shadow 0.22s ease;
+    .release-row.primary {
+      background: var(--cobalt-tint);
+      border-left: 3px solid var(--cobalt);
     }
-    .dl-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--teal-500);
-      box-shadow: var(--shadow-md);
-    }
-    .dl-card.featured {
-      border-color: rgba(37, 99, 235, 0.4);
-      background: linear-gradient(180deg, #f8fbff, #ffffff 55%);
-    }
-    .dl-badge {
-      display: inline-block;
-      font-family: var(--mono);
-      font-size: 0.69rem;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--blue-soft);
-      color: var(--blue);
-      margin-bottom: 8px;
-    }
-    .dl-card:not(.featured) .dl-badge {
-      background: var(--surface-2);
-      color: var(--ink-2);
-    }
-    .dl-name { font-weight: 700; font-size: 0.96rem; color: var(--ink); }
-    .dl-file { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); margin-top: 4px; overflow-wrap: anywhere; line-height: 1.45; }
-    .dl-size { display: inline-block; margin-top: 4px; font-family: var(--mono); font-size: 0.72rem; font-weight: 600; color: var(--teal); }
+    .rel-plat { font-weight: 700; font-size: 0.95rem; }
+    .rel-note { display: block; font-size: 0.8rem; font-weight: 400; color: var(--muted); }
+    .rel-file { font-family: var(--mono); font-size: 0.8rem; color: var(--ink-soft); overflow-wrap: anywhere; }
+    .rel-size { font-family: var(--mono); font-size: 0.82rem; font-weight: 600; color: var(--teal); }
 
-    /* Pricing */
-    .pricing-grid {
+    /* Section 7: Open-Core Pricing */
+    .pricing-ledger {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--paper);
     }
-    .price-card {
-      background: #ffffff;
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 28px 26px;
+    .tier {
+      padding: 30px 26px;
+      border-right: 1px solid var(--line);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      box-shadow: var(--shadow-xs);
-      position: relative;
-      transition: transform 0.24s var(--ease-morph), box-shadow 0.24s ease;
     }
-    .price-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
-    .price-card.featured {
-      border: 1.5px solid var(--teal-500);
-      box-shadow: 0 16px 40px -14px rgba(13, 148, 136, 0.2);
+    .tier:last-child { border-right: none; }
+    .tier.recommended {
+      background: linear-gradient(180deg, #f3f9ff 0%, #ffffff 34%);
+      border-top: 3px solid var(--cobalt);
     }
-    .price-ribbon {
-      position: absolute;
-      top: -11px;
-      right: 22px;
-      background: linear-gradient(135deg, #1d4ed8, #0d9488);
-      color: #ffffff;
-      font-size: 0.7rem;
+    .tier-name { font-weight: 700; font-size: 1rem; color: var(--ink); }
+    .tier.recommended .tier-name { color: var(--cobalt); }
+    .tier-price {
+      font-size: 2.25rem;
       font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      padding: 3px 10px;
-      border-radius: 999px;
-    }
-    .tier-label {
-      font-family: var(--mono);
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: var(--teal);
-      letter-spacing: 0.06em;
-    }
-    .price-amt {
-      font-size: 2.35rem;
-      font-weight: 700;
-      letter-spacing: -0.04em;
-      margin: 10px 0 4px;
+      letter-spacing: -0.035em;
+      margin: 10px 0 6px;
       color: var(--ink);
     }
-    .price-amt span { font-size: 0.88rem; font-weight: 500; color: var(--muted); }
-    .price-desc { font-size: 0.86rem; color: var(--muted); margin-bottom: 20px; }
-    .feat-list {
+    .tier-price span { font-size: 0.9rem; font-weight: 400; color: var(--muted); }
+    .tier-who { font-size: 0.88rem; color: var(--muted); margin-bottom: 22px; }
+    .tier-list {
       list-style: none;
       display: grid;
       gap: 10px;
       margin-bottom: 26px;
-      font-size: 0.87rem;
-      color: var(--ink-2);
+      font-size: 0.89rem;
+      color: var(--ink-soft);
     }
-    .feat-list li {
+    .tier-list li {
       position: relative;
-      padding-left: 20px;
-      line-height: 1.55;
+      padding-left: 18px;
+      line-height: 1.5;
     }
-    .feat-list li::before {
+    .tier-list li::before {
       content: "✓";
       position: absolute;
       left: 0;
       top: 0;
-      color: var(--teal-500);
+      color: var(--teal);
       font-weight: 700;
     }
 
-    /* Lean Canvas Hairline Grid */
-    .canvas-grid {
+    /* Section 8: Lean Canvas & Honest Security FAQ */
+    .canvas-table {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      overflow: hidden;
-      background: var(--line);
-      gap: 1px;
+      border-top: 2px solid var(--ink);
+      border-left: 1px solid var(--line);
+      margin-bottom: 20px;
     }
-    .canvas-cell {
-      background: #ffffff;
-      padding: 20px 22px;
-    }
-    .canvas-cell h4 {
-      font-family: var(--mono);
-      font-size: 0.73rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--blue);
-      margin-bottom: 7px;
-    }
-    .canvas-cell p { font-size: 0.85rem; color: var(--ink-2); line-height: 1.6; }
-    .econ-strip {
-      margin-top: 16px;
-      background: #ffffff;
-      border: 1px solid var(--line);
-      border-radius: 11px;
-      padding: 15px 22px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 14px;
-      font-size: 0.86rem;
-      color: var(--ink-2);
-    }
-    .econ-strip strong { color: var(--ink); }
-    .econ-strip b { color: var(--teal); }
-
-    /* FAQ */
-    .faq-wrap {
-      max-width: 780px;
-      margin: 0 auto;
-      border-top: 1px solid var(--line);
-    }
-    details {
+    .cv-cell {
+      padding: 18px 20px;
+      border-right: 1px solid var(--line);
       border-bottom: 1px solid var(--line);
-      padding: 18px 4px;
+      background: var(--paper);
     }
+    .cv-cell h4 {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--cobalt);
+      margin-bottom: 6px;
+    }
+    .cv-cell p { font-size: 0.87rem; color: var(--ink-soft); line-height: 1.58; }
+
+    .econ-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      padding: 18px 20px;
+      background: var(--teal-tint);
+      border: 1px solid rgba(15, 118, 110, 0.22);
+      border-radius: 8px;
+      margin-bottom: 56px;
+      font-size: 0.88rem;
+    }
+    .econ-row strong { display: block; font-size: 1.05rem; color: var(--teal); margin-top: 2px; }
+
+    .faq-list { border-top: 1px solid var(--line); max-width: 78ch; }
+    details { border-bottom: 1px solid var(--line); padding: 18px 0; }
     summary {
       font-weight: 600;
-      font-size: 0.96rem;
+      font-size: 0.98rem;
       color: var(--ink);
       cursor: pointer;
       list-style: none;
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
       gap: 16px;
     }
     summary::-webkit-details-marker { display: none; }
-    summary::after {
-      content: "+";
-      font-family: var(--mono);
-      font-size: 1.2rem;
-      color: var(--blue-600);
-      transition: transform 0.25s var(--ease-morph);
-    }
-    details[open] summary::after {
-      content: "−";
-      color: var(--teal);
-    }
-    details p {
-      margin-top: 11px;
-      font-size: 0.9rem;
-      color: var(--muted);
-      line-height: 1.68;
-      padding-right: 24px;
-    }
+    summary::after { content: "+"; font-family: var(--mono); font-size: 1.15rem; color: var(--cobalt); }
+    details[open] summary::after { content: "−"; color: var(--teal); }
+    details p { margin-top: 10px; font-size: 0.92rem; color: var(--muted); }
 
     /* Footer */
     footer {
       border-top: 1px solid var(--line);
-      padding: 36px 0 48px;
-      background: #ffffff;
-      font-size: 0.84rem;
+      padding: 34px 0 48px;
+      font-size: 0.86rem;
       color: var(--muted);
     }
-    .footer-inner {
+    .foot-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
     }
-    .footer-links { display: flex; flex-wrap: wrap; gap: 22px; font-weight: 500; }
-    .footer-links a:hover { color: var(--ink); }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 22px; font-weight: 500; }
+    .foot-links a:hover { color: var(--ink); }
 
-    /* Waitlist Modal */
+    /* Modal */
     .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.45);
-      backdrop-filter: blur(6px);
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(4px);
       display: none;
       place-items: center;
       z-index: 999;
       padding: 20px;
     }
     .modal-bg.open { display: grid; }
-    .modal {
-      background: #ffffff;
-      border: 1px solid var(--line);
-      border-radius: 16px;
+    .modal-box {
+      background: var(--paper);
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
       max-width: 440px;
       width: 100%;
       padding: 26px;
-      box-shadow: var(--shadow-lg);
-      animation: modalIn 0.24s var(--ease-morph);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.2);
     }
-    @keyframes modalIn {
-      from { opacity: 0; transform: translateY(10px) scale(0.97); }
-      to   { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .modal h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 8px; }
-    .modal p { font-size: 0.88rem; color: var(--muted); margin-bottom: 18px; }
+    .modal-box h3 { font-size: 1.12rem; font-weight: 700; margin-bottom: 8px; }
+    .modal-box p { font-size: 0.9rem; color: var(--muted); margin-bottom: 18px; }
     .modal-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
 
     /* Responsive */
     @media (max-width: 920px) {
-      .nav-links { display: none; }
-      .pg-meta-row, .pg-panes, .problem-strip, .arch-grid, .pricing-grid, .canvas-grid {
+      .nav-menu { display: none; }
+      .opening-grid, .seq-grid, .sb-fields, .sb-split, .spec-row, .pricing-ledger, .canvas-table, .econ-row {
         grid-template-columns: 1fr;
       }
-      .dl-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 540px) {
-      .dl-grid { grid-template-columns: 1fr; }
-      .hero { padding: 48px 0 60px; }
-      section { padding: 64px 0; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .morph-blob { animation: none; }
-      .reveal { opacity: 1; transform: none; transition: none; }
+      .seq-step { padding: 22px 0; border-right: none; border-bottom: 1px solid var(--line); }
+      .seq-step:not(:first-child) { padding-left: 0; }
+      .seq-step:last-child { border-bottom: none; }
+      .release-row { grid-template-columns: 1fr; gap: 8px; }
+      .tier { border-right: none; border-bottom: 1px solid var(--line); }
+      .tier:last-child { border-bottom: none; }
     }
   </style>
 </head>
 <body>
+  <div class="top-rail" aria-hidden="true"></div>
 
-  <!-- Clean White Sticky Nav -->
   <header class="nav">
-    <div class="container nav-inner">
+    <div class="wrap nav-row">
       <a href="#" class="brand">
-        <span class="brand-icon" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
             <path d="M9 12l2 2 4-4"/>
           </svg>
@@ -1059,322 +899,353 @@
         <span>veilpipe</span>
       </a>
 
-      <nav class="nav-links" aria-label="Primary">
-        <a href="#playground">Playground</a>
-        <a href="#features">Architecture</a>
+      <nav class="nav-menu" aria-label="Primary">
+        <a href="#sandbox">Sandbox</a>
+        <a href="#architecture">How it works</a>
         <a href="#compare">Compare</a>
         <a href="#download">Download</a>
         <a href="#pricing">Pricing</a>
-        <a href="#business">Lean Canvas</a>
+        <a href="#business">Business model</a>
       </nav>
 
-      <div class="nav-actions">
-        <a class="btn btn-ghost btn-sm" href="https://github.com/sharifulx10/veilpipe" target="_blank" rel="noopener">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.13-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11.08 11.08 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.4-5.25 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
-          GitHub
-        </a>
+      <div class="nav-right">
+        <a class="btn btn-text btn-sm" href="https://github.com/sharifulx10/veilpipe" target="_blank" rel="noopener">GitHub</a>
         <a class="btn btn-primary btn-sm" href="#download">Download v0.1.0</a>
       </div>
     </div>
   </header>
 
   <main>
-    <!-- Hero with Soft Industrial Blue-Teal Morphing Wash -->
-    <div class="hero-backdrop">
-      <div class="morph-blob morph-blob-1" aria-hidden="true"></div>
-      <div class="morph-blob morph-blob-2" aria-hidden="true"></div>
-      <div class="hero-grid-overlay" aria-hidden="true"></div>
-
-      <section class="hero">
-        <div class="container">
-          <div class="hero-top">
-            <div class="eyebrow-pill">
-              <span class="eyebrow-tag">v0.1.0</span>
-              <span>Pure Rust static binary · 100% offline · MIT License</span>
-            </div>
-
-            <h1>
-              <span class="ink-accent">Stunt doubles</span><br />
-              for your secrets.
-            </h1>
-
-            <p class="hero-sub">
-              Replace API keys, database URLs, IBANs, and custom <code>.env</code> passwords with syntax-valid decoys before logs reach Claude, ChatGPT, or GitHub Issues — then restore the real values locally in one command.
+    <!-- 1. Opening + Single-Clock Reversible Optical Scan Morph -->
+    <section class="opening">
+      <div class="wrap">
+        <div class="opening-grid">
+          <div>
+            <h1>Stunt doubles for your secrets.</h1>
+            <p class="lead">
+              A single offline Rust binary that swaps API keys, database URLs, IBANs, and custom <code>.env</code> passwords for syntax-valid decoys before logs reach Claude, ChatGPT, or GitHub Issues — then restores the real values locally.
             </p>
-
-            <div class="hero-cta">
-              <a href="#playground" class="btn btn-accent">Try Live Playground</a>
-              <a href="#download" class="btn btn-outline">Download Static Binary</a>
-            </div>
-
-            <div class="hero-metrics">
-              <span><strong>0 bytes</strong> cloud telemetry</span>
-              <i class="sep-dot" aria-hidden="true"></i>
-              <span><strong>939 KB</strong> Linux ARM64</span>
-              <i class="sep-dot" aria-hidden="true"></i>
-              <span><strong>&lt; 5 ms</strong> execution</span>
-              <i class="sep-dot" aria-hidden="true"></i>
-              <span><strong>0</strong> runtime dependencies</span>
+            <div class="opening-actions">
+              <a href="#download" class="btn btn-primary">Download binary</a>
+              <a href="#sandbox" class="btn btn-outline">Open live sandbox</a>
             </div>
           </div>
 
-          <!-- Interactive Live Morphing Hero Showcase -->
-          <div class="morph-stage">
-            <div class="stage-header">
-              <div class="stage-cmd">
-                <span class="prompt">$</span>
-                <span>veilpipe mask error.log --env .env --words AcmeCorp</span>
-              </div>
+          <dl class="facts-ledger" aria-label="Key specifications">
+            <div class="fact-row"><dt>Outbound traffic</dt><dd><code>0 bytes</code> (offline)</dd></div>
+            <div class="fact-row"><dt>Linux ARM64 binary</dt><dd><code>939 KB</code> static musl</dd></div>
+            <div class="fact-row"><dt>Core source size</dt><dd>2 files (<code>main.rs</code>, <code>lib.rs</code>)</dd></div>
+            <div class="fact-row"><dt>License &amp; version</dt><dd>MIT, release <code>v0.1.0</code></dd></div>
+          </dl>
+        </div>
 
-              <div class="seg-control" id="heroToggle" role="tablist" aria-label="Toggle raw or masked view">
-                <div class="seg-thumb"></div>
-                <button class="seg-btn active" data-hero-mode="masked" role="tab" aria-selected="true">Masked (Stunt Double)</button>
-                <button class="seg-btn" data-hero-mode="raw" role="tab" aria-selected="false">Original Log</button>
+        <!-- Reversible Optical Scan Stage (Meng To single-clock choreography) -->
+        <div class="scan-stage">
+          <div class="scan-bar">
+            <div class="scan-cmd"><b>$</b>veilpipe mask sample_error.log --env sample.env --words AcmeCorp</div>
+            <div class="scan-controls">
+              <div class="seg" id="scanModeSeg" role="tablist" aria-label="Scan direction">
+                <div class="seg-pill"></div>
+                <button class="active" data-scan-target="1" role="tab" aria-selected="true">Mask log</button>
+                <button data-scan-target="0" role="tab" aria-selected="false">Restore original</button>
               </div>
             </div>
+          </div>
 
-            <div class="stage-body" id="heroLogBody">
-              <div class="log-row">
-                <span class="log-lvl err">ERROR</span>
+          <div class="scan-viewport" id="scanViewport">
+            <div class="scan-wash" id="scanWash"></div>
+            <div class="scan-beam" id="scanBeam"></div>
+            <div class="scan-lines" id="scanLines">
+              <div class="scan-row">
+                <span class="lvl err">ERROR</span>
                 <span>Failed to connect to</span>
-                <span class="morph-token state-masked" data-raw="postgres://admin:S3cr3tPass@10.0.4.12:5432/prod_db" data-masked="postgres://user01:DECOY_PW_01@db01.decoy.invalid:5432/prod_db">postgres://user01:DECOY_PW_01@db01.decoy.invalid:5432/prod_db</span>
+                <span class="m-tok" data-state="masked">
+                  <span class="layer-raw">postgres://admin:S3cr3tPass@10.0.4.12:5432/prod_db</span>
+                  <span class="layer-masked">postgres://user01:DECOY_PW_01@db01.decoy.invalid:5432/prod_db</span>
+                </span>
               </div>
-              <div class="log-row">
-                <span class="log-lvl err">ERROR</span>
-                <span>Auth failed for</span>
-                <span class="morph-token state-masked" data-raw="rahim@acme-corp.de" data-masked="user01@decoy.invalid">user01@decoy.invalid</span>
+              <div class="scan-row">
+                <span class="lvl err">ERROR</span>
+                <span>Auth check failed for</span>
+                <span class="m-tok" data-state="masked">
+                  <span class="layer-raw">rahim@acme-corp.de</span>
+                  <span class="layer-masked">user01@decoy.invalid</span>
+                </span>
                 <span>from</span>
-                <span class="morph-token state-masked" data-raw="10.0.4.99" data-masked="192.0.2.1">192.0.2.1</span>
+                <span class="m-tok" data-state="masked">
+                  <span class="layer-raw">10.0.4.99</span>
+                  <span class="layer-masked">192.0.2.1</span>
+                </span>
               </div>
-              <div class="log-row">
-                <span class="log-lvl err">ERROR</span>
+              <div class="scan-row">
+                <span class="lvl err">ERROR</span>
                 <span>Stripe rejected</span>
-                <span class="morph-token state-masked" data-raw="sk-live-98a7f6e5d4c3b2a10099" data-masked="sk-live-DECOY000001">sk-live-DECOY000001</span>
-                <span style="color:var(--muted)">(expected test key!)</span>
+                <span class="m-tok" data-state="masked">
+                  <span class="layer-raw">sk-live-98a7f6e5d4c3b2a10099</span>
+                  <span class="layer-masked">sk-live-DECOY000001</span>
+                </span>
+                <span>(expected test key)</span>
               </div>
-              <div class="log-row">
-                <span class="log-lvl dbg">DEBUG</span>
-                <span>.env leak raw=</span><span class="morph-token state-masked" data-raw="banana_tiger!2026" data-masked="DECOY_ENV_01">DECOY_ENV_01</span>
-                <span>b64=</span><span class="morph-token state-masked" data-raw="YmFuYW5hX3RpZ2VyITIwMjY=" data-masked="DECOY_ENV_B64_01">DECOY_ENV_B64_01</span>
+              <div class="scan-row">
+                <span class="lvl dbg">DEBUG</span>
+                <span>.env leak raw=</span><span class="m-tok" data-state="masked">
+                  <span class="layer-raw">banana_tiger!2026</span>
+                  <span class="layer-masked">DECOY_ENV_01</span>
+                </span>
+                <span>b64=</span><span class="m-tok" data-state="masked">
+                  <span class="layer-raw">YmFuYW5hX3RpZ2VyITIwMjY=</span>
+                  <span class="layer-masked">DECOY_ENV_B64_01</span>
+                </span>
               </div>
-              <div class="log-row">
-                <span class="log-lvl inf">INFO</span>
+              <div class="scan-row">
+                <span class="lvl inf">INFO</span>
                 <span>Refund for</span>
-                <span class="morph-token state-masked" data-raw="AcmeCorp" data-masked="DECOY_WORD_01">DECOY_WORD_01</span>
+                <span class="m-tok" data-state="masked">
+                  <span class="layer-raw">AcmeCorp</span>
+                  <span class="layer-masked">DECOY_WORD_01</span>
+                </span>
                 <span>IBAN</span>
-                <span class="morph-token state-masked" data-raw="DE89 3704 0044 0532 0130 00" data-masked="DE00DECOY0000000000001">DE00DECOY0000000000001</span>
+                <span class="m-tok" data-state="masked">
+                  <span class="layer-raw">DE89 3704 0044 0532 0130 00</span>
+                  <span class="layer-masked">DE00DECOY0000000000001</span>
+                </span>
                 <span>on</span>
-                <span class="morph-token state-keep">127.0.0.1:3000</span>
+                <span class="keep-tok">127.0.0.1:3000</span>
               </div>
             </div>
+          </div>
 
-            <div class="stage-footer">
-              <span id="heroStageStatus"><span class="status-dot masked"></span>8 secrets safely morphed into RFC-valid decoys · <code>127.0.0.1:3000</code> preserved</span>
-              <span>Vault: <code>~/.cache/veilpipe/sessions/default.json (0600)</code></span>
+          <div class="scan-foot">
+            <div class="scrub-wrap">
+              <label for="scanScrub">Scrub beam</label>
+              <input id="scanScrub" class="scrubber" type="range" min="0" max="1000" value="1000" aria-label="Scrub optical mask progress" />
             </div>
+            <div class="scan-readout" id="scanReadout">8 of 8 secrets masked (127.0.0.1:3000 preserved)</div>
           </div>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
 
-    <!-- Interactive Playground -->
-    <section id="playground" class="band-muted">
-      <div class="container reveal">
-        <div class="eyebrow">Interactive Sandbox</div>
-        <h2 class="section-title">Mask and restore right in your browser</h2>
-        <p class="section-sub">
-          Mirrors the Rust engine 100% client-side with zero network calls. Edit any text, custom <code>.env</code> secrets, or <code>--words</code> and test lossless round-trip recovery.
+    <!-- 2. Three-Step Sequence (true chronological workflow) -->
+    <section class="block">
+      <div class="wrap">
+        <h2>Three commands from raw log to fixed code</h2>
+        <p class="sec-intro">
+          Pipe any file or live command through <code>veilpipe</code>. Real credentials stay inside your local cache folder with <code>0600</code> permissions and expire automatically.
         </p>
 
-        <div class="pg-card">
-          <div class="pg-bar">
-            <div class="seg-control" id="presetSeg">
-              <div class="seg-thumb"></div>
-              <button class="seg-btn active" data-preset="prod">Production + .env</button>
-              <button class="seg-btn" data-preset="claude">Claude Debug</button>
-              <button class="seg-btn" data-preset="gdpr">GDPR Ticket</button>
+        <div class="seq-grid">
+          <div class="seq-step">
+            <span class="seq-num">1</span>
+            <h3>Mask before sharing</h3>
+            <p>Swap credentials and <code>.env</code> secrets for valid RFC decoys. The session map saves outside your Git repository.</p>
+            <code class="cmd-chip">cat crash.log | veilpipe mask --env .env</code>
+          </div>
+          <div class="seq-step">
+            <span class="seq-num">2</span>
+            <h3>Paste into any AI or issue</h3>
+            <p>Send the clean output to Claude Code, ChatGPT, Gemini, Slack, or a public bug report without breaking URL syntax.</p>
+            <code class="cmd-chip">veilpipe run --env .env -- cargo test</code>
+          </div>
+          <div class="seq-step">
+            <span class="seq-num">3</span>
+            <h3>Restore locally</h3>
+            <p>Pipe the reply back into <code>veilpipe restore</code>. Longest-first matching returns every original value byte-for-byte.</p>
+            <code class="cmd-chip">cat ai_reply.txt | veilpipe restore</code>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Interactive Live Browser Sandbox -->
+    <section id="sandbox" class="block tinted">
+      <div class="wrap">
+        <h2>Test masking and recovery in your browser</h2>
+        <p class="sec-intro">
+          This sandbox mirrors the Rust engine locally inside your browser tab (no network requests). Edit the log or <code>.env</code> values, mask them, and verify lossless restoration.
+        </p>
+
+        <div class="sandbox-frame">
+          <div class="sb-head">
+            <div class="seg" id="presetSeg">
+              <div class="seg-pill"></div>
+              <button class="active" data-preset="prod">Production + .env</button>
+              <button data-preset="claude">Claude Debug</button>
+              <button data-preset="gdpr">GDPR Support</button>
             </div>
 
             <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-              <div class="seg-control" id="styleSeg">
-                <div class="seg-thumb"></div>
-                <button class="seg-btn active" data-style="decoy">Decoy</button>
-                <button class="seg-btn" data-style="bracket">Bracket</button>
+              <div class="seg" id="styleSeg">
+                <div class="seg-pill"></div>
+                <button class="active" data-style="decoy">Decoy</button>
+                <button data-style="bracket">Bracket</button>
               </div>
-              <button class="btn btn-outline btn-sm" id="toggleJson">--json</button>
+              <button class="btn btn-outline btn-sm" id="toggleJson">JSON output</button>
             </div>
           </div>
 
-          <div class="pg-meta-row">
+          <div class="sb-fields">
             <div class="field">
-              <label for="pgEnv">Environment Secrets <span>(--env · hunts raw, URL-encoded &amp; Base64)</span></label>
-              <input id="pgEnv" class="input" type="text" value="JWT_SECRET=banana_tiger!2026, PORT=3000" />
+              <label for="pgEnv">Environment secrets <span>(--env, raw + URL-encoded + Base64)</span></label>
+              <input id="pgEnv" class="text-in" type="text" value="JWT_SECRET=banana_tiger!2026, PORT=3000" />
             </div>
             <div class="field">
-              <label for="pgWords">Custom Words <span>(--words · zero ML needed)</span></label>
-              <input id="pgWords" class="input" type="text" value="AcmeCorp" />
-            </div>
-          </div>
-
-          <div class="pg-panes">
-            <div class="field">
-              <label for="pgInput">1. Raw Input <span>(STDIN / log file)</span></label>
-              <textarea id="pgInput" class="textarea" spellcheck="false"></textarea>
-            </div>
-            <div class="field">
-              <label id="pgOutLabel">2. Masked Output <span>(safe for Claude / ChatGPT / GitHub)</span></label>
-              <div id="pgOutput" class="pg-out"></div>
+              <label for="pgWords">Custom client or person names <span>(--words)</span></label>
+              <input id="pgWords" class="text-in" type="text" value="AcmeCorp" />
             </div>
           </div>
 
-          <div class="pg-actions">
+          <div class="sb-split">
+            <div class="field">
+              <label for="pgInput">Input text</label>
+              <textarea id="pgInput" class="text-area" spellcheck="false"></textarea>
+            </div>
+            <div class="field">
+              <label id="pgOutLabel">Masked output</label>
+              <div id="pgOutput" class="sb-out"></div>
+            </div>
+          </div>
+
+          <div class="sb-foot">
             <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-              <button class="btn btn-accent btn-sm" id="btnMask">1. veilpipe mask →</button>
-              <button class="btn btn-outline btn-sm" id="btnRestore">2. veilpipe restore ←</button>
-              <button class="btn btn-ghost btn-sm" id="btnCopyOut">Copy Output</button>
+              <button class="btn btn-primary btn-sm" id="btnMask">Mask input</button>
+              <button class="btn btn-teal btn-sm" id="btnRestore">Restore original</button>
+              <button class="btn btn-outline btn-sm" id="btnCopyOut">Copy output</button>
             </div>
-            <div id="pgSummary" class="pg-status-text"></div>
+            <div id="pgSummary" class="sb-msg"></div>
           </div>
 
-          <div id="pgFindings" class="pg-tags"></div>
+          <div id="pgFindings" class="sb-tags"></div>
         </div>
       </div>
     </section>
 
-    <!-- Architecture & Problem Statement -->
-    <section id="features">
-      <div class="container reveal">
-        <div class="eyebrow">Architecture</div>
-        <h2 class="section-title">Designed to fix what existing redactors get wrong</h2>
-        <p class="section-sub">
-          A deterministic, single-pass Rust engine that fits in two auditable source files (<code>src/main.rs</code> and <code>src/lib.rs</code>) with zero cloud dependencies.
+    <!-- 4. Editorial Spec Deep Dive (Scale Change) -->
+    <section id="architecture" class="block">
+      <div class="wrap">
+        <h2>Why existing secret tools break real debugging</h2>
+        <p class="sec-intro">
+          Most scanners only alert on leaks; generic redactors break URL parsers or leave plaintext <code>mapping.json</code> files inside Git; enterprise suites require cloud accounts.
         </p>
 
-        <div class="problem-strip">
-          <p>
-            <strong>Problem Statement:</strong> As a developer or freelancer using AI coding tools and issue trackers, I need to strip API keys, database URLs, IBANs, and custom <code>.env</code> secrets from terminal output <strong>without breaking syntax</strong> — and restore real values locally in one command.
-          </p>
-          <ul class="no-list">
-            <li>No cloud accounts, SaaS tenants, or telemetry</li>
-            <li>No broken URLs or generic <code>[API_KEY_1]</code> hiding live-vs-test bugs</li>
-            <li>No plaintext <code>mapping.json</code> left inside Git repos</li>
-            <li>No Python, Node.js, or heavy ML runtime downloads</li>
-          </ul>
-        </div>
-
-        <div class="arch-grid">
-          <div class="arch-cell">
-            <div class="arch-icon">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        <div class="spec-list">
+          <div class="spec-row">
+            <div>
+              <h3>Syntax-safe decoys keep debugging intact</h3>
+              <p>
+                Generic <code>[API_KEY_1]</code> tags break connection strings and hide whether you pasted a live or test key. <code>veilpipe</code> uses reserved RFC 2606 domains, RFC 5737 IPs, valid URLs, and preserved key prefixes while leaving <code>127.0.0.1</code> alone.
+              </p>
             </div>
-            <h3>Syntax-Safe Stunt Doubles</h3>
-            <p>
-              Replaces emails with RFC 2606 <code>@decoy.invalid</code>, IPs with RFC 5737 <code>192.0.2.x</code>, keeps <code>127.0.0.1</code> untouched, preserves URL structure, and retains <code>sk-live-</code> vs <code>sk-test-</code> prefixes so AI still diagnoses environment bugs.
-            </p>
-            <div class="inline-code-bar">sk-live-98a7f6e5...  →  sk-live-DECOY000001
-DE89 3704 0044 ...   →  DE00DECOY0000000000001 (Mod-97 verified)</div>
+            <div class="spec-proof"><span class="dim"># Generic redactor breaks URL &amp; hides live-vs-test bug</span>
+<span class="bad">postgres://admin:[PW]@[IP]:5432/prod   [API_KEY_1]</span>
+
+<span class="dim"># veilpipe keeps valid syntax &amp; environment prefix</span>
+<span class="ok">postgres://user01:DECOY_PW_01@db01.decoy.invalid:5432/prod</span>
+<span class="ok">sk-live-DECOY000001   user01@decoy.invalid   192.0.2.1</span></div>
           </div>
 
-          <div class="arch-cell">
-            <div class="arch-icon">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <div class="spec-row">
+            <div>
+              <h3>.env secret hunting catches encoded leaks</h3>
+              <p>
+                Regex scanners miss custom passwords like <code>JWT_SECRET=banana_tiger!2026</code>. Passing <code>--env .env</code> extracts real secret values, skips noise like <code>PORT=3000</code>, and hunts raw, URL-encoded, and Base64 appearances in one pass.
+              </p>
             </div>
-            <h3>.env + URL &amp; Base64 Secret Hunting</h3>
-            <p>
-              Pattern scanners cannot recognize custom passwords like <code>JWT_SECRET=banana_tiger!2026</code>. Passing <code>--env .env</code> catches the raw secret plus its URL-encoded and Base64 forms while ignoring benign noise like <code>PORT=3000</code>.
-            </p>
-            <div class="inline-code-bar">veilpipe mask app.log --env .env --words "AcmeCorp"
-# Catches raw, %21-encoded, and Base64 variants</div>
+            <div class="spec-proof"><span class="dim"># .env contains JWT_SECRET=banana_tiger!2026</span>
+raw=<span class="ok">DECOY_ENV_01</span>  url=<span class="ok">DECOY_ENV_URL_01</span>  b64=<span class="ok">DECOY_ENV_B64_01</span>
+<span class="dim"># Checksum-validated GDPR &amp; payment data:</span>
+IBAN <span class="ok">DE00DECOY0000000000001</span> (Mod-97)  Card <span class="ok">4000-0000-0000-0001</span> (Luhn)</div>
           </div>
 
-          <div class="arch-cell">
-            <div class="arch-icon">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <div class="spec-row">
+            <div>
+              <h3>Vaults stay outside your repository</h3>
+              <p>
+                Restore mappings never touch your working directory. Sessions live in <code>~/.cache/veilpipe/sessions/</code> on Linux and macOS (<code>0700</code> folder, <code>0600</code> file), automatically expire after <code>--ttl 60</code> minutes, and clear instantly.
+              </p>
             </div>
-            <h3>External Auto-Expiring Vault (0600)</h3>
-            <p>
-              Session maps are written outside your project directory (<code>~/.cache/veilpipe/sessions/</code> on Linux/macOS with <code>0600</code> permissions) so <code>git add .</code> or coding agents can never read them. Auto-expires after TTL.
-            </p>
-            <div class="inline-code-bar">veilpipe sessions        # inspect active TTLs (zero secrets)
-veilpipe clear --all     # wipe vaults immediately</div>
+            <div class="spec-proof">$ veilpipe sessions
+default          style=decoy   entries=8    expires_in=59m
+$ veilpipe clear --all
+<span class="ok">OK Cleared 1 session vault(s).</span></div>
           </div>
 
-          <div class="arch-cell">
-            <div class="arch-icon">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+          <div class="spec-row">
+            <div>
+              <h3>Built for Unix pipes and coding agents</h3>
+              <p>
+                Wrap any command with <code>run</code> to mask both stdout and stderr while keeping the real exit code. Use <code>check</code> in pre-commit hooks (exits 1 on leaks), or pass <code>--json</code> to Claude Code so agents read structured findings without raw secrets.
+              </p>
             </div>
-            <h3>Built for Unix Pipes &amp; the Agentic OS</h3>
-            <p>
-              Wrap any live command with <code>run -- &lt;cmd&gt;</code> (masks stdout &amp; stderr while keeping the exact exit code), gate commits with <code>check</code> (exit code 1 on leaks), or pass structured <code>--json</code> directly to AI agents.
-            </p>
-            <div class="inline-code-bar">veilpipe run --env .env -- cargo test
-cat draft.md | veilpipe check --env .env  # exit 1 on leak</div>
+            <div class="spec-proof">$ veilpipe check sample_error.log --env sample.env
+<span class="bad">LEAK DETECTED: Found 8 sensitive item(s)</span>  <span class="dim"># exit code 1</span>
+$ cat error.log | veilpipe mask --env .env --json
+<span class="ok">{ "total_replacements": 8, "findings": [ ... ] }</span></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Comparison Matrix -->
-    <section id="compare" class="band-muted">
-      <div class="container reveal">
-        <div class="eyebrow">Market Comparison</div>
-        <h2 class="section-title">How veilpipe compares</h2>
-        <p class="section-sub">
-          Enterprise platforms are built for CISOs and cloud tenants. <code>veilpipe</code> is the lightweight, zero-cloud Unix Swiss Army knife for individual developers and small teams.
+    <!-- 5. Competitive Comparison Matrix -->
+    <section id="compare" class="block tinted">
+      <div class="wrap">
+        <h2>How veilpipe compares</h2>
+        <p class="sec-intro">
+          Enterprise control planes serve CISOs and cloud tenants. <code>veilpipe</code> is a fast, zero-account Unix tool for individual developers and small European teams.
         </p>
 
-        <div class="table-card">
+        <div class="table-box">
           <table>
             <thead>
               <tr>
                 <th>Tool</th>
                 <th>Runtime</th>
-                <th>Cloud / Telemetry</th>
-                <th>.env + Base64 Hunting</th>
-                <th>Syntax-Safe Decoys</th>
-                <th>External TTL Vault</th>
+                <th>Cloud or telemetry</th>
+                <th>.env + Base64 hunting</th>
+                <th>Syntax-safe decoys</th>
+                <th>External TTL vault</th>
               </tr>
             </thead>
             <tbody>
-              <tr class="vp-row">
+              <tr class="ours">
                 <td>veilpipe</td>
                 <td>Rust (939 KB static)</td>
-                <td class="yes">None (100% offline)</td>
-                <td class="yes">Yes (raw + URL + B64)</td>
-                <td class="yes">Yes (RFC 2606 / 5737)</td>
-                <td class="yes">Yes (0600 + TTL)</td>
+                <td class="c-yes">None (100% offline)</td>
+                <td class="c-yes">Yes (raw, URL, Base64)</td>
+                <td class="c-yes">Yes (RFC 2606 / 5737)</td>
+                <td class="c-yes">Yes (0600, auto-TTL)</td>
               </tr>
               <tr>
                 <td>cloakrs</td>
                 <td>Rust</td>
-                <td class="yes">None</td>
-                <td class="no-txt">No</td>
-                <td class="no-txt">No (<code>[EMAIL_1]</code>)</td>
-                <td class="partial">Manual <code>mapping.json</code></td>
+                <td class="c-yes">None</td>
+                <td class="c-no">No</td>
+                <td class="c-no">No (<code>[EMAIL_1]</code>)</td>
+                <td class="c-part">Manual <code>mapping.json</code></td>
               </tr>
               <tr>
                 <td>RTK Pro (Shield)</td>
-                <td>Rust + Cloud</td>
-                <td class="partial">Cloud tenant / telemetry</td>
-                <td class="no-txt">Pattern-based only</td>
-                <td class="partial">Partial (<code>&lt;RTK_SEC:...&gt;</code>)</td>
-                <td class="partial">Enterprise gateway</td>
+                <td>Rust + cloud</td>
+                <td class="c-part">Cloud tenant &amp; telemetry</td>
+                <td class="c-no">Pattern-based only</td>
+                <td class="c-part">Partial (<code>&lt;RTK_SEC:...&gt;</code>)</td>
+                <td class="c-part">Enterprise gateway</td>
               </tr>
               <tr>
                 <td>gitleaks / trufflehog</td>
                 <td>Go</td>
-                <td class="yes">None</td>
-                <td class="no-txt">Scan only (no restore)</td>
-                <td class="no-txt">No</td>
-                <td class="no-txt">No</td>
+                <td class="c-yes">None</td>
+                <td class="c-no">Scan only (no restore)</td>
+                <td class="c-no">No</td>
+                <td class="c-no">No</td>
               </tr>
               <tr>
                 <td>Microsoft Presidio</td>
                 <td>Python + spaCy</td>
-                <td class="yes">Self-hosted</td>
-                <td class="no-txt">Requires custom code</td>
-                <td class="no-txt">Requires custom code</td>
-                <td class="no-txt">No</td>
+                <td class="c-yes">Self-hosted</td>
+                <td class="c-no">Requires custom code</td>
+                <td class="c-no">Requires custom code</td>
+                <td class="c-no">No</td>
               </tr>
             </tbody>
           </table>
@@ -1382,223 +1253,192 @@ cat draft.md | veilpipe check --env .env  # exit 1 on leak</div>
       </div>
     </section>
 
-    <!-- Downloads -->
-    <section id="download">
-      <div class="container reveal">
-        <div class="eyebrow">Release v0.1.0</div>
-        <h2 class="section-title">Install in ten seconds</h2>
-        <p class="section-sub">
-          Statically linked binaries built automatically via GitHub Actions. Zero external libraries — drop the single executable on your <code>PATH</code>.
+    <!-- 6. Downloads & Release Manifest -->
+    <section id="download" class="block">
+      <div class="wrap">
+        <h2>Download release v0.1.0</h2>
+        <p class="sec-intro">
+          Statically linked binaries compiled via GitHub Actions on every release tag. Pick your platform below or download an archive directly.
         </p>
 
-        <div class="seg-control" id="installSeg" role="tablist">
-          <div class="seg-thumb"></div>
-          <button class="seg-btn active" data-tab="arm64">Linux ARM64 (aarch64)</button>
-          <button class="seg-btn" data-tab="x64">Linux x86_64</button>
-          <button class="seg-btn" data-tab="win">Windows x64</button>
-          <button class="seg-btn" data-tab="src">Build from Source</button>
+        <div class="seg" id="installSeg" role="tablist" aria-label="Install platform">
+          <div class="seg-pill"></div>
+          <button class="active" data-tab="arm64">Linux ARM64</button>
+          <button data-tab="x64">Linux x86_64</button>
+          <button data-tab="win">Windows x64</button>
+          <button data-tab="src">From source</button>
         </div>
 
-        <div class="install-shell">
+        <div class="install-box">
           <pre id="installSnippet"></pre>
-          <button class="copy-dark" id="copyInstallBtn">Copy</button>
+          <button class="btn-copy-dark" id="copyInstallBtn">Copy command</button>
         </div>
 
-        <div class="dl-grid">
-          <a class="dl-card featured" href="https://github.com/sharifulx10/veilpipe/releases/latest/download/aarch64-unknown-linux-musl.tar.gz">
-            <div>
-              <span class="dl-badge">Static Musl · ARM64</span>
-              <div class="dl-name">Linux aarch64</div>
-              <div class="dl-file">aarch64-unknown-linux-musl.tar.gz</div>
-              <span class="dl-size">939 KB</span>
-            </div>
-            <span class="btn btn-accent btn-sm">Download .tar.gz</span>
-          </a>
-
-          <a class="dl-card" href="https://github.com/sharifulx10/veilpipe/releases/latest/download/x86_64-unknown-linux-musl.tar.gz">
-            <div>
-              <span class="dl-badge">Static Musl · x64</span>
-              <div class="dl-name">Linux x86_64</div>
-              <div class="dl-file">x86_64-unknown-linux-musl.tar.gz</div>
-              <span class="dl-size">1.03 MB</span>
-            </div>
-            <span class="btn btn-outline btn-sm">Download .tar.gz</span>
-          </a>
-
-          <a class="dl-card" href="https://github.com/sharifulx10/veilpipe/releases/latest/download/x86_64-pc-windows-msvc.zip">
-            <div>
-              <span class="dl-badge">Bonus · Windows</span>
-              <div class="dl-name">Windows x64</div>
-              <div class="dl-file">x86_64-pc-windows-msvc.zip</div>
-              <span class="dl-size">1.01 MB</span>
-            </div>
-            <span class="btn btn-outline btn-sm">Download .zip</span>
-          </a>
-
-          <a class="dl-card" href="https://github.com/sharifulx10/veilpipe/releases/tag/v0.1.0" target="_blank" rel="noopener">
-            <div>
-              <span class="dl-badge">GitHub Releases</span>
-              <div class="dl-name">macOS &amp; Source</div>
-              <div class="dl-file">All v0.1.0 archives &amp; source tarballs</div>
-              <span class="dl-size">v0.1.0</span>
-            </div>
-            <span class="btn btn-outline btn-sm">View Releases →</span>
-          </a>
+        <div class="release-list">
+          <div class="release-row primary">
+            <div class="rel-plat">Linux ARM64 (aarch64)<span class="rel-note">Statically linked musl ELF binary</span></div>
+            <div class="rel-file">aarch64-unknown-linux-musl.tar.gz</div>
+            <div class="rel-size">939 KB</div>
+            <a class="btn btn-primary btn-sm" href="https://github.com/sharifulx10/veilpipe/releases/latest/download/aarch64-unknown-linux-musl.tar.gz">Download ARM64</a>
+          </div>
+          <div class="release-row">
+            <div class="rel-plat">Linux x86_64<span class="rel-note">Statically linked musl ELF binary</span></div>
+            <div class="rel-file">x86_64-unknown-linux-musl.tar.gz</div>
+            <div class="rel-size">1.03 MB</div>
+            <a class="btn btn-outline btn-sm" href="https://github.com/sharifulx10/veilpipe/releases/latest/download/x86_64-unknown-linux-musl.tar.gz">Download x86_64</a>
+          </div>
+          <div class="release-row">
+            <div class="rel-plat">Windows x64<span class="rel-note">Native MSVC executable (bonus)</span></div>
+            <div class="rel-file">x86_64-pc-windows-msvc.zip</div>
+            <div class="rel-size">1.01 MB</div>
+            <a class="btn btn-outline btn-sm" href="https://github.com/sharifulx10/veilpipe/releases/latest/download/x86_64-pc-windows-msvc.zip">Download Windows</a>
+          </div>
+          <div class="release-row">
+            <div class="rel-plat">All releases &amp; source<span class="rel-note">macOS build and source tarballs on GitHub</span></div>
+            <div class="rel-file">github.com/sharifulx10/veilpipe/releases/tag/v0.1.0</div>
+            <div class="rel-size">v0.1.0</div>
+            <a class="btn btn-outline btn-sm" href="https://github.com/sharifulx10/veilpipe/releases/tag/v0.1.0" target="_blank" rel="noopener">View releases</a>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Pricing -->
-    <section id="pricing" class="band-muted">
-      <div class="container reveal">
-        <div class="centered">
-          <div class="eyebrow">Open-Core Pricing</div>
-          <h2 class="section-title">Free forever at the core. Simple pricing for power users.</h2>
-          <p class="section-sub">
-            No subscription fatigue for solo developers. Pay once for local encryption and agent integrations, or equip a small team without enterprise overhead.
-          </p>
-        </div>
+    <!-- 7. Open-Core Pricing -->
+    <section id="pricing" class="block tinted">
+      <div class="wrap">
+        <h2>Open-core pricing</h2>
+        <p class="sec-intro">
+          The core CLI stays free and MIT-licensed forever. Optional paid tiers fund encrypted local vaults, agent hooks, and small-team compliance packs.
+        </p>
 
-        <div class="pricing-grid">
-          <div class="price-card">
+        <div class="pricing-ledger">
+          <div class="tier">
             <div>
-              <div class="tier-label">CORE · OPEN SOURCE</div>
-              <div class="price-amt">€0 <span>/ forever (MIT)</span></div>
-              <div class="price-desc">For every developer, student, and contributor.</div>
-              <ul class="feat-list">
-                <li><code>mask</code>, <code>restore</code>, <code>run</code>, <code>check</code>, <code>clear</code></li>
-                <li>Syntax-safe RFC 2606 &amp; 5737 decoys</li>
-                <li><code>.env</code> raw, URL-encoded &amp; Base64 hunting</li>
-                <li>Custom <code>--words</code> &amp; <code>--json</code> agent output</li>
-                <li>External <code>0600</code> auto-expiring TTL vault</li>
-                <li>100% auditable 2-file Rust source code</li>
+              <div class="tier-name">Core (Open Source)</div>
+              <div class="tier-price">€0 <span>forever, MIT</span></div>
+              <p class="tier-who">For developers, students, and open-source contributors.</p>
+              <ul class="tier-list">
+                <li><code>mask</code>, <code>restore</code>, <code>run</code>, <code>check</code>, and <code>clear</code></li>
+                <li>Syntax-safe RFC 2606 and 5737 decoys</li>
+                <li><code>.env</code> raw, URL-encoded, and Base64 hunting</li>
+                <li>Custom <code>--words</code> and <code>--json</code> agent output</li>
+                <li>External <code>0600</code> auto-expiring session vault</li>
               </ul>
             </div>
-            <a href="#download" class="btn btn-outline" style="width:100%">Download Free CLI</a>
+            <a href="#download" class="btn btn-outline" style="width:100%">Download free CLI</a>
           </div>
 
-          <div class="price-card featured">
-            <span class="price-ribbon">Waitlist Open</span>
+          <div class="tier recommended">
             <div>
-              <div class="tier-label">PRO · SOLO DEVELOPER</div>
-              <div class="price-amt">€9 <span>/ one-time</span></div>
-              <div class="price-desc">For freelancers &amp; power users on consumer AI plans.</div>
-              <ul class="feat-list">
+              <div class="tier-name">Pro (Waitlist)</div>
+              <div class="tier-price">€9 <span>one-time license</span></div>
+              <p class="tier-who">For solo developers and freelancers on consumer AI plans.</p>
+              <ul class="tier-list">
                 <li>Everything in Core, plus:</li>
                 <li>Encrypted local vault (ChaCha20-Poly1305)</li>
-                <li><code>--clip</code> 1-second clipboard mask &amp; restore</li>
-                <li><code>veilpipe hook claude</code> auto-installer</li>
-                <li>EU / German PII pack (Steuer-ID, DE phone)</li>
-                <li>Offline updates — zero cloud account</li>
+                <li><code>--clip</code> one-second clipboard mask and restore</li>
+                <li><code>veilpipe hook claude</code> automatic setup</li>
+                <li>EU and German PII pack (Steuer-ID, phone formats)</li>
               </ul>
             </div>
-            <button class="btn btn-accent waitlist-btn" data-plan="Pro (€9 one-time)" style="width:100%">Join Pro Waitlist</button>
+            <button class="btn btn-primary waitlist-btn" data-plan="Pro (€9 one-time)" style="width:100%">Join Pro waitlist</button>
           </div>
 
-          <div class="price-card">
+          <div class="tier">
             <div>
-              <div class="tier-label">SMALL TEAM</div>
-              <div class="price-amt">€39 <span>/ team / mo</span></div>
-              <div class="price-desc">For startups &amp; agencies (2–15 devs) without enterprise bloat.</div>
-              <ul class="feat-list">
+              <div class="tier-name">Small Team (Waitlist)</div>
+              <div class="tier-price">€39 <span>per team / month</span></div>
+              <p class="tier-who">For startups and agencies (2–15 devs) without enterprise bloat.</p>
+              <ul class="tier-list">
                 <li>Everything in Pro for up to 15 developers</li>
-                <li>Shared <code>.veilpipe.toml</code> policy packs</li>
+                <li>Shared <code>.veilpipe.toml</code> organization rules</li>
                 <li>Offline GDPR Art. 30 audit summary export</li>
-                <li>Pre-commit &amp; GitHub Action CI leak gate</li>
-                <li>Priority rule packs &amp; onboarding support</li>
+                <li>Pre-commit and GitHub Action CI leak gate</li>
+                <li>Priority rule packs and onboarding support</li>
               </ul>
             </div>
-            <button class="btn btn-outline waitlist-btn" data-plan="Small Team (€39/team/mo)" style="width:100%">Join Team Waitlist</button>
+            <button class="btn btn-outline waitlist-btn" data-plan="Small Team (€39/team/mo)" style="width:100%">Join Team waitlist</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Lean Canvas -->
-    <section id="business">
-      <div class="container reveal">
-        <div class="eyebrow">Digital Business Skills · Strategy</div>
-        <h2 class="section-title">Lean Canvas &amp; Unit Economics</h2>
-        <p class="section-sub">
-          Go-to-market strategy, positioning against enterprise control planes, and zero-marginal-cost distribution.
+    <!-- 8. Lean Canvas & Honest Security FAQ -->
+    <section id="business" class="block">
+      <div class="wrap">
+        <h2>Business model and unit economics</h2>
+        <p class="sec-intro">
+          Lean Canvas developed for the Digital Business Skills module at TH Deggendorf. All processing runs locally on the user's computer, keeping marginal server cost at zero.
         </p>
 
-        <div class="canvas-grid">
-          <div class="canvas-cell">
-            <h4>01 · Problem</h4>
-            <p>Developers leak API keys, custom <code>.env</code> secrets, and GDPR PII when pasting logs into AI tools or issue trackers; existing tools break URLs or leave plaintext maps in Git.</p>
+        <div class="canvas-table">
+          <div class="cv-cell">
+            <h4>Problem</h4>
+            <p>Developers leak API keys, custom <code>.env</code> secrets, and GDPR PII when pasting logs into AI tools or issue trackers; existing redactors break URLs or leave plaintext maps in Git.</p>
           </div>
-          <div class="canvas-cell">
-            <h4>02 · Customer Segments</h4>
-            <p><strong>Early adopters:</strong> Solo devs, freelancers, students, and small EU startups (1–15 devs) on consumer AI Pro tiers rather than Enterprise contracts.</p>
+          <div class="cv-cell">
+            <h4>Customer segments</h4>
+            <p>Solo developers, freelancers, students, and small EU startups (1–15 devs) on consumer AI Pro tiers rather than Enterprise contracts.</p>
           </div>
-          <div class="canvas-cell">
-            <h4>03 · Unique Value Prop</h4>
-            <p><em>"Stunt doubles for your secrets"</em> — 939 KB offline Rust binary with <code>.env</code> Base64 hunting, syntax-valid RFC decoys, and external TTL vaults.</p>
+          <div class="cv-cell">
+            <h4>Unique value proposition</h4>
+            <p>939 KB offline Rust binary with <code>.env</code> Base64 hunting, syntax-valid RFC decoys, and external <code>0600</code> TTL vaults.</p>
           </div>
-          <div class="canvas-cell">
-            <h4>04 · Solution</h4>
-            <p>Single-pass Rust engine (<code>mask</code>, <code>restore</code>, <code>run</code>, <code>check</code>) + interactive browser playground + upcoming Claude Code hook installer.</p>
+          <div class="cv-cell">
+            <h4>Solution</h4>
+            <p>Deterministic single-pass Rust engine (<code>mask</code>, <code>restore</code>, <code>run</code>, <code>check</code>), interactive browser sandbox, and upcoming Claude Code hook.</p>
           </div>
-          <div class="canvas-cell">
-            <h4>05 · Channels</h4>
-            <p>GitHub Pages &amp; Releases, LinkedIn (EU/GDPR developer angle), Reddit (<code>r/ClaudeCode</code>, <code>r/rust</code>, <code>r/de_EDV</code>), Dev.to build-in-public article, Show HN.</p>
+          <div class="cv-cell">
+            <h4>Channels</h4>
+            <p>GitHub Pages and Releases, LinkedIn (EU/GDPR developer angle), Reddit (<code>r/ClaudeCode</code>, <code>r/rust</code>, <code>r/de_EDV</code>), Dev.to technical write-up, Show HN.</p>
           </div>
-          <div class="canvas-cell">
-            <h4>06 · Revenue Streams</h4>
-            <p>Open-Core funnel: Free MIT CLI → €9 one-time Pro license (solo devs) → €39/team/mo policy &amp; CI pack (small startups &amp; agencies).</p>
+          <div class="cv-cell">
+            <h4>Revenue streams</h4>
+            <p>Open-core funnel: Free MIT CLI to €9 one-time Pro license for solo developers and €39/team/month for small startups and agencies.</p>
           </div>
-          <div class="canvas-cell">
-            <h4>07 · Cost Structure</h4>
-            <p>€0 hosting (GitHub Pages &amp; Releases), €0 cloud/AI inference cost (100% local binary), optional custom domain (~€10/year).</p>
+          <div class="cv-cell">
+            <h4>Cost structure</h4>
+            <p>€0 hosting (GitHub Pages and Releases), €0 cloud or AI API cost (100% local execution), optional custom domain (~€10/year).</p>
           </div>
-          <div class="canvas-cell">
-            <h4>08 · Key Metrics</h4>
-            <p>GitHub stars, static binary release downloads, playground sessions, Pro/Team waitlist signups, qualitative tester feedback.</p>
+          <div class="cv-cell">
+            <h4>Key metrics</h4>
+            <p>GitHub stars, static binary release downloads, sandbox completions, waitlist signups, and qualitative feedback from early testers.</p>
           </div>
-          <div class="canvas-cell">
-            <h4>09 · Unfair Advantage</h4>
-            <p>Pure-Rust zero-dependency static binary + 5-minute auditable core (<code>main.rs</code> &amp; <code>lib.rs</code>) + syntax-preserving decoys across every agent and pipe.</p>
+          <div class="cv-cell">
+            <h4>Unfair advantage</h4>
+            <p>Pure-Rust zero-dependency static binary, 5-minute auditable two-file core (<code>main.rs</code> and <code>lib.rs</code>), and syntax-preserving decoys across any agent.</p>
           </div>
         </div>
 
-        <div class="econ-strip">
-          <span><strong>Marginal Cost / User:</strong> <b>€0.00</b> (100% local execution)</span>
-          <span><strong>Fixed Cost:</strong> €0 – €10/yr (optional domain)</span>
-          <span><strong>Break-Even:</strong> Just <b>2 Pro licenses</b> (€18)</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- FAQ -->
-    <section id="faq" class="band-muted">
-      <div class="container reveal">
-        <div class="centered">
-          <div class="eyebrow">Security &amp; Transparency</div>
-          <h2 class="section-title">Frequently asked questions</h2>
-          <p class="section-sub">Straightforward answers on security boundaries, offline guarantees, and positioning.</p>
+        <div class="econ-row">
+          <div>Marginal cost per user<strong>€0.00 (local execution)</strong></div>
+          <div>Fixed annual overhead<strong>€0 – €10 / year</strong></div>
+          <div>Break-even point<strong>2 Pro licenses (€18)</strong></div>
         </div>
 
-        <div class="faq-wrap">
+        <h2 id="faq" style="margin-top:8px;">Security boundaries and FAQ</h2>
+        <p class="sec-intro">Plain answers on what <code>veilpipe</code> guarantees and where its limits are.</p>
+
+        <div class="faq-list">
           <details open>
             <summary>How is veilpipe different from RTK Pro?</summary>
-            <p>RTK Pro is an enterprise control plane built for CFOs/CISOs with cloud tenants, team spend dashboards, SSO, and telemetry. <code>veilpipe</code> is a 939 KB offline Unix utility for individual developers and small teams: zero accounts, zero telemetry, works everywhere (web ChatGPT, GitHub Issues, Slack, terminals), and catches custom <code>.env</code> secrets (including URL &amp; Base64 variants) that pattern-only scanners miss. You can even pair free <code>rtk</code> with <code>veilpipe</code> together.</p>
+            <p>RTK Pro is a company-wide control plane with cloud tenants, team spend dashboards, SSO, and telemetry. <code>veilpipe</code> is a 939 KB offline Unix tool for individual developers and small teams: no account, no telemetry, works in web ChatGPT, GitHub Issues, and Slack, and catches custom <code>.env</code> secrets (including URL and Base64 encodings) that pattern-only scanners miss. You can use free <code>rtk</code> and <code>veilpipe</code> side by side.</p>
           </details>
           <details>
-            <summary>Does any data ever leave my computer?</summary>
-            <p>No — literally zero bytes. <code>veilpipe</code> makes no network calls and doesn't link an HTTP client in <code>Cargo.toml</code>. It runs completely offline with Wi-Fi disabled, and you can audit the entire codebase in five minutes across <code>src/main.rs</code> and <code>src/lib.rs</code>.</p>
+            <summary>Does any data ever leave my machine?</summary>
+            <p>No. <code>veilpipe</code> makes zero network calls and does not link an HTTP client in <code>Cargo.toml</code>. You can run it offline and audit the entire engine across <code>src/main.rs</code> and <code>src/lib.rs</code> in five minutes.</p>
           </details>
           <details>
-            <summary>Can it detect arbitrary human names like "Hans Mueller"?</summary>
-            <p>Deterministic regex + checksum validators (ISO 7064 Mod-97 for IBANs, Luhn for cards) catch structured credentials and PII reliably, but cannot guess arbitrary person names without heavy local ML models. That's why <code>veilpipe</code> provides <code>--words "AcmeCorp,Hans Mueller"</code> and <code>--env .env</code> for instant, predictable masking with zero bloat.</p>
+            <summary>Can it detect arbitrary person names in free text?</summary>
+            <p>Regex plus checksum validators (ISO 7064 Mod-97 for IBANs, Luhn for payment cards) catch structured credentials and PII reliably without false positives, but cannot guess arbitrary human names without heavy ML models. Use <code>--words "AcmeCorp,Hans Mueller"</code> and <code>--env .env</code> for instant, predictable masking.</p>
           </details>
           <details>
-            <summary>Where is the restore mapping stored? Could Git accidentally commit it?</summary>
-            <p>Never inside your project directory. Sessions live in <code>~/.cache/veilpipe/sessions/</code> on Linux/macOS (with <code>0700</code> directory and <code>0600</code> file permissions) or <code>%LOCALAPPDATA%\veilpipe\sessions\</code> on Windows, and automatically expire after <code>--ttl 60</code> minutes.</p>
+            <summary>Could Git accidentally commit my restore mapping?</summary>
+            <p>No. Vault files are stored outside your project directory in <code>~/.cache/veilpipe/sessions/</code> on Linux and macOS (<code>0700</code> directory, <code>0600</code> file) or <code>%LOCALAPPDATA%\veilpipe\sessions\</code> on Windows, and auto-expire after <code>--ttl 60</code> minutes.</p>
           </details>
           <details>
             <summary>Is veilpipe a legal GDPR certification?</summary>
-            <p>No. <code>veilpipe</code> is a deterministic technical safeguard that reduces accidental secret and PII leaks before text leaves your terminal — not a formal legal compliance certification.</p>
+            <p>No. It is a deterministic technical safeguard that reduces accidental secret and PII exposure before text leaves your terminal, not a legal compliance certification.</p>
           </details>
         </div>
       </div>
@@ -1606,15 +1446,15 @@ cat draft.md | veilpipe check --env .env  # exit 1 on leak</div>
   </main>
 
   <footer>
-    <div class="container footer-inner">
+    <div class="wrap foot-row">
       <div class="brand" style="font-size:0.9rem;">
-        <span class="brand-icon" style="width:22px;height:22px;border-radius:6px;">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span class="brand-mark" style="width:20px;height:20px;border-radius:5px;">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.7"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         </span>
-        <span>veilpipe · Built in Rust by Shariful Islam (TH Deggendorf)</span>
+        <span>veilpipe by Shariful Islam (TH Deggendorf)</span>
       </div>
-      <div class="footer-links">
-        <a href="https://github.com/sharifulx10/veilpipe" target="_blank" rel="noopener">GitHub Repo</a>
+      <div class="foot-links">
+        <a href="https://github.com/sharifulx10/veilpipe" target="_blank" rel="noopener">GitHub repository</a>
         <a href="https://github.com/sharifulx10/veilpipe/releases" target="_blank" rel="noopener">Releases</a>
         <a href="https://github.com/sharifulx10/veilpipe/blob/main/docs/todo.md" target="_blank" rel="noopener">Roadmap</a>
         <a href="https://github.com/sharifulx10/veilpipe/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
@@ -1624,94 +1464,151 @@ cat draft.md | veilpipe check --env .env  # exit 1 on leak</div>
 
   <!-- Waitlist Modal -->
   <div class="modal-bg" id="waitlistModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal">
-      <h3 id="modalTitle">Join Early Access Waitlist</h3>
-      <p>No payment is collected today. Register your interest via a quick pre-filled GitHub Issue to get notified when Pro &amp; Team features launch in v0.2.0.</p>
+    <div class="modal-box">
+      <h3 id="modalTitle">Join early access waitlist</h3>
+      <p>No payment is collected today. Register interest via a pre-filled GitHub Issue to receive a notice when v0.2.0 ships.</p>
       <div class="field">
         <label for="waitlistNote">Most wanted feature <span>(optional)</span></label>
-        <input id="waitlistNote" class="input" type="text" placeholder="e.g. Claude Code hook, --clip, encrypted vault" />
+        <input id="waitlistNote" class="text-in" type="text" placeholder="Claude Code hook, --clip, encrypted vault" />
       </div>
       <div class="modal-foot">
         <button class="btn btn-outline btn-sm" id="closeModal">Cancel</button>
-        <a class="btn btn-accent btn-sm" id="confirmWaitlist" href="#" target="_blank" rel="noopener">Continue on GitHub →</a>
+        <a class="btn btn-primary btn-sm" id="confirmWaitlist" href="#" target="_blank" rel="noopener">Open GitHub issue</a>
       </div>
     </div>
   </div>
 
   <script>
-    // --- Sliding Morph Pill Controller for every .seg-control ---
-    function positionThumb(control) {
-      const thumb = control.querySelector('.seg-thumb');
-      const active = control.querySelector('.seg-btn.active');
-      if (!thumb || !active) return;
-      thumb.style.width = `${active.offsetWidth}px`;
-      thumb.style.transform = `translateX(${active.offsetLeft - 3}px)`;
+    // --- Sliding pill measurement helper ---
+    function syncPill(seg) {
+      const pill = seg.querySelector('.seg-pill');
+      const active = seg.querySelector('button.active');
+      if (!pill || !active) return;
+      pill.style.width = `${active.offsetWidth}px`;
+      pill.style.transform = `translateX(${active.offsetLeft - 3}px)`;
     }
-    function initAllSegs() {
-      document.querySelectorAll('.seg-control').forEach(positionThumb);
+    function syncAllPills() {
+      document.querySelectorAll('.seg').forEach(syncPill);
     }
-    window.addEventListener('resize', initAllSegs);
+    window.addEventListener('resize', () => { syncAllPills(); measureScanTokens(); renderScan(scanProgress); });
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(initAllSegs);
+      document.fonts.ready.then(() => { syncAllPills(); measureScanTokens(); renderScan(scanProgress); });
     }
 
-    // --- Hero Token Morph Animation ---
-    const heroToggle = document.getElementById('heroToggle');
-    const heroTokens = document.querySelectorAll('#heroLogBody .morph-token[data-raw]');
-    const heroStageStatus = document.getElementById('heroStageStatus');
-    let heroMode = 'masked';
-    let userTouchedHero = false;
+    // --- Single-Clock Reversible Optical Scan Morph (Meng To choreography) ---
+    const scanViewport = document.getElementById('scanViewport');
+    const scanWash = document.getElementById('scanWash');
+    const scanBeam = document.getElementById('scanBeam');
+    const scanScrub = document.getElementById('scanScrub');
+    const scanReadout = document.getElementById('scanReadout');
+    const scanModeSeg = document.getElementById('scanModeSeg');
+    const scanTokens = [...document.querySelectorAll('#scanLines .m-tok')];
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    function setHeroMode(mode) {
-      if (mode === heroMode) return;
-      heroMode = mode;
-      heroToggle.querySelectorAll('.seg-btn').forEach(b => {
-        const on = b.dataset.heroMode === mode;
+    let tokenThresholds = [];
+    let scanProgress = 1; // 0 = raw, 1 = masked
+    let scanTarget = 1;
+    let animFrame = null;
+
+    function measureScanTokens() {
+      const vr = scanViewport.getBoundingClientRect();
+      const rects = scanTokens.map(el => el.getBoundingClientRect());
+      const maxX = Math.max(1, ...rects.map(r => r.right - vr.left));
+      tokenThresholds = rects.map((r, i) => {
+        const horizNorm = (r.left - vr.left + r.width * 0.45) / maxX;
+        const seqNorm = (i + 0.5) / Math.max(scanTokens.length, 1);
+        return Math.min(0.92, Math.max(0.08, horizNorm * 0.5 + seqNorm * 0.44));
+      });
+    }
+
+    function renderScan(p) {
+      scanProgress = Math.max(0, Math.min(1, p));
+      const pct = scanProgress * 100;
+      scanWash.style.width = `${pct}%`;
+      scanBeam.style.left = `calc(${pct}% - 1px)`;
+
+      const beamVisible = scanProgress > 0.005 && scanProgress < 0.995;
+      scanBeam.style.opacity = beamVisible ? '1' : '0';
+
+      let maskedCount = 0;
+      scanTokens.forEach((el, i) => {
+        const threshold = tokenThresholds[i] ?? (i + 1) / (scanTokens.length + 1);
+        const isMasked = scanProgress >= threshold;
+        el.dataset.state = isMasked ? 'masked' : 'raw';
+        if (isMasked) maskedCount++;
+      });
+
+      scanScrub.value = String(Math.round(scanProgress * 1000));
+      if (maskedCount === scanTokens.length) {
+        scanReadout.textContent = `8 of 8 secrets masked (127.0.0.1:3000 preserved)`;
+        scanReadout.style.color = 'var(--teal)';
+      } else if (maskedCount === 0) {
+        scanReadout.textContent = `0 of 8 masked (raw credentials exposed)`;
+        scanReadout.style.color = 'var(--leak)';
+      } else {
+        scanReadout.textContent = `${maskedCount} of 8 secrets morphed (${Math.round(pct)}% scan)`;
+        scanReadout.style.color = 'var(--cobalt)';
+      }
+    }
+
+    function animateScanTo(target) {
+      scanTarget = target;
+      scanModeSeg.querySelectorAll('button').forEach(b => {
+        const active = Number(b.dataset.scanTarget) === target;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      syncPill(scanModeSeg);
+
+      if (animFrame) cancelAnimationFrame(animFrame);
+      if (reducedMotion) { renderScan(target); return; }
+
+      const start = scanProgress;
+      const dist = target - start;
+      if (Math.abs(dist) < 0.001) { renderScan(target); return; }
+
+      const duration = Math.max(380, Math.abs(dist) * 1050);
+      const t0 = performance.now();
+      function tick(now) {
+        const t = Math.min(1, (now - t0) / duration);
+        // Smoothstep-quintic optical ease
+        const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        renderScan(start + dist * eased);
+        if (t < 1) animFrame = requestAnimationFrame(tick);
+        else animFrame = null;
+      }
+      animFrame = requestAnimationFrame(tick);
+    }
+
+    scanModeSeg.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => animateScanTo(Number(btn.dataset.scanTarget)));
+    });
+    scanScrub.addEventListener('input', () => {
+      if (animFrame) { cancelAnimationFrame(animFrame); animFrame = null; }
+      const p = Number(scanScrub.value) / 1000;
+      renderScan(p);
+      const target = p >= 0.5 ? 1 : 0;
+      scanModeSeg.querySelectorAll('button').forEach(b => {
+        const on = Number(b.dataset.scanTarget) === target;
         b.classList.toggle('active', on);
         b.setAttribute('aria-selected', String(on));
       });
-      positionThumb(heroToggle);
-
-      heroTokens.forEach((el, i) => {
-        setTimeout(() => {
-          el.classList.add('morphing');
-          setTimeout(() => {
-            el.textContent = mode === 'masked' ? el.dataset.masked : el.dataset.raw;
-            el.classList.toggle('state-masked', mode === 'masked');
-            el.classList.toggle('state-raw', mode === 'raw');
-            el.classList.remove('morphing');
-          }, 150);
-        }, i * 32);
-      });
-
-      heroStageStatus.innerHTML = mode === 'masked'
-        ? '<span class="status-dot masked"></span>8 secrets safely morphed into RFC-valid decoys · <code>127.0.0.1:3000</code> preserved'
-        : '<span class="status-dot raw"></span>8 sensitive credentials &amp; PII exposed in raw terminal output';
-    }
-
-    heroToggle.querySelectorAll('.seg-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        userTouchedHero = true;
-        setHeroMode(btn.dataset.heroMode);
-      });
+      syncPill(scanModeSeg);
     });
 
-    // Subtle auto-morph preview every 4.5s until the visitor interacts
-    setInterval(() => {
-      if (!userTouchedHero && !document.hidden) {
-        setHeroMode(heroMode === 'masked' ? 'raw' : 'masked');
+    // Single orchestrated opening scan on first load (0 -> 1 once, then settles)
+    window.addEventListener('load', () => {
+      syncAllPills();
+      measureScanTokens();
+      if (!reducedMotion) {
+        renderScan(0);
+        setTimeout(() => animateScanTo(1), 420);
+      } else {
+        renderScan(1);
       }
-    }, 4800);
+    });
 
-    // --- Scroll Reveal ---
-    const io = new IntersectionObserver(entries => {
-      entries.forEach(e => {
-        if (e.isIntersecting) { e.target.classList.add('in-view'); io.unobserve(e.target); }
-      });
-    }, { threshold: 0.01, rootMargin: '120px 0px' });
-    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
-
-    // --- Install Tabs with Sliding Morph Pill ---
+    // --- Install Platform Tabs ---
     const installSeg = document.getElementById('installSeg');
     const installSnippets = {
       arm64: `curl -fsSL https://github.com/sharifulx10/veilpipe/releases/latest/download/aarch64-unknown-linux-musl.tar.gz | tar -xz\nsudo mv veilpipe /usr/local/bin/\nveilpipe --version`,
@@ -1721,21 +1618,20 @@ cat draft.md | veilpipe check --env .env  # exit 1 on leak</div>
     };
     const snippetEl = document.getElementById('installSnippet');
     const copyInstallBtn = document.getElementById('copyInstallBtn');
-    let currentTab = 'arm64';
+    let activeTab = 'arm64';
 
-    function selectInstallTab(tab) {
-      currentTab = tab;
+    function setInstallTab(tab) {
+      activeTab = tab;
       snippetEl.textContent = installSnippets[tab];
-      installSeg.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-      positionThumb(installSeg);
+      installSeg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      syncPill(installSeg);
     }
-    installSeg.querySelectorAll('.seg-btn').forEach(b => b.addEventListener('click', () => selectInstallTab(b.dataset.tab)));
+    installSeg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => setInstallTab(b.dataset.tab)));
     copyInstallBtn.addEventListener('click', async () => {
       try {
-        await navigator.clipboard.writeText(installSnippets[currentTab]);
+        await navigator.clipboard.writeText(installSnippets[activeTab]);
         copyInstallBtn.textContent = 'Copied';
-        copyInstallBtn.classList.add('copied');
-        setTimeout(() => { copyInstallBtn.textContent = 'Copy'; copyInstallBtn.classList.remove('copied'); }, 1500);
+        setTimeout(() => { copyInstallBtn.textContent = 'Copy command'; }, 1500);
       } catch {}
     });
 
@@ -1744,27 +1640,27 @@ cat draft.md | veilpipe check --env .env  # exit 1 on leak</div>
     const modalTitle = document.getElementById('modalTitle');
     const waitlistNote = document.getElementById('waitlistNote');
     const confirmWaitlist = document.getElementById('confirmWaitlist');
-    let selectedPlan = 'Pro (€9 one-time)';
+    let chosenPlan = 'Pro (€9 one-time)';
 
-    function syncWaitlistHref() {
+    function updateModalUrl() {
       const note = waitlistNote.value.trim() || 'Interested in v0.2.0';
-      const t = encodeURIComponent(`[Waitlist] Interested in ${selectedPlan}`);
-      const b = encodeURIComponent(`Plan: ${selectedPlan}\nMost wanted feature: ${note}\n\n(Sent via veilpipe landing page)`);
-      confirmWaitlist.href = `https://github.com/sharifulx10/veilpipe/issues/new?title=${t}&body=${b}`;
+      const title = encodeURIComponent(`[Waitlist] ${chosenPlan}`);
+      const body = encodeURIComponent(`Plan: ${chosenPlan}\nRequested feature: ${note}`);
+      confirmWaitlist.href = `https://github.com/sharifulx10/veilpipe/issues/new?title=${title}&body=${body}`;
     }
-    document.querySelectorAll('.waitlist-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        selectedPlan = btn.dataset.plan;
-        modalTitle.textContent = `Join Waitlist — ${selectedPlan}`;
-        syncWaitlistHref();
+    document.querySelectorAll('.waitlist-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        chosenPlan = b.dataset.plan;
+        modalTitle.textContent = `Join waitlist for ${chosenPlan}`;
+        updateModalUrl();
         modal.classList.add('open');
       });
     });
-    waitlistNote.addEventListener('input', syncWaitlistHref);
+    waitlistNote.addEventListener('input', updateModalUrl);
     document.getElementById('closeModal').addEventListener('click', () => modal.classList.remove('open'));
     modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
 
-    // --- Interactive Live Playground ---
+    // --- Live Browser Sandbox ---
     const presets = {
       prod: {
         env: 'JWT_SECRET=banana_tiger!2026, PORT=3000',
@@ -1838,15 +1734,13 @@ Support PIN leaked in trace: dragon_vault_42`
     }
     function safePreview(s) { return s.length <= 4 ? '***' : `${s.slice(0, 4)}*** (${s.length} chars)`; }
 
-    function flashOutput(newText) {
-      pgOutput.classList.add('pulse');
-      setTimeout(() => {
-        pgOutput.textContent = newText;
-        pgOutput.classList.remove('pulse');
-      }, 110);
+    function setSandboxOut(txt) {
+      if (reducedMotion) { pgOutput.textContent = txt; return; }
+      pgOutput.classList.add('updating');
+      setTimeout(() => { pgOutput.textContent = txt; pgOutput.classList.remove('updating'); }, 90);
     }
 
-    function runPlaygroundMask() {
+    function runMask() {
       const text = pgInput.value;
       const spans = [];
       const addRegex = (re, kind, prio, filter, trimUrl) => {
@@ -1924,9 +1818,8 @@ Support PIN leaked in trace: dragon_vault_42`
         const idx = (lastVault.counters[kind] || 0) + 1;
         lastVault.counters[kind] = idx;
         let ph;
-        if (pgStyle === 'bracket') {
-          ph = `<${kind}_${pad2(idx)}>`;
-        } else if (kind === 'DB_URL') {
+        if (pgStyle === 'bracket') ph = `<${kind}_${pad2(idx)}>`;
+        else if (kind === 'DB_URL') {
           const [scheme, rest] = orig.split('://');
           const afterAt = rest.slice(rest.lastIndexOf('@') + 1);
           const slash = afterAt.search(/[/?]/);
@@ -1975,19 +1868,18 @@ Support PIN leaked in trace: dragon_vault_42`
       lastMaskedText = out;
 
       if (pgJsonMode) {
-        pgOutLabel.innerHTML = '2. Agent JSON Output <span>(--json · zero raw secrets)</span>';
-        flashOutput(JSON.stringify({ session: 'playground', style: pgStyle, masked_text: out, findings, total_replacements: chosen.length }, null, 2));
+        pgOutLabel.textContent = 'Agent JSON output (--json, zero raw secrets)';
+        setSandboxOut(JSON.stringify({ session: 'sandbox', style: pgStyle, masked_text: out, findings, total_replacements: chosen.length }, null, 2));
       } else {
-        pgOutLabel.innerHTML = '2. Masked Output <span>(safe for Claude / ChatGPT / GitHub)</span>';
-        flashOutput(out);
+        pgOutLabel.textContent = 'Masked output';
+        setSandboxOut(out);
       }
-
-      pgSummary.textContent = `✓ ${chosen.length} item(s) masked · 0 bytes sent to cloud`;
-      pgFindings.innerHTML = findings.map(f => `<span class="tag-pill"><b>${f.kind.toUpperCase()}</b>L${f.line} → ${f.placeholder}</span>`).join('');
+      pgSummary.textContent = `Masked ${chosen.length} sensitive item(s) locally`;
+      pgFindings.innerHTML = findings.map(f => `<span class="sb-tag"><b>${f.kind}</b>L${f.line} ${f.placeholder}</span>`).join('');
     }
 
-    function runPlaygroundRestore() {
-      if (!lastMaskedText) runPlaygroundMask();
+    function runRestore() {
+      if (!lastMaskedText) runMask();
       const pairs = [...lastVault.p2o.entries()].sort((a, b) => b[0].length - a[0].length);
       let restored = '', pos = 0, count = 0;
       while (pos < lastMaskedText.length) {
@@ -1998,11 +1890,11 @@ Support PIN leaked in trace: dragon_vault_42`
         if (hit) { restored += hit[1]; pos += hit[0]; count++; }
         else { restored += lastMaskedText[pos]; pos++; }
       }
-      pgOutLabel.innerHTML = '2. Restored Output <span>(100% lossless round-trip)</span>';
-      flashOutput(restored);
+      pgOutLabel.textContent = 'Restored output';
+      setSandboxOut(restored);
       pgSummary.textContent = restored === pgInput.value
-        ? `✓ Restored ${count} item(s) — 100% byte-for-byte match`
-        : `✓ Restored ${count} item(s)`;
+        ? `Restored ${count} item(s) — exact byte-for-byte match`
+        : `Restored ${count} item(s)`;
     }
 
     function selectPreset(name) {
@@ -2010,39 +1902,38 @@ Support PIN leaked in trace: dragon_vault_42`
       pgEnv.value = p.env;
       pgWords.value = p.words;
       pgInput.value = p.text;
-      presetSeg.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === name));
-      positionThumb(presetSeg);
-      runPlaygroundMask();
+      presetSeg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.preset === name));
+      syncPill(presetSeg);
+      runMask();
     }
 
-    presetSeg.querySelectorAll('.seg-btn').forEach(b => b.addEventListener('click', () => selectPreset(b.dataset.preset)));
-    styleSeg.querySelectorAll('.seg-btn').forEach(b => b.addEventListener('click', () => {
+    presetSeg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => selectPreset(b.dataset.preset)));
+    styleSeg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
       pgStyle = b.dataset.style;
-      styleSeg.querySelectorAll('.seg-btn').forEach(x => x.classList.toggle('active', x.dataset.style === pgStyle));
-      positionThumb(styleSeg);
-      runPlaygroundMask();
+      styleSeg.querySelectorAll('button').forEach(x => x.classList.toggle('active', x.dataset.style === pgStyle));
+      syncPill(styleSeg);
+      runMask();
     }));
     toggleJsonBtn.addEventListener('click', () => {
       pgJsonMode = !pgJsonMode;
-      toggleJsonBtn.style.background = pgJsonMode ? 'var(--blue-soft)' : '';
-      toggleJsonBtn.style.borderColor = pgJsonMode ? 'var(--blue-600)' : '';
-      toggleJsonBtn.style.color = pgJsonMode ? 'var(--blue)' : '';
-      runPlaygroundMask();
+      toggleJsonBtn.style.background = pgJsonMode ? 'var(--cobalt-tint)' : '';
+      toggleJsonBtn.style.borderColor = pgJsonMode ? 'var(--cobalt)' : '';
+      toggleJsonBtn.style.color = pgJsonMode ? 'var(--cobalt)' : '';
+      runMask();
     });
-    document.getElementById('btnMask').addEventListener('click', runPlaygroundMask);
-    document.getElementById('btnRestore').addEventListener('click', runPlaygroundRestore);
+    document.getElementById('btnMask').addEventListener('click', runMask);
+    document.getElementById('btnRestore').addEventListener('click', runRestore);
     document.getElementById('btnCopyOut').addEventListener('click', async e => {
       try {
         await navigator.clipboard.writeText(pgOutput.textContent);
-        e.target.textContent = 'Copied!';
-        setTimeout(() => { e.target.textContent = 'Copy Output'; }, 1400);
+        e.target.textContent = 'Copied';
+        setTimeout(() => { e.target.textContent = 'Copy output'; }, 1400);
       } catch {}
     });
 
-    // Init everything cleanly
-    selectInstallTab('arm64');
+    setInstallTab('arm64');
     selectPreset('prod');
-    requestAnimationFrame(initAllSegs);
+    requestAnimationFrame(() => { syncAllPills(); measureScanTokens(); });
   </script>
 </body>
 </html>
