@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -15,14 +15,27 @@
   <meta name="twitter:title" content="veilpipe — Business Model &amp; Lean Canvas" />
   <meta name="twitter:description" content="5-column Lean Canvas and unit economics for veilpipe." />
   <meta name="twitter:image" content="https://sharifulx10.github.io/veilpipe/og-image.png" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('veilpipe-theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
-    :root {
+    :root,
+    [data-theme="light"] {
+      color-scheme: light;
       --bg: #ffffff;
       --surface: #fafafa;
       --surface-2: #f4f4f5;
+      --nav-bg: rgba(255, 255, 255, 0.92);
       --border: #e4e4e7;
       --border-hover: #a1a1aa;
       --border-strong: #d4d4d8;
@@ -30,9 +43,29 @@
       --ink-2: #27272a;
       --muted: #71717a;
       --accent: #059669;
+      --btn-bg: #09090b;
+      --btn-ink: #ffffff;
+      --btn-hover: #27272a;
       --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #09090b;
+      --surface: #111113;
+      --surface-2: #18181b;
+      --nav-bg: rgba(9, 9, 11, 0.88);
+      --border: #27272a;
+      --border-hover: #52525b;
+      --border-strong: #3f3f46;
+      --ink: #fafafa;
+      --ink-2: #d4d4d8;
+      --muted: #a1a1aa;
+      --accent: #10b981;
+      --btn-bg: #fafafa;
+      --btn-ink: #09090b;
+      --btn-hover: #e4e4e7;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -60,7 +93,7 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(255, 255, 255, 0.92);
+      background: var(--nav-bg);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
     }
@@ -86,6 +119,26 @@
     }
     .back-link:hover { color: var(--ink); }
 
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      cursor: pointer;
+      transition: color 150ms var(--ease), border-color 150ms var(--ease), background-color 150ms var(--ease);
+    }
+    .theme-btn:hover { color: var(--ink); border-color: var(--border-hover); background: var(--surface); }
+    .theme-btn svg { width: 15px; height: 15px; }
+    .theme-btn .ic-sun { display: none; }
+    [data-theme="dark"] .theme-btn .ic-sun { display: block; }
+    [data-theme="dark"] .theme-btn .ic-moon { display: none; }
+
     .btn {
       display: inline-flex;
       align-items: center;
@@ -95,14 +148,14 @@
       font-weight: 500;
       padding: 7px 13px;
       border-radius: 6px;
-      border: 1px solid var(--ink);
-      background: var(--ink);
-      color: var(--bg);
+      border: 1px solid var(--btn-bg);
+      background: var(--btn-bg);
+      color: var(--btn-ink);
       cursor: pointer;
       white-space: nowrap;
       transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
     }
-    .btn:hover { background: var(--ink-2); border-color: var(--ink-2); }
+    .btn:hover { background: var(--btn-hover); border-color: var(--btn-hover); }
 
     main { padding: 56px 0 84px; }
     .doc-head {
@@ -284,7 +337,19 @@
     /* Single-Page A4 Landscape Print / PDF Export */
     @media print {
       @page { size: A4 landscape; margin: 12mm; }
-      body { font-size: 10.5px; line-height: 1.4; background: #ffffff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      :root, [data-theme="dark"] {
+        --bg: #ffffff;
+        --surface: #fafafa;
+        --surface-2: #f4f4f5;
+        --border: #e4e4e7;
+        --border-hover: #a1a1aa;
+        --border-strong: #d4d4d8;
+        --ink: #09090b;
+        --ink-2: #27272a;
+        --muted: #52525b;
+        --accent: #059669;
+      }
+      body { font-size: 10.5px; line-height: 1.4; background: #ffffff; color: #09090b; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .nav, footer, .no-print { display: none !important; }
       .container { max-width: 100%; padding: 0; }
       main { padding: 0; }
@@ -328,7 +393,13 @@
         <a href="index.html" class="wordmark">veilpipe</a>
         <a href="index.html" class="back-link">&larr; Back to landing page</a>
       </div>
-      <button type="button" class="btn" onclick="window.print()">Export PDF</button>
+      <div class="nav-right">
+        <button type="button" class="theme-btn" id="themeToggle" aria-label="Toggle dark mode" title="Toggle light/dark theme">
+          <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+        <button type="button" class="btn" onclick="window.print()">Export PDF</button>
+      </div>
     </div>
   </header>
 
@@ -474,5 +545,24 @@
       </div>
     </div>
   </footer>
+  <script>
+    (function () {
+      var btn = document.getElementById('themeToggle');
+      function applyTheme(t) {
+        document.documentElement.dataset.theme = t;
+        btn.setAttribute('aria-label', t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+        try { localStorage.setItem('veilpipe-theme', t); } catch (e) {}
+      }
+      applyTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+      btn.addEventListener('click', function () {
+        applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+      });
+      window.addEventListener('storage', function (e) {
+        if (e.key === 'veilpipe-theme' && (e.newValue === 'dark' || e.newValue === 'light')) {
+          document.documentElement.dataset.theme = e.newValue;
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
