@@ -51,20 +51,12 @@ jobs:
           path: dist/${{ matrix.target }}.tar.gz
           if-no-files-found: error
 
-  build-bonus:
-    runs-on: ${{ matrix.os }}
+  build-windows:
+    runs-on: windows-latest
     continue-on-error: true
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: windows-latest
-            target: x86_64-pc-windows-msvc
-          - os: macos-latest
-            target: aarch64-apple-darwin
-
     env:
       BINARY_NAME: veilpipe
+      TARGET: x86_64-pc-windows-msvc
 
     steps:
       - name: Checkout code
@@ -73,38 +65,60 @@ jobs:
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.target }}
+          targets: ${{ env.TARGET }}
 
       - name: Build Release Binary
-        run: cargo build --target ${{ matrix.target }} --release
-
-      - name: Package Archive (macOS)
-        if: runner.os != 'Windows'
-        shell: bash
-        run: |
-          mkdir -p release dist
-          cp target/${{ matrix.target }}/release/$BINARY_NAME release/
-          tar -czvf dist/${{ matrix.target }}.tar.gz -C release $BINARY_NAME
+        run: cargo build --target ${{ env.TARGET }} --release
 
       - name: Package Archive (Windows)
-        if: runner.os == 'Windows'
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path release, dist | Out-Null
-          Copy-Item "target\${{ matrix.target }}\release\$env:BINARY_NAME.exe" "release\"
-          Compress-Archive -Path "release\$env:BINARY_NAME.exe" -DestinationPath "dist\${{ matrix.target }}.zip" -Force
+          Copy-Item "target\$env:TARGET\release\$env:BINARY_NAME.exe" "release\"
+          Compress-Archive -Path "release\$env:BINARY_NAME.exe" -DestinationPath "dist\$env:TARGET.zip" -Force
 
       - name: Upload Build Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: release-${{ matrix.target }}
-          path: |
-            dist/*.tar.gz
-            dist/*.zip
+          name: release-x86_64-pc-windows-msvc
+          path: dist/x86_64-pc-windows-msvc.zip
+          if-no-files-found: error
+
+  build-macos:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    env:
+      BINARY_NAME: veilpipe
+      TARGET: aarch64-apple-darwin
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Cross-compile macOS Apple Silicon (cargo-zigbuild)
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}:/io" \
+            -w /io \
+            ghcr.io/rust-cross/cargo-zigbuild:latest \
+            cargo zigbuild --release --target ${{ env.TARGET }}
+
+      - name: Verify Mach-O Binary and Package Archive
+        run: |
+          file target/${{ env.TARGET }}/release/$BINARY_NAME
+          mkdir -p release dist
+          cp target/${{ env.TARGET }}/release/$BINARY_NAME release/
+          tar -czvf dist/${{ env.TARGET }}.tar.gz -C release $BINARY_NAME
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-aarch64-apple-darwin
+          path: dist/aarch64-apple-darwin.tar.gz
           if-no-files-found: error
 
   release:
-    needs: [build-linux, build-bonus]
+    needs: [build-linux, build-windows, build-macos]
     if: ${{ always() && startsWith(github.ref, 'refs/tags/') && needs.build-linux.result == 'success' }}
     runs-on: ubuntu-latest
 
